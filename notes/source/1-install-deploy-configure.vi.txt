@@ -1,0 +1,927 @@
+# Windchill: Cài đặt, triển khai và cấu hình Windchill (course 126)
+
+
+======================================================================
+MODULE: Giới thiệu
+======================================================================
+
+
+[1] Windchill: Cài đặt, triển khai và cấu hình Windchill
+------------------------------------------------------------
+[Image]
+Bản quyền © 2026 PTC Inc. và/hoặc các công ty con. Bảo lưu mọi quyền.
+Các tài liệu hướng dẫn đào tạo và tài liệu liên quan của PTC Inc. và các công ty con (gọi chung là “PTC”) chịu sự điều chỉnh của luật bản quyền của Hoa Kỳ và các quốc gia khác.
+Không được sao chép bất kỳ phần nào của hướng dẫn hoặc tài liệu này dưới bất kỳ hình thức nào nếu chưa có sự cho phép của PTC.
+Sửa đổi lần cuối: Tháng 10 năm 2026
+
+[2] Về khóa học này
+------------------------------------------------------------
+Tổng quan khóa học Tìm hiểu kiến trúc nền tảng Windchill và quy trình cài đặt. Cấu hình tệp giấy phép Windchill. Cuối cùng, tóm tắt cách quản lý các dịch vụ thành phần của Windchill. / Khóa học này không áp dụng cho Windchill+. Đối tượng học viên Khóa học dành cho Quản trị viên hệ thống Windchill (System Administrator) quan tâm hoặc cần hướng dẫn về việc cài đặt, cấp phép và cấu hình Windchill. | Điều kiện tiên quyết của khóa học Học viên cần có: - Windchill: Overview Năng lực của khóa học - Kiến trúc và hệ thống Windchill - Các tùy chọn triển khai và cấu hình - Cài đặt và cấp phép Windchill - Quản lý các dịch vụ Windchill
+Thông báo về bản dịch
+Các phiên bản dịch của khóa học này được thực hiện bằng trí tuệ nhân tạo. Điều này có thể dẫn đến những sai sót nhỏ trong văn bản dịch, thuật ngữ hoặc cách diễn đạt.
+Video minh họa
+Có một video minh họa ngắn ở cuối mỗi bài thực hành.
+Hãy hoàn thành từng bài thực hành trước, sau đó dùng video để ôn lại hoặc làm rõ các bước.
+
+[3] Thiết lập môi trường đào tạo
+------------------------------------------------------------
+Trước khi bắt đầu: Thiết lập môi trường đào tạo
+Khóa học này yêu cầu bạn làm việc trực tiếp trong Windchill. Hãy bắt đầu bằng việc thiết lập môi trường đào tạo của PTC.
+Nhiệm vụ 1: Khởi chạy máy ảo của khóa học và khởi động Windchill
+1. Mở thẻ VM lab và làm theo các bước để cấp phát máy ảo của bạn.
+Máy ảo mất khoảng mười phút để được tạo.
+2. Nhấp đúp vào biểu tượng WindchillClient trên màn hình nền để khởi động Windchill. Cửa sổ lệnh Windchill Client sẽ mở ra.
+Vui lòng đợi trong khi Windchill khởi động. Sau khoảng mười phút, Google Chrome sẽ tự động mở ra trang đăng nhập riêng của khóa đào tạo PTC. Bây giờ bạn đã sẵn sàng bắt đầu các bài thực hành của khóa học.
+Thông tin bổ sung
+- Liên kết Windchill trên thanh dấu trang của Chrome dẫn đến một trang đích nơi bạn có thể đăng nhập vào Windchill.
+- Windchill Client không phải là sản phẩm chính thức của PTC. Nó chỉ tồn tại trong các máy ảo của PTC University.
+- Windchill Client là một tập lệnh batch, chờ cho đến khi Windchill sẵn sàng nhận kết nối từ máy khách, rồi mở Google Chrome.
+- Google Chrome là ứng dụng khách Windchill được dùng trong lớp học này; tuy nhiên, Firefox và Edge cũng có sẵn trong máy ảo và có thể được sử dụng.
+- Nếu bạn muốn đăng nhập với tư cách nhiều người dùng Windchill cùng một lúc, bạn có thể:
+  - Dùng một trình duyệt riêng, chẳng hạn Firefox hoặc Edge. Các trình duyệt khác nhau có thể đăng nhập với các người dùng khác nhau.
+  - Dùng cửa sổ ẩn danh trong Chrome hoặc cửa sổ riêng tư trong Firefox hoặc Edge. Cửa sổ ẩn danh hoặc riêng tư có thể đăng nhập với người dùng khác với cửa sổ chính.
+
+======================================================================
+MODULE: 1: Kiến trúc và hệ thống Windchill
+======================================================================
+
+
+[5] Mục tiêu
+------------------------------------------------------------
+Quản trị viên hệ thống cần đánh giá các thành phần kiến trúc cơ bản của hệ thống Windchill và các điều kiện tiên quyết của nó.
+Khi kết thúc phần này, bạn sẽ có thể:
+- Thảo luận về các thành phần kiến trúc của Windchill
+- Xác định các yêu cầu hệ thống và điều kiện tiên quyết
+
+[6] Kiến trúc Windchill
+------------------------------------------------------------
+[Image]
+Windchill là kiến trúc đa tầng (multi-tier) có thể được triển khai ở cấu hình nhỏ để chạy trên một máy chủ duy nhất (cho các tổ chức nhỏ). Nó cũng có thể được cấu hình để có tính sẵn sàng cao (High Availability) trên hệ thống cụm (clustered) (cho các tổ chức lớn), phục vụ hàng nghìn người dùng trên quy mô toàn cầu.
+Kiến trúc thường được biểu diễn thành ba lớp:
+- Lớp máy khách (Client Layer) – Chứa các sản phẩm mà con người dùng để truy cập Windchill. Ví dụ là các ứng dụng như hệ thống CAD tương thích với Windchill, Microsoft Word, Arbortext Editor hoặc trình duyệt.
+- Lớp ứng dụng (Application Layer) – Chứa máy chủ web và các máy chủ ứng dụng. Các máy chủ ứng dụng chứa logic nghiệp vụ, cung cấp giao diện tích hợp với các hệ thống khác (như ERP) và chịu trách nhiệm lưu trữ nội dung. Máy chủ web cho phép kết nối web, mang lại cho Windchill hành vi hướng web. Hai thành phần này tạo nên lõi công nghệ của giải pháp Windchill.
+- Lớp cơ sở dữ liệu (Database Layer) – Chứa máy chủ cơ sở dữ liệu và máy chủ LDAP (Lightweight Directory Access Protocol). Tầng cơ sở dữ liệu thường là nơi lưu trữ siêu dữ liệu (metadata) trong một Hệ quản trị cơ sở dữ liệu quan hệ (RDBMS) như Oracle hoặc SQL Server.
+Kiến trúc đa tầng của Windchill mang lại sự linh hoạt và nhiều lựa chọn để triển khai với hạ tầng có thể hỗ trợ các quy trình phát triển sản phẩm cộng tác phân tán đòi hỏi khắt khe nhất. Kiến trúc này có thể hỗ trợ người dùng từ nhiều phòng ban của công ty, cũng như nhà cung cấp, đối tác sản xuất và cộng đồng khách hàng.
+Ở góc nhìn tổng quan, các thành phần máy chủ Windchill bao gồm:
+- Windchill client (máy khách)
+- Máy chủ web
+- Máy chủ ứng dụng Windchill
+- Máy chủ cơ sở dữ liệu
+- Máy chủ LDAP
+- Các máy chủ tùy chọn
+Các thành phần này nằm ở tầng ứng dụng và tầng cơ sở dữ liệu.
+
+[7] Máy khách Windchill (Windchill Client)
+------------------------------------------------------------
+[Image]
+Thuật ngữ máy khách (client) dùng để chỉ máy tính cá nhân, máy trạm hoặc phần mềm của một cá nhân được dùng để truy cập hệ thống Windchill.
+Để đăng nhập vào môi trường Windchill, máy khách phải có kết nối mạng và trình duyệt web. Các công cụ khác, chẳng hạn phiên Creo Parametric hoặc giao diện Workgroup Manager, cũng có thể được dùng làm máy khách thay cho trình duyệt web. Windchill yêu cầu một trình duyệt web như Google Chrome, Mozilla Firefox và Microsoft Edge.
+Ngoài ra, máy khách cần có URL, máy chủ Windchill, cùng ID người dùng và mật khẩu hợp lệ để truy cập hệ thống Windchill. Tùy chọn, cũng có thể cần một ứng dụng email để nhận các email thông báo, đăng ký theo dõi (subscription) hoặc thảo luận từ máy chủ Windchill.
+Người dùng có thể được nhắc chấp nhận một số cảnh báo bảo mật khi đăng nhập lần đầu.
+Như thể hiện trong sơ đồ, người dùng có thể tương tác với Windchill bằng cách nhập URL ứng dụng web Windchill từ trình duyệt web, hoặc dùng phiên Creo hay workgroup manager. Các phương thức tương tác này đi qua máy chủ web và bộ máy servlet (servlet engine). Máy chủ web nhận các yêu cầu đến từ máy khách, phân tích cú pháp URL và gửi nội dung trả về cho bên yêu cầu.
+
+[8] Máy chủ web (Web Server)
+------------------------------------------------------------
+[Image]
+Windchill dùng máy chủ web để cung cấp quyền truy cập ứng dụng thông qua trình duyệt web hoặc các ứng dụng hỗ trợ web. Máy chủ web chịu trách nhiệm lưu trữ nội dung tĩnh (như tài liệu HTML, hình ảnh, JavaScript, stylesheet, v.v.). Nó cũng cung cấp quyền truy cập vào nội dung động do máy chủ ứng dụng phân phối thông qua bộ máy servlet.
+Máy chủ web có thể được cài đặt trên máy chủ ứng dụng trong một bản cài đặt nguyên khối (monolithic) duy nhất.
+Ngoài ra, máy chủ web có thể được:
+- cài đặt theo cấu hình proxy ngược (reverse proxy) để tăng cường bảo mật hoặc cân bằng tải.
+- cài đặt và cấu hình theo dạng cụm (cluster), trong đó hai hoặc nhiều máy chủ web nằm sau một bộ chuyển mạch cân bằng tải (cung cấp tính dự phòng).
+
+[9] Máy chủ Windchill (Windchill Server)
+------------------------------------------------------------
+[Image]
+Máy chủ ứng dụng Windchill (Windchill Application Server) là sự kết hợp của nhiều thành phần phối hợp với nhau để cung cấp các khả năng động của ứng dụng. Máy chủ ứng dụng có hai thành phần:
+- Server Manager
+- Method Server với bộ máy Tomcat Servlet Engine nhúng sẵn
+Server manager là một ứng dụng Java do PTC phát triển và chạy trên mỗi máy chủ ứng dụng trong một cấu hình nhất định. Server manager chịu trách nhiệm quản lý một hoặc nhiều method server, thông tin xác thực phiên người dùng và các chức năng quản lý hệ thống chạy nền như:
+- Đồng bộ hóa các bộ nhớ đệm (cache) khác nhau giữa nhiều method server trên cùng một máy chủ.
+- Đồng bộ hóa các bộ nhớ đệm thông qua các tiến trình server manager anh em trên các máy chủ ứng dụng vật lý khác trong cấu hình cụm.
+Method server là một ứng dụng Java do PTC phát triển. Nó chịu trách nhiệm xử lý mọi giao dịch của máy khách và các tương tác với cơ sở dữ liệu, máy chủ LDAP và có thể cả nhiều hệ thống khác. Method server thực hiện mọi việc sinh nội dung động cần thiết để người dùng hoặc các hệ thống phía sau sử dụng.
+Bộ máy servlet Tomcat được đóng gói cùng Windchill và nhúng trong method server. Bộ máy servlet chịu trách nhiệm xử lý các yêu cầu servlet và JSP nhận từ máy chủ web, xử lý yêu cầu, tạo phản hồi rồi trả lời cho máy chủ web. Có thể cấu hình nhiều tiến trình method server trên mỗi máy chủ để tăng khả năng mở rộng vật lý của từng máy chủ. Khi cấu hình nhiều method server, thường có một method server được cấu hình làm method server nền (background method server).
+Method server nền (background method server) là một triển khai chuyên biệt của method server và chỉ dành riêng cho việc thực thi các tác vụ hệ thống phía sau, chẳng hạn:
+- Lan truyền các tác vụ quy trình công việc (xử lý hàng đợi quy trình công việc - Workflow queue processing)
+- Gửi và nhận dữ liệu bằng các hàng đợi thông điệp (message queue)
+- Tạo dữ liệu trực quan hóa (xử lý các tác vụ xuất bản WVS - Processing WVS publishing jobs)
+- Lập chỉ mục dữ liệu mới tạo và mới sửa đổi
+Điều này cho phép việc xử lý giao dịch phía sau được chuyển về mặt vật lý sang một tiến trình riêng, tách khỏi xử lý thông thường của người dùng.
+
+[10] Máy chủ cơ sở dữ liệu (Database Server)
+------------------------------------------------------------
+[Image]
+Máy chủ cơ sở dữ liệu được dùng làm kho cơ sở dữ liệu cho siêu dữ liệu (metadata) của Windchill và tạo nên tầng lưu trữ bền vững (persistence tier) cho hệ thống Windchill. Các tệp nội dung cũng có thể được lưu trong cơ sở dữ liệu, nhưng thường được tham chiếu và lưu ở nơi khác trên mạng, gọi là Vault.
+
+[11] LDAP
+------------------------------------------------------------
+[Image]
+Windchill hỗ trợ dịch vụ thư mục LDAP tuân thủ V3 hoặc nhiều dịch vụ thư mục LDAP cho hai mục đích:
+- Để lưu trữ quản trị người dùng và nhóm.
+- Để lưu trữ thông tin cấu hình riêng của ứng dụng.
+Windchill không có giới hạn cụ thể nào về số lượng thực thể LDAP được tích hợp với Windchill để quản trị người dùng và nhóm.
+Windchill hỗ trợ nhiều cấu hình LDAP khác nhau để đáp ứng đa dạng yêu cầu của khách hàng. Một yêu cầu như vậy có thể là hỗ trợ xác thực với LDAP của doanh nghiệp trong khi vẫn duy trì các tài khoản người dùng riêng của ứng dụng trong một LDAP cục bộ. Tùy chọn này cho phép môi trường LDAP doanh nghiệp được tích hợp đầy đủ để xác thực và quản lý tài khoản.
+
+[12] Các máy chủ tùy chọn (Optional Servers)
+------------------------------------------------------------
+[Image]
+Tùy theo yêu cầu của bạn, bạn có thể bổ sung một hoặc nhiều tính năng tùy chọn vào triển khai Windchill. Hầu hết các tính năng này là tùy chọn – nếu bạn không dùng tính năng đó thì không cần máy chủ tương ứng. Một vài ví dụ:
+- Máy chủ lập chỉ mục (indexing server) dùng Solr để cho phép tìm kiếm toàn văn trong môi trường Windchill, tìm kiếm siêu dữ liệu và nội dung của đối tượng. Khi dữ liệu tăng lên, việc lập chỉ mục giúp người dùng tìm kiếm hiệu quả dữ liệu được lưu trong Windchill.
+Máy chủ lập chỉ mục cùng với visualization worker là hai thành phần có thể ngừng hoạt động mà không ngăn người dùng truy cập, dù một số tính năng sẽ không khả dụng.
+- Một hoặc nhiều máy chủ thư mục doanh nghiệp, chẳng hạn Microsoft Active Directory, có thể được dùng để xác thực người dùng Windchill. Theo cách này, người dùng chỉ cần duy trì một tên đăng nhập và mật khẩu cho mọi ứng dụng doanh nghiệp. Nếu không có máy chủ thư mục doanh nghiệp, bạn có thể lưu người dùng Windchill trong một máy chủ thư mục hoặc Administrative Directory.
+- Các visualization worker quét các tệp nội dung Windchill và tạo ra các biểu diễn nhẹ có thể xem được. Creo View có thể đọc các biểu diễn này, cho phép người dùng xem, rà soát, thảo luận và đánh dấu nội dung ngay cả khi họ không có quyền truy cập vào ứng dụng tạo nội dung gốc.
+- Windchill Business Reporting dùng một ứng dụng báo cáo mạnh mẽ của bên thứ ba hoạt động với dữ liệu Windchill của bạn để cung cấp các tùy chọn báo cáo phong phú và linh hoạt.
+- File Servers and Replication được dùng để giải quyết các vấn đề hiệu năng khi tải lên và tải xuống lượng lớn nội dung qua mạng diện rộng (WAN).
+- ThingWorx Navigate là một sản phẩm máy khách và máy chủ tùy chọn dựa trên ThingWorx, tích hợp với Windchill để cung cấp thêm các ứng dụng đơn giản hóa theo vai trò, truy cập dữ liệu Windchill PLM.
+
+[13] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1 [multi-select]: Máy chủ ứng dụng Windchill (Windchill Application Server) là sự kết hợp của những thành phần nào sau đây?
+Chọn tất cả các đáp án phù hợp.
+   ( ) Máy chủ web (Web Server)
+   ( ) Method Server
+   ( ) Tomcat
+   ( ) Máy khách (Client)
+   ( ) Server Manager
+Q2 [multi-select]: Các tệp nội dung ứng dụng được lưu ở đâu trong Windchill?
+Chọn tất cả các đáp án phù hợp.
+   ( ) Cơ sở dữ liệu (Database)
+   ( ) Vault
+   ( ) LDAP
+   ( ) Máy chủ ứng dụng (Application Server)
+   ( ) Máy chủ web (Web Server)
+
+
+[14] Yêu cầu hệ thống
+------------------------------------------------------------
+[Image]
+- Yêu cầu về hệ điều hành
+- Phần mềm tiên quyết
+- Yêu cầu về cơ sở dữ liệu
+- Yêu cầu về kích thước tối thiểu
+- Yêu cầu về trình duyệt
+Có một số yêu cầu về cấu hình phần cứng để chạy sản phẩm Windchill trong môi trường sản xuất.
+Trước khi cài đặt hệ thống Windchill, bạn nên kiểm tra các yêu cầu tối thiểu về kích thước (sizing) và phần mềm hệ điều hành cốt lõi. Ngoài ra, bạn cần xem lại các điều kiện tiên quyết để cài đặt và truy cập ứng dụng Windchill. Điều này rất quan trọng để thiết lập thành công môi trường sản xuất.
+
+[15] Yêu cầu hệ điều hành
+------------------------------------------------------------
+[Image]
+Các hệ điều hành Microsoft Windows Server và Red Hat Enterprise Linux được hỗ trợ cho triển khai Windchill cấp doanh nghiệp.
+Khi cài đặt Windchill trên hệ điều hành (OS) kiểu Linux dùng các cổng tiêu chuẩn, Apache và LDAP phải được cài đặt bằng tài khoản người dùng ROOT
+Các phiên bản được hỗ trợ được nêu chi tiết trong PTC Release Advisor, trực tuyến tại https://www.ptc.com/en/support/release-advisor.
+Ngoài ra, các phiên bản desktop của Microsoft Windows được hỗ trợ cho việc phát triển và kiểm thử Windchill nhưng không nên dùng trong môi trường sản xuất.
+
+[16] Phần mềm tiên quyết
+------------------------------------------------------------
+[Image]
+Trước khi cài đặt Windchill, hãy bảo đảm Java và máy chủ web được hỗ trợ đã được cài trên máy chủ. Java, tổ hợp máy chủ web/Servlet Engine, LDAP và cơ sở dữ liệu là các phần mềm tiên quyết để chạy ứng dụng Windchill. Nếu bạn cài đặt thông qua PTC Solution Installer (PSI), bạn không phải cài máy chủ web. PSI sẽ lo việc đó.
+Bạn có thể kết nối Windchill với các thành phần sẵn có nếu chúng đã được thiết lập để xác thực người dùng và lưu trữ dữ liệu. Bạn cần cung cấp thông tin chi tiết của các thành phần này khi cài đặt Windchill để kết nối.
+
+[17] Yêu cầu cơ sở dữ liệu
+------------------------------------------------------------
+[Image]
+Windchill hỗ trợ cơ sở dữ liệu Oracle và Microsoft SQL Server để lưu trữ dữ liệu; bạn có thể chọn cơ sở dữ liệu phù hợp nhất với nhu cầu của mình.
+
+[18] Yêu cầu LDAP
+------------------------------------------------------------
+[Image]
+LDAP mặc định, có thể là Microsoft Active Directory hoặc một máy chủ LDAP khác tuân thủ V3, là bắt buộc để quản lý người dùng Windchill.
+Windchill hỗ trợ Active Directory và bất kỳ dịch vụ thư mục doanh nghiệp nào tuân thủ LDAP v3 làm máy chủ thư mục LDAP.
+
+[19] Yêu cầu máy khách
+------------------------------------------------------------
+[Image]
+Trình duyệt web và plugin Java là các thành phần máy khách bắt buộc để truy cập Windchill. Windchill được hỗ trợ trên các trình duyệt sau:
+- Microsoft Edge
+- Mozilla Firefox
+- Google Chrome
+- Apple Safari
+
+[20] Yêu cầu kích thước phần cứng
+------------------------------------------------------------
+Các hướng dẫn về kích thước (sizing) hiển thị ước tính tài nguyên phần cứng cần thiết để triển khai.
+ Kích thước máy chủ ứng dụng
+| Lõi (Cores) | Bộ nhớ (Memory)
+50 | 2 | 8
+100 | 2 | 12
+200 | 3 | 17
+300 | 4 | 17
+400 | 6 | 17
+500 | 7 | 22
+600 | 8 | 27
+ Kích thước máy chủ cơ sở dữ liệu
+| Lõi (Cores) | Bộ nhớ (Memory)
+50 | 3 | 8
+100 | 5 | 8
+200 | 5 | 8
+300 | 6 | 8
+400 | 6 | 9
+500 | 8 | 14
+600 | 9 | 14
+Kích thước phần cứng và hạ tầng cần thiết để hỗ trợ hệ thống Windchill thay đổi tùy theo khối lượng công việc của khách hàng và các cân nhắc về kiến trúc. Slide hiển thị khuyến nghị kích thước phần cứng tối thiểu theo số lượng người dùng hoạt động có trọng số (weighted active users) cho máy chủ ứng dụng và máy chủ cơ sở dữ liệu. Để biết thêm chi tiết, vui lòng tham khảo tài liệu kỹ thuật Hardware Sizing Guidelines trên trang PTC Support.
+Nếu bạn muốn môi trường nguyên khối (monolithic), hãy cộng số CPU (hoặc lõi) và bộ nhớ ở tầng ứng dụng với số CPU (hoặc lõi) và bộ nhớ ở tầng cơ sở dữ liệu.
+Nên liên hệ PTC Global Services và PTC Enterprise Deployment Center để có khuyến nghị chi tiết hơn, phù hợp với yêu cầu cụ thể của bạn.
+
+[21] Xác định số người dùng hoạt động có trọng số (Weighted Active Users)
+------------------------------------------------------------
+Kích thước phần cứng mà PTC sử dụng dựa trên khái niệm gọi là người dùng hoạt động có trọng số (weighted active user). Đây là một phương pháp đơn giản để xác định: nhận diện người dùng đồng thời và áp dụng hệ số trọng số trung bình theo vai trò tương ứng của họ. Chẳng hạn, một người dùng tạo và tải lên tài liệu sẽ có hệ số trọng số tiêu chuẩn là 1,0, trong khi người dùng thường xuyên làm việc với dữ liệu CAD cỡ vừa sẽ có hệ số trọng số là 3,0. Điều này xử lý sự chênh lệch đáng kể giữa các giao dịch đơn giản và phức tạp, nhằm phản ánh sự khác biệt lớn về tải máy chủ mà người dùng có thể tạo ra dựa trên cách tương tác thông thường của họ với hệ thống.
+Số lượng người dùng hoạt động có trọng số, được tính như sau:
+A = (3 x Y) + Z
+Y — Số lượng người dùng CAD hoạt động, được tính như sau:
+Y = W x 0.30
+Z — Số lượng người dùng không dùng CAD hoạt động, được tính như sau:
+Z = X x 0.20
+W — Số lượng người dùng CAD mà hệ thống cần hỗ trợ
+X — Số lượng người dùng không dùng CAD mà hệ thống cần hỗ trợ
+Hoặc, tham khảo tài liệu kỹ thuật Windchill Server Hardware Sizing Guidelines trên trang PTC Support để biết cách tiếp cận được PTC khuyến nghị giữa người dùng đồng thời và người dùng hoạt động có trọng số.
+
+[22] Bài thực hành 1: Khảo sát Windchill PLM Release Matrix
+------------------------------------------------------------
+[Image: image]
+Nhiệm vụ 1: Xem xét Windchill PLM Release Matrix
+1. Dùng một trình duyệt web bên ngoài máy ảo, truy cập https://www.ptc.com/en/support/release-advisor.
+2. Nhấp Accept All Cookies, nếu được nhắc.
+3. Đăng nhập bằng cùng tên người dùng và mật khẩu PTC mà bạn đã dùng để truy cập khóa học này.
+4. Chọn Windchill  trong danh sách Product Family.
+5. Chọn Windchill PLM  trong danh sách Product.
+6. Chọn phiên bản Windchill của bạn trong danh sách phiên bản. Nếu bạn không biết phiên bản Windchill của mình, hãy cuộn xuống cuối danh sách và chọn phiên bản mới nhất.
+7. Nhấp Add.
+8. Nhấp Next.
+9. Nhấp liên kết Release Matrix ở gần đầu màn hình.
+10. Cuộn đến PTCProduct Interoperability. Mục này chứa các phiên bản được hỗ trợ của các sản phẩm PTC khác có thể tích hợp với Windchill PLM, chẳng hạn Creo, Codebeamer và Navigate.
+11. Cuộn đến Operating Systems. Mục này cho biết các phiên bản hệ điều hành được hỗ trợ, như Red Hat và Windows. Lưu ý rằng Windchill Server chỉ được hỗ trợ trên các nền tảng máy chủ, như Red Hat Linux và Windows Server. Tuy nhiên, các hệ thống máy tính để bàn, như Windows desktop và macOS, được hỗ trợ làm máy khách Windchill.
+12. Cuộn đến Application Compatibility. Mục này chứa các phiên bản của sản phẩm bên thứ ba được hỗ trợ khi dùng với Windchill, như trình duyệt, cơ sở dữ liệu, công cụ lập chỉ mục, phiên bản Java, bộ máy servlet và máy chủ web.
+13. Đóng trình duyệt web.
+Có thể dùng tài khoản PTC miễn phí để truy cập Release Advisor. Bạn không cần mua sản phẩm PTC.
+Trong bài thực hành này, bạn đã:
+- Xem xét khả năng tương thích của Windchill với các sản phẩm PTC và ứng dụng bên thứ ba
+- Xem xét các hệ điều hành được hỗ trợ và yêu cầu nền tảng cho các triển khai Windchill
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[23] Thử thách thiết kế
+------------------------------------------------------------
+[Image]
+Công ty A cần một máy chủ hỗ trợ tổng cộng 1.200 người dùng, trong đó 800 là người dùng không dùng CAD và 400 là người dùng CAD. Hãy xác định số CPU và RAM khuyến nghị cần có cho Windchill Application Server. Dùng bảng Reference/Calculations được cung cấp để tính ra đáp án.
+- CPU
+- RAM
+- Windchill Application Server
+
+[24] Bảng tham chiếu/tính toán
+------------------------------------------------------------
+W — Số lượng người dùng CAD mà hệ thống cần hỗ trợ = …….
+X — Số lượng người dùng không dùng CAD mà hệ thống cần hỗ trợ = …….
+Số lượng người dùng CAD hoạt động (Y) = W x 0.30 =
+Số lượng người dùng không dùng CAD hoạt động (Z) = X x 0.20 =
+Số lượng người dùng hoạt động có trọng số, được tính như sau:
+A = (3 x Y) + Z
+Một người dùng tạo và tải lên tài liệu sẽ có hệ số trọng số tiêu chuẩn là 1,0, trong khi người dùng thường xuyên làm việc với dữ liệu CAD cỡ vừa sẽ có hệ số trọng số là 3,0. Điều này xử lý sự chênh lệch đáng kể giữa các giao dịch đơn giản và phức tạp, nhằm phản ánh sự khác biệt lớn về tải máy chủ mà người dùng có thể tạo ra dựa trên cách tương tác thông thường của họ với hệ thống.
+
+[25] Thử thách thiết kế: Đáp án
+------------------------------------------------------------
+[Image]
+Trước tiên, chúng ta tính số lượng người dùng hoạt động có trọng số.
+Theo slide Determine Weighted Active Users, giá trị này có thể được ước tính bằng công thức:
+A = (3 x Y) + Z
+Y là số lượng người dùng CAD hoạt động, được ước tính như sau:
+Y = W x 0.3
+Bài thử thách thiết kế có 400 người dùng CAD, do đó Y là:
+Y = 400 x 0.3, hay 120
+Z là số lượng người dùng không dùng CAD hoạt động, được ước tính như sau:
+Z = X x 0.20
+Bài thử thách thiết kế có 800 người dùng không dùng CAD, do đó Z là:
+Z = 800 x 0.20, hay 160
+Thay các giá trị đó vào công thức đầu tiên, ta được:
+A = (3 x 120) + 160, hay 520
+Theo slide Hardware Size Requirements, 520 người dùng hoạt động có trọng số cần có:
+•Một máy chủ ứng dụng với bảy lõi và 22 GB RAM.
+•Một máy chủ cơ sở dữ liệu với tám lõi và 14 GB RAM.
+Có thể đạt được câu trả lời chi tiết hơn bằng cách xem tài liệu kỹ thuật Hardware Sizing Guidelines từ PTC Support hoặc liên hệ PTC Enterprise Development Center để có khuyến nghị chi tiết hơn dựa trên yêu cầu của bạn.
+
+======================================================================
+MODULE: 2: Các tùy chọn triển khai và cấu hình
+======================================================================
+
+
+[27] Mục tiêu
+------------------------------------------------------------
+Khi kết thúc phần này, bạn sẽ có thể:
+- Thảo luận về các tùy chọn triển khai.
+- Xác định các tùy chọn cấu hình.
+
+[28] Điểm nổi bật
+------------------------------------------------------------
+[Image]
+Khi công ty bạn mua Windchill, có một quyết định cơ bản về việc triển khai và quản lý thực tế Windchill.
+Có ba tùy chọn triển khai chính: tại chỗ (on-premise), trên đám mây do bên thứ ba cung cấp, hoặc dịch vụ Windchill+.
+Khi quyết định kiến trúc triển khai Windchill, bạn có thể cân nhắc một trong các tùy chọn cấu hình để phù hợp với nhu cầu của mình.
+
+[29] Triển khai tại chỗ (On-Premise)
+------------------------------------------------------------
+[Image]
+Triển khai tại chỗ (on-premise) nghĩa là lưu trữ và quản lý phần mềm Windchill trên các máy chủ tại cơ sở của bạn. Bạn chịu trách nhiệm duy trì hạ tầng, hỗ trợ ứng dụng và hiệu năng.
+Với triển khai tại chỗ, bạn có thể tự thực hiện việc triển khai hoặc thuê PTC Global Services (hoặc đối tác được PTC chứng nhận) quản lý việc triển khai trên các máy chủ của công ty. Tùy chọn này phù hợp với các công ty có tổ chức CNTT mạnh và mong muốn duy trì quyền kiểm soát nội bộ.
+
+[30] Triển khai đám mây của bên thứ ba (Third-Party Cloud)
+------------------------------------------------------------
+[Image]
+Một tùy chọn khác là triển khai Windchill trên đám mây, trong đó ứng dụng Windchill được triển khai, lưu trữ và quản lý trên máy chủ của bên thứ ba, thường là trên nền tảng đám mây công cộng như Microsoft Azure, AWS hoặc các tùy chọn triển khai “Hạ tầng như một dịch vụ” (Infrastructure as a Service) khác trên nền tảng đám mây.
+Bạn có thể tự triển khai hoặc thuê PTC Global Services hay đối tác được PTC chứng nhận. Tùy chọn này phù hợp để các công ty giảm chi phí hạ tầng và tận dụng tính linh hoạt khi thêm hoặc bớt phần cứng theo yêu cầu thay đổi. Công ty cũng có thể linh hoạt trả tiền theo mức sử dụng.
+
+[31] Windchill+
+------------------------------------------------------------
+[Image]
+Cuối cùng, bạn có thể chọn dùng tùy chọn triển khai Windchill+. PTC cung cấp một tùy chọn triển khai dạng dịch vụ được quản lý (managed-services). Windchill+ lưu trữ giải pháp Windchill của bạn trong một môi trường an toàn thuộc các dịch vụ đám mây thương mại, đồng thời thực hiện quản lý ứng dụng, tinh chỉnh hiệu năng và cập nhật liên tục.
+Với Windchill+, các công ty mua Windchill có thể đẩy nhanh việc triển khai, giảm thiểu chi phí và yêu cầu CNTT, đồng thời bảo đảm hiệu năng liên tục.
+Tùy chọn này phù hợp với các công ty gặp khó khăn trong việc triển khai và duy trì các ứng dụng doanh nghiệp. Nó cũng phù hợp với các công ty lo ngại về gánh nặng CNTT và chuyên môn cần có để quản lý Windchill.
+PTC (nhà cung cấp) chịu trách nhiệm về bảo trì ứng dụng, hỗ trợ, bảo mật, tuân thủ, khôi phục sau thảm họa và nâng cấp.
+
+[32] Cấu hình nguyên khối (một tầng) (Monolithic)
+------------------------------------------------------------
+[Image]
+Cấu hình nguyên khối (monolithic) hay một tầng (single-tier) là cách cài đặt đơn giản nhất, trong đó mọi thành phần kiến trúc nằm trên cùng một hệ điều hành và phần cứng vật lý.
+Cấu hình này chủ yếu được dùng cho các triển khai nhỏ của khách hàng và các môi trường phát triển, kiểm thử.
+Trong môi trường sản xuất, việc dùng cấu hình này thường bị quá tải do các tiến trình cạnh tranh tài nguyên, đặc biệt giữa Oracle và ngăn xếp phần mềm Windchill. PTC thường không khuyến nghị cấu hình này cho khách hàng có hơn 100 người dùng được chỉ định (named user) truy cập hệ thống.
+
+[33] Đa tầng (Multi-Tiered)
+------------------------------------------------------------
+[Image]
+Khách hàng thường muốn tách các lớp khác nhau trong kiến trúc để đáp ứng yêu cầu cụ thể về bảo mật, phân tách trách nhiệm của ứng dụng, khả năng mở rộng của từng thành phần và các tùy chọn khác.
+Cấu hình đa tầng (multi-tiered) mang lại cho bạn sự linh hoạt để cấu hình Windchill theo nhiều cách nhằm đáp ứng nhu cầu. Bạn có thể mở rộng Windchill theo chiều dọc và chiều ngang, đồng thời cấu hình phần mềm để đáp ứng các yêu cầu CNTT hoặc nghiệp vụ cụ thể của hạ tầng.
+PTC khuyến nghị tách máy chủ web và máy chủ ứng dụng khỏi máy chủ cơ sở dữ liệu cho mọi cấu hình sản xuất. Khách hàng thường tách tầng ứng dụng khỏi máy chủ web và dùng proxy ngược hoặc máy chủ web độc lập trong DMZ để bảo mật tốt hơn. Cách tiếp cận này cho người dùng truy cập vào một máy chủ được bảo vệ trước khi truy cập các máy chủ ứng dụng.
+
+[34] Cấu hình cụm (Clustered)
+------------------------------------------------------------
+[Image]
+Cụm (cluster) là một nhóm máy tính có thể được truy cập độc lập hoặc như một đơn vị duy nhất. Chúng được quản lý cùng nhau và tham gia vào việc quản lý khối lượng công việc. Clustering chủ yếu được dùng cho khả năng mở rộng, chuyển đổi dự phòng (failover) và cân bằng tải. Khi một nút hoặc máy chủ ứng dụng bị lỗi, tải sẽ được các máy chủ khác trong cụm tiếp nhận.
+Cấu hình này chủ yếu được dùng cho các triển khai lớn của khách hàng. Slide hiển thị một cấu hình máy chủ ứng dụng dạng cụm điển hình. Cấu hình này gồm năm phân đoạn: bộ định tuyến cân bằng tải, một hoặc nhiều máy chủ Windchill bổ sung, máy chủ LDAP, máy chủ Primary Cache và máy chủ lưu trữ bền vững (persistence storage).
+Bộ định tuyến cân bằng tải nhận yêu cầu từ máy khách và phân phối chúng cho một trong nhiều máy chủ Windchill. Bộ định tuyến này hiển thị như một máy chủ Windchill duy nhất đối với phần còn lại của mạng.
+Các máy chủ Windchill tham gia vào cụm giống như máy chủ Windchill độc lập đơn giản, ngoại trừ việc chúng dùng chung cơ sở dữ liệu và cơ chế bộ nhớ đệm với các thành viên khác trong cụm. Một trong các máy chủ có thể được chỉ định là “Primary Cache”, chịu trách nhiệm đồng bộ hóa bộ nhớ đệm trên tất cả các bộ nhớ đệm của máy khách. Tiến trình server manager quản lý bộ nhớ đệm trên mỗi nút trong cụm. Chúng dùng chung một tên DNS để hướng máy khách đến cụm thay vì đến từng máy chủ Windchill riêng lẻ cho các yêu cầu tiếp theo.
+Mặc dù kiến trúc này cho thấy ánh xạ một-một giữa các máy chủ web và các máy chủ ứng dụng, mối quan hệ giữa một máy chủ web và các máy chủ ứng dụng có thể được xác định là quan hệ một-một hoặc một-nhiều. Với triển khai cụm lớn, dùng quan hệ một-nhiều cho phép dùng hai máy chủ web với ba hoặc nhiều máy chủ ứng dụng gắn với cả hai máy chủ web. Các lựa chọn liên quan đến kiến trúc này thường do yêu cầu bảo mật của khách hàng quyết định, thay vì do nhu cầu vật lý. Với triển khai cụm, một cơ sở dữ liệu duy nhất lưu trữ dữ liệu bền vững cho toàn bộ cụm.
+Giống như các máy chủ ứng dụng dạng cụm, giải pháp cơ sở dữ liệu dạng cụm có thể được dùng để cải thiện độ tin cậy của cơ sở dữ liệu của site.
+Khi cài đặt Critical Patch Set (CPS) trên một cụm, cách tiếp cận được khuyến nghị là áp dụng CPS cho một nút, sau đó nhân bản (clone) nút đó sang các hệ thống khác.
+
+[35] Cấu hình cụm có những ưu điểm gì so với một máy chủ đơn?
+------------------------------------------------------------
+[Image]
+Ưu điểm chính của cụm so với một máy chủ đơn lẻ là hiệu năng, khả năng mở rộng và độ tin cậy cao hơn. Hiệu năng tăng vì các tiến trình máy chủ Windchill ít phải cạnh tranh hơn trên một nút nhất định. Hệ thống có khả năng mở rộng. Khi tải tăng lên, có thể thêm các máy chủ Windchill. Khả năng mở rộng này cũng mang lại một hệ thống đáng tin cậy hơn. Khi một máy chủ Windchill bị lỗi, các yêu cầu có thể được chuyển hướng đến các máy chủ còn lại.
+Clustering chủ yếu được dùng cho khả năng mở rộng, chuyển đổi dự phòng (failover) và cân bằng tải. Khi một nút hoặc máy chủ ứng dụng bị lỗi, tải sẽ được các máy chủ khác trong cụm tiếp nhận.
+
+======================================================================
+MODULE: 3: Cài đặt và cấp phép Windchill
+======================================================================
+
+
+[37] Mục tiêu
+------------------------------------------------------------
+Khi kết thúc phần này, bạn sẽ có thể:
+- Xem xét tổng quan quy trình cài đặt Windchill
+- Thảo luận về việc lập kế hoạch cài đặt
+- Tìm hiểu các loại cài đặt
+- Xác định các điều kiện tiên quyết để cài đặt
+- Xem xét PTC Solution Installer
+- Triển khai giấy phép Windchill
+
+[38] Tổng quan quy trình cài đặt Windchill
+------------------------------------------------------------
+[Image]
+Cài đặt Windchill là quy trình ba bước.
+1. Lập kế hoạch cài đặt và điều kiện tiên quyết – Ở bước này, bạn mô tả chi tiết giải pháp định cài đặt, xác định các máy sẽ cài đặt, bao gồm tất cả máy chủ, yêu cầu về máy khách, cơ sở dữ liệu sẽ dùng, các thư mục staging sẽ dùng, và kiểm tra các cấu hình tiên quyết, nếu có yêu cầu cho việc cài đặt.
+2. Chạy các trình cài đặt – Ở bước này, bạn dùng PSI để cài đặt giải pháp Windchill và các mô-đun bổ sung. PSI là một chương trình cài đặt duy nhất dùng để cài đặt các giải pháp Windchill. PSI cho phép bạn chọn các sản phẩm Windchill và thành phần nền tảng cần cài đặt, sau đó nhắc bạn nhập thông tin cần thiết cho các lựa chọn đó.
+3. Cấu hình nâng cao – Ở bước này, bạn lấy và cấu hình giấy phép cho giải pháp Windchill. Tùy theo yêu cầu, bạn có thể thực hiện một số cấu hình bổ sung, chẳng hạn cài đặt Windchill File Server tại một site từ xa hoặc cấu hình dịch vụ Windchill thành dịch vụ Windows.
+Để biết thêm thông tin, bạn có thể tham khảo phần Advanced Configuration trong hướng dẫn Windchill Installation and Configuration.
+
+[39] Lập kế hoạch cài đặt
+------------------------------------------------------------
+[Image]
+Việc cài đặt Windchill và các giải pháp liên quan đòi hỏi lập kế hoạch và chuẩn bị cẩn thận.
+Trước khi bắt đầu quy trình cài đặt Windchill, bạn nên:
+- Có mục tiêu rõ ràng về các giải pháp định cài đặt, dù là cài đặt giải pháp hoàn chỉnh hay một sản phẩm đơn lẻ.
+- Biết loại cài đặt sẽ dùng cho triển khai của bạn, dù là cập nhật (update), nâng cấp (upgrade) hay cài đặt mới hoàn toàn.
+- Chọn cơ sở dữ liệu cho Windchill trước khi cài đặt và xác định sẽ dùng cơ sở dữ liệu mới hay cơ sở dữ liệu hiện có. Bạn có thể dùng PSI để tạo cơ sở dữ liệu. Bạn phải bảo đảm đáp ứng một số cấu hình và yêu cầu nhất định nếu quyết định dùng cơ sở dữ liệu hiện có. Trong quá trình cài đặt Windchill bằng PSI, sẽ có các lời nhắc nhập một số thông tin về cơ sở dữ liệu.
+- Xem lại các ma trận phần mềm và xác minh rằng bạn có các yêu cầu hệ thống phù hợp.
+[Image]
+Sau khi đã xác định loại giải pháp và cơ sở dữ liệu sẽ dùng, bạn nên:
+- Xác định các máy sẽ dùng cho triển khai.
+- Xem lại các ma trận phần mềm và xác minh rằng bạn có các yêu cầu hệ thống phù hợp.
+- Xem lại các thành phần nền tảng và tính năng bắt buộc cũng như tùy chọn mà bạn muốn dùng.
+- Đặt các quyền thích hợp, quyền quản trị và, nếu có, các quyền truy cập bảo mật để hoàn tất việc cài đặt.
+Chúng tôi khuyến nghị tham khảo hướng dẫn Windchill Installation and Configuration để biết thêm chi tiết.
+
+[40] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1 [multi-select]: Những thành phần nào sau đây là bắt buộc để cài đặt Windchill?
+Chọn tất cả các đáp án phù hợp.
+   ( ) JDK
+   ( ) Cơ sở dữ liệu (Database)
+   ( ) Máy chủ LDAP (LDAP Server)
+   ( ) Apache
+
+
+[41] Điều kiện tiên quyết để cài đặt
+------------------------------------------------------------
+[Image]
+Trước khi khởi chạy PSI, hãy bảo đảm bạn đã thực hiện các thiết lập tối thiểu cần thiết để hoàn tất quy trình cài đặt. Tối thiểu, bạn cần:
+- Đặt mức quyền – Bạn phải có quyền quản trị trước khi có thể cài đặt giải pháp Windchill.
+- Đặt thư mục cài đặt trên Microsoft Windows để bảo đảm máy chủ có thể chạy như một dịch vụ Windows.
+- Chọn thư mục staging phù hợp – Trong quá trình cài đặt, PSI có thể dùng một vùng staging chung nơi các image đã được tải về trước đó. Vùng staging có thể được định nghĩa tại một vị trí trực tiếp trên máy cục bộ hoặc bạn có thể dùng ổ đĩa mạng được ánh xạ.
+- Trong cài đặt đa tầng, trước tiên bạn cần chạy PSI trên máy chủ cơ sở dữ liệu rồi chạy trên máy chủ ứng dụng. Để làm được điều này, bạn phải tạo vùng staging trên mỗi máy chủ hoặc dùng ổ đĩa mạng được ánh xạ tới mỗi máy với quyền đọc và ghi cho cả hai.
+- Tắt các tính năng bảo mật có thể ngăn PSI cài đặt đúng tất cả các giải pháp hoặc sản phẩm tùy chọn:
+  - Để hoàn tất việc cài đặt PSI trên máy chủ Windows, trước tiên bạn phải tắt Windows Firewall và tùy chọn Internet Explorer Enhanced Security Configuration.
+  - Bạn có thể tắt tùy chọn Internet Explorer Enhanced Security Configuration để tiếp tục cài đặt mà không phải cài từng thành phần sản phẩm trước, còn việc tắt Windows Firewall giúp tránh các sự cố về quyền truy cập trên các cổng mà giải pháp Windchill dùng trong quá trình cài đặt.
+- Cấu hình Windchill cho Arbortext Publishing Engine (PE)
+- Chuẩn bị Enterprise LDAP để nạp dữ liệu – Nếu bạn kết nối với LDAP doanh nghiệp bằng PSI và muốn nạp dữ liệu cơ sở (base data), hãy xác minh rằng không có nhóm nào trong số các nhóm mặc định sau tồn tại trong bất kỳ kho nào khi chỉ định "Base Distinguished Name of Enterprise User Entries":
+  - Administrators
+  - Attribute Administrators
+  - Experience Manager Administrators
+  - Replication Managers
+  - Type Administrators
+  - Workflow Administrators
+  - Workflow Authors
+- Chuẩn bị Enterprise LDAP Active Directory
+- Cấu hình để tuân thủ IPv6 – Các giải pháp Windchill được cấu hình tuân thủ IPv6 có khả năng:
+  - Gửi và nhận gói tin IPv6 với máy khách IPv6.
+  - Dùng các địa chỉ IPv6 và các tính năng có sẵn thông qua API
+  - Một số ứng dụng bên thứ ba chưa hỗ trợ IPv6, vì vậy các site triển khai IPv6 phải có máy chủ Windchill dual-stack (IPv4/IPv6) để tích hợp với các ứng dụng bên thứ ba hỗ trợ IPv4.
+-  Chỉ định các thiết lập UNIX – Nếu cài đặt trên UNIX, lưu ý rằng Windchill yêu cầu những điều sau:
+  - Một phiên X Windows có khả năng hiển thị xterm.
+  - Ứng dụng xterm cần được cài đặt.
+  - Ngoài ra, trên các hệ thống UNIX, giới hạn shell về số lượng tối đa mô tả tệp (file descriptor) đang mở phải được đặt tối thiểu là 4.096.
+- Xác minh giờ và ngày của máy chủ – Một số sản phẩm bên thứ ba được cài đặt cùng giải pháp của bạn sử dụng dấu thời gian (giờ và ngày) trên máy chủ giải pháp. Để bảo đảm cài đặt đúng, hãy xác minh rằng giờ và ngày trên máy chủ giải pháp là chính xác.
+
+[42] PTC Solution Installer
+------------------------------------------------------------
+[Image]
+PTC Solution Installer là một ứng dụng desktop nhỏ giúp đơn giản hóa việc cài đặt các giải pháp Windchill. Nó có thể dùng cho cài đặt mới, cập nhật và nâng cấp. Bạn có thể dùng PSI để chọn các sản phẩm Windchill và thành phần nền tảng cần cài đặt. Sau đó PSI nhắc bạn nhập thông tin cần thiết cho các lựa chọn của bạn. Tùy theo độ phức tạp của việc cài đặt, có thể cần các bước cấu hình thủ công để hoàn tất cài đặt.
+Khi chạy PSI, bạn sẽ được nhắc nhập các thông tin sau:
+- PTC Solution và các sản phẩm tùy chọn mà bạn muốn cài đặt.
+- Các thành phần nền tảng và tính năng bắt buộc cũng như tùy chọn mà bạn muốn dùng.
+- Thông tin cấu hình hoặc cài đặt Windchill bổ sung, chẳng hạn ngôn ngữ và thiết lập quản trị, thư mục cài đặt và staging, cùng các thiết lập dữ liệu và LDAP.
+
+[43] Bài thực hành 2: Khám phá giao diện người dùng PSI
+------------------------------------------------------------
+[Image]
+Nhiệm vụ 1: Khám phá giao diện người dùng của PSI
+1. Duyệt đến W:\WCSA-ICOV-Lab-Files\MED-60702-CD-131_13-1-2-0_PTC-Solution-Installer.
+2. Nhấp đúp setup.vbs
+3. Chọn ngôn ngữ mặc định dùng trong quá trình cài đặt và nhấp OK
+4. Tùy chọn, xem tài liệu được liên kết.
+5. Nhấp Next
+6. Chấp nhận thỏa thuận cấp phép và nhấp Next.
+7. Chọn I have read the above statement
+8. Trên màn hình Install Type Options, chọn New Product Installation và nhấp Next.
+Nút Next bị mờ cho đến khi bạn chọn loại cài đặt.
+9. Trên màn hình Select Product, chọn các hộp kiểm cho các sản phẩm sau và nhấp Next
+- Windchill PDMLink
+- Windchill ProjectLink
+Một số sản phẩm có thể được cài đặt tùy chọn ở dạng độc lập (standalone) bằng cách chọn hộp kiểm Standalone Product.
+10. Nhấp Next.
+11. Trên các màn hình sản phẩm tùy chọn, chọn các hộp kiểm cho các sản phẩm sau:
+- Windchill Platform Structures
+- Windchill Information Modeler
+- Creo View Desktop
+- Thumbnail Generator and Viewable Compression Utilities
+12. Nhấp Next.
+13. Xác minh các thiết lập sau:
+- Java Development Kit (JDK) – Configure to an existing local installation
+- HTTP Server – Install and Configure
+- Database Software – Oracle
+14. Nhấp Next.
+15. Xác minh danh sách sản phẩm bạn đã chọn để cài đặt.
+16. Trên cùng màn hình tóm tắt, chọn hộp kiểm Enable Remote File Server Support để thêm làm tính năng tùy chọn.
+17. Nhấp Next.
+18. Trên màn hình tùy chọn cấu hình cơ sở dữ liệu, chọn các tùy chọn sau:
+- Database – Use Existing Database
+- Database Installation User – Create New User
+19. Nhấp Next.
+20. Cung cấp tên để nhận diện phiên bản cài đặt. Trong trường Installation Name, nhập PTCPLM.
+21. Nhấp Next
+22. Trên màn hình vị trí thư mục cài đặt, bảo đảm các đường dẫn sau được liệt kê trong các trường:
+- Base Installation Directory – C:\ptc\Windchill_13.1
+- Installation Directory for Windchill – C:\ptc\Windchill_13.1\Windchill
+- Select Java 11 Directory for Windchill – C:\Program Files\Java\jdk-21.0.10
+- Installation Directory for PTC HTTP Server – C:\ptc\Windchill_13.1\HTTPServer
+- Installation Directory for Oracle Configuration Utility – C:\ptc\Windchill_13.1\ocu
+23. Nhấp Next.
+Nếu bạn gặp cửa sổ phản hồi Validation Failed, hãy làm như sau:
+- Đặt biến môi trường hệ thống WT_HOME thành ‘C:\ptc\Windchill_13.1\Windchill-Test’
+- Dừng, rồi khởi chạy lại setup.vbs
+- Thay giá trị trường ‘*Installation Directory for Windchill bằng ‘C:\ptc\Windchill_13.1\Windchill-Test.
+24. Trên màn hình máy chủ web và servlet engine, nhập ptc-training.ptc.com vào trường Web Server DNS Registered Host Name, nếu cần.
+25. Sửa HTTP Port Number thành 8080.
+26. Nhấp Next.
+27. Trên màn hình cài đặt ngôn ngữ ưu tiên, chọn các hộp kiểm French và German.
+28. Nhấp Next.
+29. Trên màn hình cấu hình LDAP, nhập thông tin sau vào các trường tương ứng:
+- Base Distinguished Name for LDAP Users – o=ptc
+- LDAP Server Host Name – ptc-training.ptc.com
+- LDAP Password – admin
+30. Nhấp Next.
+31. Cuộn xuống để xem thêm chi tiết về các thuộc tính LDAP. Giữ nguyên các thiết lập mặc định. Nhấp Next.
+Nếu bạn định dùng máy chủ LDAP doanh nghiệp (Enterprise LDAP) cho giải pháp của mình, bạn cần bật tùy chọn này và cung cấp các chi tiết tương ứng để cấu hình nó với giải pháp.
+32. Chọn tập dữ liệu mà bạn muốn nạp. Việc nạp dữ liệu (data loading) khởi tạo và điền vào cơ sở dữ liệu Windchill các dữ liệu cơ sở hoặc dữ liệu minh họa. Dữ liệu cơ sở của tất cả các sản phẩm Windchill đã cài đặt phải được nạp trước khi bạn có thể sử dụng Windchill. Với mục đích đào tạo, hãy giữ nguyên các hộp kiểm được chọn mặc định và nhấp Next.
+33. Cung cấp thông tin cơ sở dữ liệu để cấu hình giải pháp của bạn. Cung cấp các thông tin sau:
+- Đảm bảo hộp kiểm Enable Multibyte character set storage được chọn.
+- Nhập ptc-training.ptc.com làm tên máy chủ Oracle (Oracle hostname).
+- Nhập manager vào trường ‘SYSTEM Account Password.
+- Nhập installpds1 làm User Name.
+- Nhập installpds1 làm mật khẩu. Nhập lại lần nữa để xác nhận mật khẩu.
+ Quá trình cài đặt không thể tiếp tục trừ khi các thông tin xác thực này đúng và trình cài đặt có thể kết nối tới cơ sở dữ liệu. Nếu cần, hãy khởi động dịch vụ listener của cơ sở dữ liệu từ bảng Windows Services.
+34. Nhấp Next.
+35. Trên màn hình cấp phép (licensing), chọn hộp kiểm Configure Licensing later và nhấp Next.
+36. Trong phần thiết lập người dùng quản trị (Administrative user settings), nhập các thông tin sau:
+- Site Administrator User Name – wcadmin1
+- Site Administrator Password – wcadmin1
+37. Nhấp Next.
+38. Trên màn hình Enter Administrative Settings For Your Solution, nhập các thông tin sau:
+- Initial Organization Name – PTC
+- Organization Internet Domain Name – ptc-training.ptc.com
+Nếu bạn đang cài đặt hệ thống phát triển Windchill+, miền internet của tổ chức phải là ptcmscloud.com.
+39. Nhấp Next.
+40. Chỉ định nơi tạo các biểu tượng sản phẩm. Giữ nguyên lựa chọn mặc định và nhấp Next.
+PSI điền vị trí khu vực tập kết (staging area) từ nơi nó được khởi chạy. Bạn có thể thêm hoặc sao chép tất cả các trình cài đặt cần thiết vào khu vực tập kết này. Ngoài ra, lưu ý rằng PSI không tìm thấy các trình cài đặt cho các thành phần được liệt kê, điều này cho biết bạn cần sao chép các trình cài đặt vào thư mục tập kết, ngoại trừ các trình cài đặt PSI.
+41. Nhấp Cancel và Quit.
+Trong bài thực hành này, bạn đã:
+- Điều hướng quy trình cài đặt PSI và chọn các sản phẩm, tính năng và tùy chọn cài đặt của Windchill
+- Cấu hình các thiết lập chính cho môi trường Windchill, bao gồm cơ sở dữ liệu, máy chủ web, LDAP, ngôn ngữ và các tài khoản quản trị viên
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[44] Các tệp nhật ký cài đặt
+------------------------------------------------------------
+[Image]
+Trong quá trình cài đặt, thông tin được ghi vào nhiều tệp nhật ký (log) khác nhau. Các tệp nhật ký nằm trong <installation directory>/installer/logs.
+Thông thường mỗi phiên cài đặt ghi ra hai tệp nhật ký:
+- <installer short name>_InstallLog.xml
+- <installer short name>_PtcInstall.log
+Khi trình cài đặt giống nhau được thực thi nhiều lần vào cùng một thư mục cài đặt, các tệp nhật ký này được sao lưu và tên tệp được đổi để bao gồm một số thứ tự. Số thứ tự bắt đầu từ 000. Ví dụ, các tệp nhật ký cho lần thực thi đầu tiên của trình cài đặt sẽ được đặt tên như sau:
+- Ví dụ, WNC_InstallLog.000.xml
+- Ví dụ, WNC_PtcInstall.000.log
+Cho đến thời điểm bạn nhấp Install trên bảng Installation Summary, các tệp nhật ký được ghi vào thư mục tạm do hệ điều hành kiểm soát như sau:
+- Trên Windows, biến môi trường %TMP% được sử dụng và thường mặc định là thư mục Local Settings\Temp của người dùng hiện tại trong thư mục User Profile. Ví dụ, d:\User Profiles\<userid.domain>\Local Settings\Temp.
+- Trên UNIX, nhật ký được ghi tạm vào /var/tmp hoặc /tmp (tùy theo cách triển khai JVM). Giả sử trình cài đặt không có quyền ghi vào thư mục tạm. Trong trường hợp đó, nó ghi tệp <installer short name>_InstallLog.xml vào thư mục <HOME> của người dùng, còn tệp <installer short name>_PtcInstall.log được giữ trong bộ nhớ cho đến khi cả hai được ghi vào <Windchill>/installer/logs. Nếu quá trình cài đặt thất bại trước khi bạn nhấp Install, sẽ không có tệp <installer short name>_PtcInstall.log nào được ghi khi trình cài đặt không có quyền ghi vào thư mục tạm.
+Nếu xảy ra sự cố trong quá trình cài đặt, hãy ghi lại vị trí các tệp nhật ký và chuẩn bị gửi chúng cho Bộ phận Hỗ trợ Kỹ thuật của PTC (PTC Technical Support) để phân tích.
+
+[45] Khôi phục bản cài đặt
+------------------------------------------------------------
+[Image]
+Nếu quá trình cài đặt không thành công và bạn chạy lại PSI trên cùng máy, bạn có thể khôi phục lại bản cài đặt. Điều này cho phép bạn khắc phục sự cố đã gây ra lỗi và tiếp tục cài đặt từ điểm đó.
+Để khôi phục một bản cài đặt thất bại:
+1. Thực thi PSI.
+2. Trên màn hình đầu tiên có logo PTC, chọn ngôn ngữ của trình cài đặt và nhấp Next.
+3. Xem lại tùy chọn Before You Begin và nhấp Next.
+4. Xem lại giấy phép và nhờ người có thẩm quyền chấp nhận. Nhấp Next.
+5. Thông báo “Recover Failed Installation” được hiển thị. Nhấp Yes để khôi phục bản cài đặt thất bại gần nhất; nếu bạn có nhiều hơn một bản, hãy nhấp No và tiếp tục đến màn hình kế tiếp.
+6. Thực hiện các bước sau tùy theo lựa chọn của bạn ở bước 5:
+  - Nếu bạn đã nhấp Yes ở bước 5, hãy xác minh thông tin cài đặt và sửa thông tin đã gây ra lỗi.
+  - Nếu bạn đã nhấp No ở bước 5, chọn Recover và nhấp Next.
+    1. Chọn bản cài đặt cần hoàn tất và nhấp Next.
+    2. Xác minh thông tin cài đặt và sửa thông tin đã gây ra lỗi.
+
+[46] Xem lại tóm tắt cài đặt
+------------------------------------------------------------
+[Image]
+Bạn có thể xem lại chi tiết cài đặt trong và sau khi cài đặt. Bảng PSI cho phép bạn xem lại các chi tiết cài đặt mà bạn đã chỉ định và các giá trị được chọn mặc định cho bạn. Trang tóm tắt cho biết dung lượng đĩa ước tính cần thiết để hoàn tất cài đặt dựa trên các tùy chọn bạn đã chọn. Hãy xem lại các chi tiết này để đảm bảo quá trình cài đặt suôn sẻ.
+Bạn có thể lưu thông tin này để tham khảo sau này.
+Một tệp có tên PTCSolnInstaller-installer.properties và phiên bản HTML của nó có tên summary.html được lưu vào máy cục bộ của bạn.
+- \installer\PTCSolnInstaller-installer.properties
+- \installer\Summary.html
+
+[47] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Đúng hay sai? Người dùng Windchill có thể thay đổi ngôn ngữ hiển thị giao diện (UI) của Windchill.
+   ( ) Đúng
+   ( ) Sai
+
+
+[48] Giấy phép Windchill
+------------------------------------------------------------
+[Image]
+Windchill yêu cầu một giấy phép hợp lệ để chạy hệ thống. Các tệp giấy phép được gắn với máy chủ Windchill thông qua serverID duy nhất, bất kể cấu hình triển khai (Monolithic I Cluster).
+Giấy phép chứa tất cả các quyền sử dụng (entitlement) Windchill của bạn. Người dùng Windchill được cấp quyền sử dụng giấy phép thông qua tư cách thành viên nhóm giấy phép (license group). Việc truy cập tính năng được cấp quyền sẽ bị giới hạn theo số lượng giấy phép đã mua.
+
+[49] Lấy tệp giấy phép Windchill
+------------------------------------------------------------
+[Image]
+Giấy phép có thể được lấy và quản lý trực tuyến hoặc thủ công. Bạn có thể nhập giấy phép tự động tại thời điểm cài đặt bằng PSI bằng cách cung cấp thông tin xác thực PTC và mã kích hoạt (activation ID). Trong trường hợp có kết nối trực tuyến, khi khởi động và cứ sau 24 giờ, Windchill đồng bộ với các hệ thống backend của PTC và kiểm tra giấy phép hợp lệ. Mọi thay đổi về quyền sử dụng giấy phép được quản lý tự động.
+Bạn có thể nhập tệp giấy phép thủ công bằng tiện ích Windchill License Management. Mọi thay đổi về gói đăng ký giấy phép và quyền sử dụng giấy phép phải được quản lý thủ công.
+Quản trị viên hệ thống cần thêm người dùng vào nhóm giấy phép tương ứng để cấp quyền sử dụng giấy phép cho người dùng. Điều này sẽ cho phép người dùng truy cập và sử dụng các tính năng Windchill dựa trên định nghĩa giấy phép.
+Bạn có thể triển khai giấy phép Windchill lên máy chủ liên quan theo hai cách: trực tuyến, thông qua tiện ích License Management tích hợp sẵn, hoặc ngoại tuyến, bằng cách trước tiên lấy và tải xuống tệp giấy phép trong ứng dụng Manage Licensing.
+
+[50] Các loại giấy phép
+------------------------------------------------------------
+[Image]
+Windchill hỗ trợ hai loại giấy phép, dựa trên thời hạn mà bạn có thể mua giấy phép:
+- Perpetual license (giấy phép vĩnh viễn) – Bạn không cần gia hạn giấy phép vĩnh viễn sau khi mua. Loại giấy phép vĩnh viễn hỗ trợ mô hình giấy phép Named.
+- Subscription license (giấy phép đăng ký) – Giấy phép có hiệu lực trong một khoảng thời gian cố định. Khi hết thời hạn, bạn có thể gia hạn giấy phép thêm một khoảng thời gian cố định nữa. Loại giấy phép đăng ký hỗ trợ cả hai mô hình giấy phép Named và Active Daily User.
+
+[51] Đăng ký PTC (PTC Subscription)
+------------------------------------------------------------
+[Image]
+Đăng ký (Subscription) là cách truy cập các giấy phép phần mềm PTC theo mô hình trả tiền theo mức sử dụng, thay vì mua một giấy phép lớn trả trước một lần.
+Trong thời gian đăng ký phần mềm PTC, bạn cũng sẽ nhận được:
+- Các bản phát hành mới, bảo trì liên tục và các bản cập nhật bảo mật để hệ thống của bạn luôn hoạt động ổn định.
+Nếu PTC thông báo cho bạn về một lỗ hổng bảo mật ảnh hưởng đến Windchill, bạn nên làm theo khuyến nghị của PTC (các giải pháp tạm thời, bản phát hành bảo trì và/hoặc các bản vá cần cài đặt).
+- Khả năng thay đổi các tính năng để bạn chỉ truy cập phần mềm cần thiết vào đúng lúc bạn cần.
+- Nội dung eLearning tự học theo yêu cầu để nâng cao kỹ năng của bạn.
+- Hỗ trợ có hướng dẫn với chẩn đoán qua máy tính từ xa (remote desktop) từ các kỹ sư hỗ trợ được chứng nhận, đa ngôn ngữ và eSupport.
+- Hỗ trợ chủ động, thông minh và kết nối để xác định vấn đề sớm hơn, nhận thấy các xu hướng và vận hành hiệu quả hơn.
+Lợi ích
+- Các bản phát hành mới
+ Long-Term Support Release (bản phát hành hỗ trợ dài hạn) là phương tiện được ưu tiên để cung cấp các chức năng Windchill mới.
+- Bảo trì liên tục
+- Cập nhật bảo mật
+- Nội dung eLearning
+- Hỗ trợ có hướng dẫn
+
+[52] Mô hình giấy phép
+------------------------------------------------------------
+[Image]
+Tất cả người dùng phải được quản trị viên Windchill cấp quyền sử dụng giấy phép Windchill thông qua tư cách thành viên nhóm giấy phép tương ứng. Windchill có hai mô hình giấy phép người dùng: Named User License và Active Daily User License.
+Named User Licenses
+Số lượng người dùng được cấp phép bị giới hạn theo số lượng giấy phép người dùng định danh (named user license) đã mua. Ví dụ, nếu số lượng người dùng của giấy phép PDMLink là 10, quản trị viên chỉ có thể thêm 10 người dùng vào nhóm. Nếu số lượng giấy phép vượt quá đối với tính năng PDMLink, người dùng không thể được thêm vào nhóm PDMLink.
+Active Daily User License
+Không có giới hạn về số lượng người dùng có thể được cấp quyền sử dụng giấy phép Active Daily User (ADU). Giới hạn được áp dụng tại thời điểm người dùng truy cập ứng dụng. Nếu vượt quá giới hạn ADU, người dùng sẽ nhận được thông báo lỗi cho biết thiếu giấy phép phù hợp. Ví dụ, giả sử người dùng là thành viên của một nhóm giấy phép Active Daily User bất kỳ và vẫn còn số lượng giấy phép khả dụng cho tính năng giấy phép Active Daily User đã mua. Trong trường hợp đó, người dùng có thể đăng nhập vào Windchill. Nhưng nếu số lượng người dùng vượt quá số lượng được cấp quyền cho tính năng giấy phép Active Daily User, thì người dùng không thể đăng nhập vào Windchill.
+
+[53] Tiện ích License Management
+------------------------------------------------------------
+[Image]
+Tiện ích License Management cung cấp một cách đơn giản hóa để quản lý giấy phép trong Windchill. Bằng tiện ích License Management, bạn có thể:
+- Kích hoạt giấy phép
+- Gia hạn giấy phép
+- Theo dõi mức tiêu thụ giấy phép
+- Lưu các thiết lập giấy phép
+- Xem các thông báo về giấy phép
+- Tạo báo cáo
+Tiện ích License Management nằm tại Site > Utilities > License Management.
+
+[54] Xem thông tin giấy phép
+------------------------------------------------------------
+[Image]
+Khi kích hoạt giấy phép thành công, các tính năng giấy phép đã mua được hiển thị trong tab License Information của tiện ích License Management trong Windchill. Nếu bạn được kết nối trực tuyến, Windchill đồng bộ với hệ thống backend của PTC mỗi 24 giờ để kiểm tra mọi thay đổi về quyền sử dụng giấy phép. Các thay đổi đó có thể được xem trong bảng License Details.
+Bảng License Details hiển thị tên, tổng số lượng, số lượng còn khả dụng sau khi tiêu thụ và ngày hết hạn của tính năng giấy phép đã mua.
+Nếu số lượng khả dụng hiển thị bằng không đối với một tính năng giấy phép, điều đó có nghĩa là số lượng giấy phép đã bị vượt quá. Trong trường hợp này, quản trị viên không thể thêm người dùng vào nhóm giấy phép đó.
+
+[55] Thông báo giấy phép
+------------------------------------------------------------
+[Image]
+Dùng tab License Notifications để xem tất cả các thông báo liên quan đến giấy phép.
+Các thành viên nhóm Administrators sẽ nhận được thông báo khi đăng nhập nếu một trong các điều kiện sau được đáp ứng:
+- Tệp giấy phép sẽ hết hạn trong vòng 30 ngày.
+- Windchill chưa được cấu hình với giấy phép hợp lệ.
+- Giấy phép đã cấu hình đã hết hạn.
+Ngoài ra, một biểu tượng chuông xuất hiện trên trang trình duyệt Windchill để cho biết giấy phép sắp hết hạn. Điều này tương tự như một thông báo hoặc lời nhắc thường trực dành cho người dùng trong nhóm administrators rằng họ cần thực hiện hành động khắc phục để gia hạn giấy phép. Bạn có thể chuyển đến tab License Notifications bằng cách nhấp vào biểu tượng chuông hiển thị trên trang trình duyệt Windchill.
+
+[56] Báo cáo giấy phép
+------------------------------------------------------------
+[Image]
+Bạn có thể tạo báo cáo sử dụng giấy phép từ tab Report. Chọn khoảng thời gian từ danh sách Select Period và nhấp Generate.
+Báo cáo LicensingReport.html được tạo ra cung cấp thông tin về việc sử dụng giấy phép Windchill theo định dạng sau:
+- Phần General Information
+- Reporting Period – Chỉ định khoảng ngày để tạo báo cáo.
+- Registered Users – Chỉ định số lượng người dùng có quyền truy cập Windchill dựa trên cấu hình bộ điều hợp JNDI (JNDI adapter).
+- Total Active Users – Chỉ định số lượng người dùng đang hoạt động được định nghĩa trong bảng WTUser.
+- Active Users in the past 30 days – Chỉ định số lượng người dùng đã đăng nhập trong 30 ngày qua.
+- Deleted Users
+- Disconnected Users
+- License Usage Summary – Liệt kê các nhóm giấy phép đang hoạt động, số lượng người dùng trong mỗi nhóm giấy phép, tổng số giấy phép và số giấy phép đã sử dụng.
+- Detailed License Usage – Liệt kê các loại giấy phép được mỗi người dùng đang hoạt động sử dụng.
+- Active Daily License Usage Summary Info – Liệt kê số lượng người dùng đồng thời tối đa trong một ngày cho mỗi nhóm giấy phép trong một tuần.
+- Detailed Active User License Usage – Liệt kê số lần sử dụng của mỗi người dùng cho mỗi nhóm giấy phép trong một tuần.
+- License Feature Usage – Cung cấp thông tin về việc sử dụng các tính năng giấy phép như tên giấy phép, tên tính năng, tổng số giấy phép, số giấy phép khả dụng, loại giấy phép, ngày hết hạn giấy phép, giấy phép đã hết hạn hay chưa, tên nhóm giấy phép và quy mô nhóm giấy phép.
+
+[57] Giao diện License Management
+------------------------------------------------------------
+[Image]
+Tiện ích License Management cung cấp một cách đơn giản hóa để quản lý giấy phép trong Windchill.
+Trên tab Settings, trong tiện ích License Management, kích hoạt giấy phép bằng một trong các tùy chọn sau:
+- Retrieve license online – Dùng tùy chọn này để kích hoạt khóa giấy phép của bạn một cách tự động.
+  - Trên tab Settings, nhấp tùy chọn Retrieve license online. Trang được làm mới với các trường nhập liệu cần thiết như:
+    - PTC Username – Nhập tên người dùng PTC của bạn.
+    - PTC Password – Nhập mật khẩu PTC của bạn.
+    - Retry Attempts – Số lần tối đa máy chủ Windchill sẽ cố gắng liên hệ với hệ thống backend của PTC để kiểm tra các thay đổi về quyền sử dụng giấy phép. Chỉ định giá trị từ 1 đến 20 cho số lần thử lại tối đa. Giá trị mặc định cho số lần thử lại là 5.
+    - Retry Interval – Chỉ định khoảng thời gian (tính bằng phút) giữa các lần thử lại do máy chủ Windchill thực hiện.
+  - Chỉ định giá trị từ 1 đến 30 cho khoảng thời gian thử lại tối đa. Giá trị mặc định là 5 phút. Lưu các thiết lập của bạn và nhấp nút Get License để lấy giấy phép. Hệ thống backend của PTC xử lý yêu cầu cấp phép và tạo phản hồi. Giấy phép được kích hoạt tự động trong hệ thống Windchill và một bản ghi mới được thêm vào bảng trên tab License Information.
+- Import license from a file – Dùng tùy chọn này để kích hoạt khóa giấy phép của bạn theo cách thủ công.
+  - Trong quy trình thủ công, bạn cần yêu cầu một tệp giấy phép cho máy chủ của mình. Điều hướng đến eSupport > tab Tools trên website PTC. Trong License Management, chọn PTC Licensing Tool để mở cổng PTC License and Delivery và cung cấp các chi tiết cần thiết.
+  - Cổng PTC License and Delivery xử lý yêu cầu. Sau khi xử lý thành công, tệp phản hồi năng lực (capability response file) sẽ được tải xuống vị trí mặc định. Sau đó bạn tải tệp capability response lên để kích hoạt giấy phép trong Windchill.
+
+[58] Quản lý giấy phép cho các hệ thống Test và Development
+------------------------------------------------------------
+[Image]
+Các phiên bản Windchill không dùng cho sản xuất (non-production), chẳng hạn hệ thống Test và Development, cũng cần một tệp giấy phép để hoạt động. Quy trình lấy giấy phép là như nhau.
+Tùy theo yêu cầu của bạn, bạn có thể thiết lập nhiều phiên bản Test hoặc Development và lấy tệp giấy phép cho từng phiên bản tương ứng. Bạn có thể thay đổi số lượng được phân bổ và phân phối giấy phép đã mua cho số lượng phiên bản Development và Test theo nhu cầu. Tuy nhiên, số lượng tiêu thụ không được vượt quá tổng số lượng đã mua.
+Trong trường hợp chuyển môi trường Windchill sang máy chủ khác (rehosting), hệ thống sẽ được gán một host ID mới cho mục đích cấp phép. Nếu bạn đã thiết lập môi trường lấy giấy phép trực tuyến, hệ thống sẽ tự động nhận tệp giấy phép mới. Nếu không, bạn phải lấy nó từ cổng PTC License and Delivery Portal.
+
+[59] Xác thực giấy phép
+------------------------------------------------------------
+[Image]
+Windchill đồng bộ với hệ thống backend của PTC và kiểm tra giấy phép hợp lệ. Nếu giấy phép không hợp lệ hoặc thời hạn đăng ký đã hết, Windchill sẽ tắt. PTC cung cấp thời gian ân hạn 30 ngày được tích hợp sẵn trong tệp giấy phép.
+Ví dụ, nếu khách hàng đã mua MPMLink trong 12 tháng, tệp giấy phép được cấp cho họ có thời hạn 13 tháng thay vì 12 tháng. Nếu khách hàng không gia hạn giấy phép, Windchill sẽ tắt vào cuối thời hạn. Ngoài ra, một khoảng thời gian ân hạn sáu giờ được cung cấp để lấy và kích hoạt tệp giấy phép. Nếu quản trị viên không thể thực hiện, Windchill sẽ tắt. Trong môi trường cụm (cluster), Windchill sẽ tắt trên tất cả các nút (node).
+Cổng PTC License Management được gọi là hệ thống backend của PTC. Trong cổng này, bạn có thể tạo capability response theo cách thủ công và quản lý vòng đời giấy phép.
+
+[60] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Bạn muốn cấp quyền sử dụng nhóm giấy phép Active Daily User cho nhóm người dùng nào?
+   ( ) Light Users Group
+   ( ) Heavy Users Group
+
+
+======================================================================
+MODULE: 4: Quản lý các dịch vụ Windchill
+======================================================================
+
+
+[62] Mục tiêu
+------------------------------------------------------------
+Kết thúc phần này, bạn sẽ có thể:
+- Nhận biết các thành phần của Windchill và các dịch vụ hệ điều hành tương ứng
+
+[63] Các dịch vụ Windchill
+------------------------------------------------------------
+[Image]
+Windchill sử dụng nhiều thành phần khác nhau để lưu trữ và xử lý dữ liệu. Trong quá trình cài đặt, mỗi thành phần này tạo ra một hoặc nhiều tiến trình của hệ điều hành. Là quản trị viên hệ thống, bạn phải nắm rõ tất cả các thành phần Windchill và các dịch vụ hệ điều hành tương ứng. Danh sách sau đây trình bày các thành phần chính của Windchill:
+- Máy chủ web (Web Server), chẳng hạn như Apache
+- Máy chủ LDAP (LDAP Server)
+- Cơ sở dữ liệu (Database), chẳng hạn như Oracle hoặc SQL Server
+- Các máy chủ Windchill (Windchill Servers), chẳng hạn như Server Manager và Method Server
+Khi được khởi động, cả máy chủ web Apache và máy chủ LDAP chỉ khởi tạo một tiến trình hoặc dịch vụ.
+Cơ sở dữ liệu Oracle tạo ra một số dịch vụ hệ điều hành trong quá trình cài đặt và cấu hình. Để Windchill hoạt động, các dịch vụ Oracle sau phải được khởi động thành công:
+- Dịch vụ Oracle listener
+- Dịch vụ Oracle instance
+Nếu bạn dùng cơ sở dữ liệu SQL Server, cần khởi động các dịch vụ sau:
+- Dịch vụ Database Engine
+- Dịch vụ SQL Server Agent
+- Dịch vụ SQL Service Browser
+Bản thân thành phần Windchill được đại diện bởi Server Manager và Method Server. Server Manager và Method Server đại diện cho chính thành phần Windchill.
+Một môi trường sản xuất điển hình thường chứa một hoặc nhiều thành phần tùy chọn. Các thành phần tùy chọn này có thể bao gồm nhưng không giới hạn ở công cụ lập chỉ mục Solr và Cognos Reporting Server. Máy ảo (VM) của bạn được cài đặt công cụ lập chỉ mục Solr.
+
+[64] Khởi động/Dừng máy chủ web Apache
+------------------------------------------------------------
+[Image]
+Là quản trị viên hệ thống, bạn phải biết các lệnh hoặc quy trình để khởi động và dừng các thành phần Windchill khác nhau.
+Trên Microsoft Windows, có thể dừng Apache bằng cách nhập net stop “Windchill-Apache” trong Windchill Shell. Trên Microsoft Windows, Apache cũng có thể được cấu hình để chạy như một dịch vụ Windows. Nếu Apache đã được cấu hình để chạy như một dịch vụ Windows, bạn có thể truy cập Windows Control Panel Services để khởi động hoặc dừng Apache.
+Trên các hệ thống UNIX, thực hiện lệnh “Apachectl start” hoặc “Apachectl stop” để khởi động hoặc dừng Apache.
+
+[65] Bài thực hành 3: Dừng các dịch vụ Windchill
+------------------------------------------------------------
+[Image]
+Nhiệm vụ 1: Dừng máy chủ Windchill
+1. Nhấp Windchill Shell trên thanh tác vụ Windows để mở Windchill Shell.
+2. Nhập windchill stop, sau đó nhấn Enter.
+3. Kiểm tra thông báo thành công cho biết Server Manager đã dừng.
+[Image]
+Nhiệm vụ 2: Dừng các dịch vụ của bên thứ ba
+1. Trong Windchill Shell, nhập services.msc, sau đó nhấn Enter để mở ứng dụng desktop Services.
+2. Dừng dịch vụ OpenDJ Server.
+Nếu bạn nhận được hộp thoại phản hồi của Services, nhấp OK. Dịch vụ đã được dừng.
+3. Trong ứng dụng Services, dừng dịch vụ Windchill-Apache.
+Bạn cũng có thể dùng Windchill Shell để dừng Apache. Nhập net stop “Windchill-Apache”.
+4. Dừng dịch vụ OracleOraDB19Home1TNSListener.
+Nếu được nhắc dừng cả Windchill-Start, hãy làm vậy và tiếp tục.
+5. Dừng dịch vụ OracleServiceWIND.
+6. Chờ cửa sổ Service Control biến mất. Việc dừng dịch vụ OracleServiceWIND mất một hoặc hai phút.
+7. Không đóng ứng dụng Services.
+Trong bài thực hành này, bạn đã:
+- Dừng máy chủ Windchill bằng Windchill Shell
+- Dừng các dịch vụ hỗ trợ, bao gồm các thành phần LDAP, Apache và Oracle
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[66] Khởi động/Dừng máy chủ LDAP
+------------------------------------------------------------
+[Image]
+Các tập lệnh khởi động và tắt LDAP được lưu trong thư mục cài đặt LDAP. Windchill Directory Server không còn được đóng gói hoặc cài đặt kèm Windchill. Do đó, cần có một máy chủ LDAP của bên thứ ba. Chúng tôi tiếp tục dùng thư mục WindchillDS cho mục đích đào tạo và đã cài đặt một máy chủ LDAP của bên thứ ba có tên OpenDJ.
+Dùng hai tệp batch để khởi động và dừng Directory Server trên nền tảng Windows:
+- <Install Directory>\WindchillDS\bat\start-ds
+- <Install Directory>\WindchillDS\bat\stop-ds
+
+[67] Khởi động/Dừng máy chủ Oracle
+------------------------------------------------------------
+[Image]
+Các dịch vụ Oracle, như listener và dịch vụ instance, có thể được khởi động hoặc dừng bằng cách truy cập bảng Control Panel Services trong Windows.
+Trong UNIX, dùng các lệnh sau để khởi động và dừng dịch vụ listener:
+- lsnrctl start
+- lsnrctl stop
+Oracle cũng cung cấp hai tập lệnh UNIX hỗ trợ DBA khởi động và dừng cơ sở dữ liệu: dbstart và dbshut.
+Lệnh dbstart có thể được thêm vào các tập lệnh khởi tạo hoặc run-level của máy chủ UNIX. Điều này cho phép dbstart được thực thi mỗi khi máy được khởi động. Các tập lệnh shell dbstart và dbshut không tồn tại trên nền tảng Windows.
+
+[68] Khởi động/Dừng SQL Server
+------------------------------------------------------------
+[Image]
+Bạn có thể dùng bảng Windows Services để khởi động hoặc dừng các dịch vụ cơ sở dữ liệu SQL Server.
+Ba dịch vụ cần đang chạy để Windchill hoạt động là:
+- SQL Server (WINDCHILL) là dịch vụ database engine, còn gọi là dịch vụ instance. Dịch vụ này được cấu hình trong quá trình cài đặt và cấu hình Windchill.
+- SQL Server Agent (WINDCHILL) là một dịch vụ Windows thực thi các tác vụ quản trị theo lịch gọi là job và alert.
+- SQL Server Browser là một dịch vụ Windows lắng nghe các yêu cầu đến đối với tài nguyên SQL Server và cung cấp cho máy khách thông tin về các instance SQL Server được cài đặt trên máy tính.
+Ngoài ra, bạn có thể dùng tiện ích SQL Server Configuration Manager để khởi động hoặc dừng các dịch vụ cơ sở dữ liệu.
+
+[69] Khởi động/Dừng Windchill
+------------------------------------------------------------
+[Image]
+Sau khi khởi động tất cả các dịch vụ khác, đặc biệt là Oracle và máy chủ LDAP, có thể khởi động Windchill Server Manager và Method Server bằng cách thực hiện lệnh windchill start. Tương tự, lệnh windchill stop có thể dùng để dừng cả hai máy chủ.
+Cả hai lệnh phải được chạy từ Windchill Shell.
+Ngoài ra, có thể dùng máy khách JMX, chẳng hạn JConsole, để khởi động hoặc dừng các máy chủ Windchill; tuy nhiên, đây không phải là phương pháp được ưu tiên hoặc thường dùng để khởi động hoặc dừng Windchill.
+
+[70] Bài thực hành 4: Khởi động các dịch vụ Windchill
+------------------------------------------------------------
+[Image]
+Nhiệm vụ 1: Khởi động máy chủ Apache
+1. Trong Windchill Shell, nhập net start "Windchill-Apache“ rồi nhấn Enter.
+Nếu bạn gặp lỗi, đóng Windchill Shell, nhấp chuột phải vào biểu tượng Windchill Shell trên thanh tác vụ, rồi nhấp chuột phải một lần nữa vào tùy chọn Windchill Shell và chọn Run as administrator. Sau đó lặp lại lệnh trên.
+2. Xác nhận thông báo thành công trong Windchill Shell.
+[Image]
+Nhiệm vụ 2: Khởi động Windchill DS
+1. Trong ứng dụng Windows Services, khởi động dịch vụ OpenDJ để khởi động máy chủ LDAP.
+[Image]
+Nhiệm vụ 3: Khởi động các dịch vụ Oracle
+1. Trong ứng dụng Windows Services, khởi động dịch vụ OracleOraDB19Home1TNSListener.
+2. Khởi động dịch vụ OracleServiceWIND. Việc này có thể mất một hoặc hai phút.
+3. Khi cửa sổ Service Control biến mất, đóng ứng dụng Services.
+[Image]
+Nhiệm vụ 4: Khởi động Windchill
+1. Trong Windchill Shell, nhập windchill start.
+2. Nhấn Enter để khởi động Windchill Server Manager và Windchill Method Server.
+3. (Tùy chọn) Mở Windows Task Manager và quan sát các tiến trình Java đang chạy cùng các chi tiết.
+Quá trình này có thể mất vài phút.
+[Image]
+Nhiệm vụ 5: Đăng nhập vào Windchill
+1. Trên màn hình nền, nhấp đúp vào biểu tượng WindchillClient .
+2. Chờ Chrome khởi chạy. Việc này có thể mất đến 15 phút.
+3. Nhấp Sign In.
+Nếu cần, trước tiên hãy nhấp nút Close.
+4. Đăng nhập với tên người dùng wcadmin và mật khẩu wcadmin.
+5. Đi tới Site > Utilities > Server Status và kiểm tra thời gian hoạt động (uptime) của các máy chủ.
+Trong bài thực hành này, bạn đã:
+- Khởi động các dịch vụ Windchill, bao gồm Apache, LDAP, Oracle và máy chủ Windchill
+- Đăng nhập vào Windchill và xác minh trạng thái cùng thời gian hoạt động của máy chủ
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[71] Chạy Apache như một dịch vụ Windows
+------------------------------------------------------------
+[Image]
+Windchill có thể tích hợp các thành phần chính và tùy chọn. Điều này tạo thêm gánh nặng cho quản trị viên khi phải quản lý từng dịch vụ riêng lẻ. Cách dễ nhất để quản lý các dịch vụ Windchill là chạy chúng như một dịch vụ Microsoft Windows. Bạn có thể cấu hình các dịch vụ này để khởi động trong lúc máy chủ khởi động (boot).
+Theo mặc định, máy chủ web Apache chạy như một ứng dụng trong môi trường Windows. Quản trị viên có thể cấu hình Apache để chạy như một dịch vụ Windows. Bạn có thể dùng hai phương pháp sau để chuyển Apache thành dịch vụ Windows:
+- Với Ant – Thực thi lệnh này từ thư mục gốc của Apache:
+  - – ant -f config.xml installService -DserviceName=<ServiceName>
+- Không dùng Ant – Thực thi lệnh này từ thư mục Apache/bin:
+  - – httpd -k install -n <ServiceName>
+Trong các lệnh này, <ServiceName> là một tên duy nhất để tham chiếu đến dịch vụ Apache.
+Khi dịch vụ Apache được tạo, nó xuất hiện trong phần Services của Windows Control Panel. Hướng dẫn gỡ cài đặt dịch vụ Apache Windows bằng lệnh Apache Ant và không dùng lệnh Ant:
+- Gỡ cài đặt với Ant – Thực thi lệnh này từ thư mục gốc của Apache:
+  - – ant -f config.xml uninstallService -DserviceName=<ServiceName>
+- Gỡ cài đặt không dùng Ant – Thực thi lệnh này từ thư mục Apache/bin:
+  - – httpd -k uninstall -n <ServiceName>
+
+[72] Chạy Windchill như một dịch vụ Windows
+------------------------------------------------------------
+[Image]
+Thực thi lệnh sau từ Windchill Shell để cấu hình Windchill chạy như một dịch vụ Windows. Dịch vụ được tự động khởi động khi lệnh được thực thi.
+ant -buildfile <Windchill_Home>\opt\ntservice\WindchillService.xml install -DserviceName=<ServiceName>
+Windchill_Home là thư mục cài đặt Windchill, và ServiceName là một tên duy nhất để tham chiếu đến dịch vụ Windchill. Bây giờ bạn có thể quản lý (khởi động và dừng) Windchill từ bảng Windows Services. Dịch vụ được liệt kê trong bảng Services dưới tên mà bạn đã cung cấp trong lệnh trên.
+Để gỡ Windchill khỏi danh sách dịch vụ, thực thi lệnh sau từ Windchill shell:
+ant -buildfile <Windchill_Home>\opt\ntservice\WindchillService.xml uninstall -DserviceName=<ServiceName>
+Hãy cân nhắc các điểm sau khi chạy Windchill như một dịch vụ Windows:
+- Môi trường hỗ trợ một dịch vụ đang chạy khác với môi trường mà dịch vụ được khởi chạy từ cửa sổ console.
+- Dịch vụ chạy dưới tài khoản hệ thống mặc định không thể truy cập các tài nguyên mạng dùng chung. Bạn phải sửa đổi quyền để cho phép truy cập tài nguyên mạng dùng chung.
+- Các trình khởi chạy máy chủ (server launcher) yêu cầu một Java Runtime Environment (JRE) được cài đặt chính thức để chạy. Cài đặt chính thức nghĩa là JRE được cài đặt bằng trình cài đặt JRE, trình này cập nhật registry của Windows.
+- Nếu bạn sao chép thư mục JRE từ một nguồn khác, các khóa registry JavaSoft (hoặc IBM) không tồn tại và trình khởi chạy dịch vụ không thể xác định vị trí JVM.
+
+[73] Tự động hóa khởi động Windchill
+------------------------------------------------------------
+[Image]
+Là quản trị viên hệ thống, bạn có thể muốn tạo các tệp batch hoặc tập lệnh khởi động để tự động hóa việc khởi động hoặc tắt tất cả các máy chủ Windchill. Ví dụ này hiển thị một tệp batch điển hình cho môi trường Windows, trong đó chúng tôi đã dùng các lệnh NetBIOS để cấu hình khởi động tự động. Lệnh net start có thể được thực hiện từ dòng lệnh hoặc trong tệp batch để khởi động các dịch vụ hệ điều hành Windows. Trong ví dụ này, lưu ý rằng chúng tôi dùng các lệnh start và call để gọi các tệp batch khác.
+Bạn phải đảm bảo khởi động các dịch vụ cơ sở dữ liệu trước khi khởi động các dịch vụ Windchill.
+
+[74] Tự động hóa tắt Windchill
+------------------------------------------------------------
+[Image]
+Lệnh net stop có thể tạo một tệp batch để tự động hóa việc tắt tất cả các dịch vụ.
+Việc dừng các máy chủ Windchill trước khi tắt các dịch vụ cơ sở dữ liệu là rất quan trọng. Nếu không, có thể xảy ra ngắt kết nối bất thường và do đó có thể làm hỏng hệ thống Windchill.
+Do không có lệnh tắt Apache nào khả dụng, lệnh gốc của Windows là task kill đã được dùng để chấm dứt dịch vụ Apache.
+
+======================================================================
+MODULE: Kết luận
+======================================================================
+
+
+[76] Tóm tắt
+------------------------------------------------------------
+Chúc mừng bạn đã hoàn thành khóa học Windchill: Installation and Configuration Overview!
+Bạn đã khám phá thành công kiến trúc nền tảng Windchill, tìm hiểu quy trình cài đặt và cấu hình một tệp giấy phép Windchill. Khóa học này đã trang bị cho bạn những kỹ năng thiết yếu để quản lý hiệu quả các thành phần và dịch vụ của Windchill.
+Trong suốt khóa học này, bạn đã đạt được một số kỹ năng và hiểu biết chính:
+- Hiểu kiến trúc Windchill: Thảo luận về kiến trúc đa tầng và các thành phần của nó.
+- Lập kế hoạch cài đặt: Xác định các điều kiện tiên quyết và lập kế hoạch cho việc cài đặt Windchill.
+- Cấu hình Windchill: Cấu hình thành công tệp giấy phép Windchill và quản lý quyền sử dụng của người dùng.
+- Quản lý các dịch vụ Windchill: Khởi động và dừng các thành phần và dịch vụ Windchill khác nhau.
+- Các tùy chọn triển khai: Đánh giá các chiến lược triển khai tại chỗ (on-premise), đám mây và Windchill+.
+Cảm ơn sự tận tâm và nỗ lực của bạn trong suốt khóa học này. Việc bạn làm chủ các kỹ năng này sẽ nâng cao đáng kể năng lực của bạn với vai trò Quản trị viên hệ thống Windchill (Windchill System Administrator)!
+[Image]

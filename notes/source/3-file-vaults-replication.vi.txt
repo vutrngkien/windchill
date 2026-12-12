@@ -1,0 +1,972 @@
+# Windchill: Configure File Vaults and Replication (course 142)
+
+
+======================================================================
+MODULE: Giới thiệu
+======================================================================
+
+
+[1] Windchill: Configure File Vaults and Replication
+------------------------------------------------------------
+[Image]
+
+Bản quyền © 2026 PTC Inc. và/hoặc các công ty con của PTC. Bảo lưu mọi quyền.
+Các tài liệu hướng dẫn đào tạo và tài liệu liên quan của PTC Inc. và các công ty con (gọi chung là "PTC") chịu sự điều chỉnh của luật bản quyền của Hoa Kỳ và các quốc gia khác.
+Không được sao chép bất kỳ phần nào của tài liệu hướng dẫn này dưới bất kỳ hình thức nào nếu không có sự cho phép của PTC.
+Sửa đổi lần cuối: Tháng 10 năm 2026
+
+[2] Về khóa học này
+------------------------------------------------------------
+Tổng quan khóa học Khóa học này được thiết kế cho các chuyên gia kỹ thuật muốn tìm hiểu về kiến trúc lưu trữ tệp (file vaulting) và sao chép nội dung (content replication) của Windchill. Bạn sẽ cấu hình môi trường lưu trữ tệp bên ngoài và sao chép dữ liệu phân tán. Bạn cũng sẽ khám phá các tùy chọn lưu trữ tệp của Windchill. Khóa học này không áp dụng cho Windchill+. Đối tượng của khóa học Quản trị viên hệ thống (System Administrators) | Điều kiện tiên quyết của khóa học Người tham gia cần có: - Windchill: Install, Deploy, and Configure Windchill Năng lực đạt được từ khóa học - Khám phá kiến trúc lưu trữ tệp bên ngoài - Xác định các chiến lược lưu trữ tệp (file vaulting) - Cấu hình các file vault - Tạo quy tắc lưu trữ (vaulting rule) - Khám phá kiến trúc sao chép dữ liệu phân tán - Xác định sao chép dự đoán (predictive) và đột xuất (ad hoc) - Mô tả quy trình cài đặt máy chủ tệp (file server) - Tạo các quy tắc sao chép (replication rule) - Tạo các lịch trình sao chép (replication schedule)
+Tài nguyên
+- Bài viết về quản lý vòng đời sản phẩm (PLM) trên Wikipedia (https://en.wikipedia.org/wiki/Product_lifecycle)
+- Trang chủ Windchill Help Center (https://www.ptc.com/en/support/help/Windchill)
+- Diễn đàn PTC Community cho khóa học này (https://community.ptc.com/ptc-university-learn-questions-426/windchill-configure-file-vaults-and-replication-175585)
+Thông báo về bản dịch
+Các phiên bản dịch của khóa học này được thực hiện bằng trí tuệ nhân tạo. Điều này có thể dẫn đến một số sai sót nhỏ trong văn bản dịch, thuật ngữ hoặc cách diễn đạt.
+
+[3] Kịch bản khóa học
+------------------------------------------------------------
+[Image: image]
+Bạn là quản trị viên hệ thống Windchill của công ty. Bạn muốn tăng khả năng truy cập dữ liệu Windchill thông qua việc sử dụng file vaulting và sao chép (replication).
+Trong quá trình đó, bạn cần cấu hình môi trường lưu trữ tệp bên ngoài và sao chép dữ liệu phân tán, cũng như các tùy chọn lưu trữ tệp của Windchill.
+Nếu cần hỗ trợ khi thực hiện các bài thực hành, hãy nhờ trợ giúp từ PTC Community.
+Video minh họa
+Một video minh họa ngắn có sẵn ở cuối mỗi bài thực hành.
+Hãy hoàn thành bài thực hành trước, rồi dùng video để xem lại hoặc làm rõ các bước.
+
+[4] Thiết lập môi trường đào tạo
+------------------------------------------------------------
+Trước khi bắt đầu: Thiết lập môi trường đào tạo
+Khóa học này yêu cầu bạn làm việc trực tiếp trong Windchill. Hãy bắt đầu bằng cách thiết lập môi trường đào tạo của PTC.
+Nhiệm vụ 1: Khởi chạy máy ảo của khóa học và khởi động Windchill
+1. Mở tab VM lab và làm theo các bước để cấp phát máy ảo của bạn.
+Máy ảo mất khoảng mười phút để được tạo.
+2. Nhấp đúp vào biểu tượng WindchillClient trên màn hình nền để khởi động Windchill. Cửa sổ lệnh Windchill Client sẽ mở ra.
+Vui lòng chờ trong khi Windchill khởi động. Sau khoảng mười phút, Google Chrome sẽ tự động mở đến một trang đăng nhập riêng cho đào tạo của PTC. Bây giờ bạn đã sẵn sàng bắt đầu các bài thực hành của khóa học.
+
+======================================================================
+MODULE: 1: Tổng quan về lưu kho tệp
+======================================================================
+
+
+[6] Mục tiêu
+------------------------------------------------------------
+Đến cuối phần này, bạn sẽ có thể:
+- Xác định các tùy chọn lưu trữ tệp
+- Khám phá kiến trúc file vaulting
+- Xác định các thành phần lưu trữ tệp
+- Xác định các loại file vault
+- Mô tả các cấu hình đa vault và đơn vault
+
+[7] Lưu kho tệp là gì?
+------------------------------------------------------------
+[Image]
+Lưu trữ tệp bằng vault (file vaulting) lưu các tệp Windchill trong các vùng chứa logic gọi là vault trên hệ thống tệp bên ngoài, thay vì lưu dưới dạng đối tượng nhị phân lớn (BLOB) trong cơ sở dữ liệu Windchill.
+Vault quản lý các tệp trên hệ thống tệp bên ngoài theo các thư mục và thư mục con.
+Bạn có thể thiết lập vault trên máy chủ Windchill hoặc trên bất kỳ máy chủ độc lập nào trong mạng. Mặc dù các tệp được lưu bên ngoài cơ sở dữ liệu Windchill, siêu dữ liệu (metadata) của đối tượng vẫn nằm trong cơ sở dữ liệu. Siêu dữ liệu được liên kết với tệp tương ứng nằm bên ngoài cơ sở dữ liệu.
+Lưu ý: Một cache vault (defaultuploadvault) được tạo trên hệ thống cục bộ trong quá trình khởi động hệ thống Windchill mới hoặc đã được di chuyển (migrate). Cache vault mặc định cho phép tải tệp lên nhanh hơn đối với một số ứng dụng nếu bạn chưa thiết lập cache vault tùy chỉnh. Vault defaultuploadvault là replica vault được chỉ định làm bộ nhớ đệm (cache) có sẵn theo mặc định và là nơi diễn ra các lần tải lên chính mặc định (trừ một số ngoại lệ). Bạn cũng có thể chỉ định nó làm đích mặc định cho site, thường được dùng chủ yếu cho sao chép dự đoán (predictive) và sao chép đột xuất (ad hoc) (ví dụ, khi không có quy tắc sao chép).
+
+[8] Các tùy chọn lưu trữ
+------------------------------------------------------------
+[Image]
+Bạn có thể lưu các tệp Windchill theo hai cách:
+- trong cơ sở dữ liệu Windchill
+- lưu trữ tệp bên ngoài (vault)
+Theo mặc định, toàn bộ nội dung Windchill, chẳng hạn các tệp Microsoft Word hoặc mô hình Creo Parametric, được lưu trong vault (lưu trữ tệp bên ngoài). Việc lưu trữ bằng vault quản lý dữ liệu trên hệ thống tệp bên ngoài theo các thư mục và thư mục con, giúp giảm thời gian tải dữ liệu lên và tải xuống.
+Bạn cũng có thể lưu các tệp Windchill trong cơ sở dữ liệu quan hệ dưới dạng BLOB. Tuy nhiên, cách triển khai này sẽ làm suy giảm hiệu năng. Khi tải các tệp lớn (lớn hơn 100 megabyte) lên Windchill, quá trình này mất rất nhiều thời gian (lên đến vài giờ đối với tệp lớn hơn 0,5 gigabyte) do giới hạn tốc độ ghi BLOB của cơ sở dữ liệu. Việc tải lên có vẻ như bị tạm dừng.
+
+[9] Kiến trúc lưu kho tệp
+------------------------------------------------------------
+[Image]
+Hãy tìm hiểu mối quan hệ giữa các thực thể cấu thành kiến trúc lưu trữ tệp bằng vault cục bộ. Sau đây là một ví dụ về quy trình:
+1. Máy khách 1 tạo một đối tượng trong hệ thống Windchill và chỉ định các tệp nội dung.
+2. Hệ thống Windchill lưu bền (persist) đối tượng đó và tải các tệp nội dung lên vault.
+3. Thông qua giao diện người dùng Windchill tiêu chuẩn, ví dụ trang Object Properties hoặc Checkout, Máy khách 2 chọn nội dung cần xem.
+4. Nội dung được truyền luồng (stream) từ file vault đến máy khách thông qua máy chủ Windchill.
+
+[10] Các thành phần lưu trữ tệp
+------------------------------------------------------------
+[Image]
+Để triển khai file vaulting, hãy dùng cửa sổ Vault Configuration để định nghĩa các đối tượng sau:
+Site (còn gọi là cluster)
+Một nhóm các máy chủ lưu trữ (host) có chung một URL, có thể được truy cập độc lập và như một đơn vị duy nhất.
+Bạn sẽ làm việc với site chính được tạo tự động cho file vaulting, có tên mặc định là "main".
+Host
+Một hệ thống trên mạng của bạn có thể dùng để lưu các tệp nội dung.
+Việc tạo host mới sẽ liên kết một site với một máy trên mạng.
+Vault
+Một vùng chứa logic cho các thư mục.
+Folder
+Một biểu diễn của vị trí lưu trữ vật lý trên hệ thống host.
+Mount
+Sự liên kết giữa một thư mục logic trên host Windchill và vị trí lưu trữ (host).
+Vùng lưu trữ có thể nằm trên máy chủ Windchill, trên một thư mục chia sẻ mạng, hoặc trong lưu trữ đám mây, chẳng hạn Amazon S3.
+
+[11] Các loại kho tệp
+------------------------------------------------------------
+[Image]
+Windchill có ba loại vault tệp nội dung khác nhau.
+Vault cache là không gian lưu trữ cục bộ tạm thời cho các tệp nội dung mới. Nó được tạo theo mặc định trong quá trình cài đặt Windchill. Ban đầu, hệ thống lưu nội dung vào cache vault.
+Cache vault hoạt động như một phòng chờ trong hệ thống Windchill. Khi một tệp nội dung được thêm lần đầu vào hệ thống Windchill, nó được tải lên cache vault cho đến khi được chuyển vault lại (revault) vào main vault bằng các quy tắc vault.
+Vault main là vị trí lưu trữ vĩnh viễn cho bản chính của tệp nội dung. Nó dùng để phân tách các tệp nội dung.
+Vault replica là vị trí lưu trữ vĩnh viễn cho bản sao đã được sao chép của tệp nội dung, giúp tải xuống nhanh từ máy chủ nội dung cục bộ.
+
+[12] Chiến lược lưu kho tệp
+------------------------------------------------------------
+[Image]
+Windchill hỗ trợ cả chiến lược một vault và nhiều vault:
+- Dùng cấu hình một vault và đặt thuộc tính wt.fv.forceContentToVault thành true. Theo mặc định, thuộc tính này được đặt là false trên các bản cài đặt Windchill tại chỗ (on-premises).
+- Dùng cấu hình nhiều vault và viết các quy tắc để tải nội dung lên các vault phù hợp.
+Lưu ý: Không cần quy tắc vault khi buộc nội dung vào một vault duy nhất.
+
+[13] Cấu hình nhiều kho
+------------------------------------------------------------
+[Image]
+Bạn có thể dùng cấu hình nhiều vault (multi-vault) để tổ chức nội dung dựa trên loại đối tượng và trạng thái vòng đời cụ thể.
+Kiến trúc này đòi hỏi nhiều cấu hình và công việc bảo trì hơn, nhưng mang lại thêm tính linh hoạt.
+Cấu hình nhiều vault được chọn cho ba trường hợp sử dụng:
+Một số tổ chức có chi phí lưu trữ khác nhau cho các nội dung khác nhau. Tình huống này điển hình trong ngành hàng không vũ trụ và quốc phòng, nơi lưu trữ dữ liệu mật có thể đắt hơn lưu trữ dữ liệu không mật.
+Vault có thể tách nội dung giữa các loại lưu trữ, giúp tiết kiệm chi phí. Phương án thay thế là lưu mọi thứ trong kho lưu trữ dữ liệu mật, có thể rất tốn kém.
+Cần có cấu hình nhiều vault nếu bạn triển khai sao chép (replication). Nếu không có nhiều vault, bạn không thể cấu hình replica vault.
+Một số tổ chức tính phí nội bộ cho các phòng ban dựa trên dung lượng lưu trữ họ sử dụng. Việc lưu nội dung vào các vault khác nhau có thể giúp xác định mỗi phòng ban đang dùng bao nhiêu dung lượng, nếu nội dung của mỗi phòng ban nằm trong các vault riêng. Chỉ cần kiểm tra kích thước thư mục ở cấp hệ điều hành, hoặc lưu vào vị trí do phòng ban đó sở hữu.
+Mỗi vault Windchill chứa các thư mục, tương ứng với các vị trí lưu trữ vật lý, chẳng hạn các thư mục trên hệ thống tệp hoặc các vị trí trên dịch vụ lưu trữ đám mây như Amazon S3 hoặc Microsoft Azure Blob Storage.
+Dựa trên các quy tắc vault bạn đã định nghĩa, một tệp được tải lên sẽ được lưu tại vị trí trên hệ thống tệp và được biểu diễn bởi vault và thư mục mà nó được gán vào.
+Nếu nội dung của bạn không cần được tách biệt, PTC khuyến nghị bạn cấu hình hệ thống Windchill để lưu nội dung trong một vault (cache vault) trên máy chủ Windchill tại site chính. Cấu hình một vault giúp đơn giản hóa việc cấu hình và bảo trì hệ thống Windchill và thường có thể mang lại hiệu năng tốt hơn cho các giao dịch nội dung.
+
+[14] Hệ quả của việc ép nội dung vào một kho duy nhất
+------------------------------------------------------------
+[Image]
+Một vault duy nhất là cách tiếp cận được khuyến nghị cho các tổ chức không cần tách biệt nội dung. Cách này đơn giản hóa việc quản lý và bảo trì vault.
+Nếu wt.fv.forceContentToVault được đặt là true, thuộc tính này buộc việc lưu vault phải được thực hiện thông qua một vault duy nhất theo các cách sau:
+- Nếu quản trị viên cố tạo nhiều hơn một vault, họ sẽ nhận được thông báo lỗi cho biết không thể tạo nhiều hơn một vault.
+- Method Server không khởi động nếu trong hệ thống có nhiều hơn một vault. Do đó, bạn phải xóa tất cả các vault trừ một vault trước khi bật thuộc tính wt.fv.forceContentToVault.
+- Nếu lịch chuyển vault lại (revaulting) được đặt trên vault hiện có, tất cả các tệp nội dung sẽ được chuyển vào vault đó.
+- Khi tải nội dung lên, tất cả các tệp nội dung được tải lên vault hiện có. Do đó, vault này phải được đánh dấu là Designated for Cache.
+- Các quy tắc chính sách file vaulting bị bỏ qua.
+Một thuộc tính khác, wt.fv.useVaultsForAllContent, được đặt là true theo mặc định. Nó cho phép sử dụng nhiều vault và lưu vault các tệp nội dung ở cấp tổ chức và cấp site. Thiết lập này ngăn mọi nội dung bị tải lên vùng lưu trữ BLOB:
+- Nếu là true, nội dung không có quy tắc vault sẽ được lưu vào vault hệ thống mặc định.
+- Nếu là false, nội dung không có quy tắc vault sẽ được lưu vào BLOB trong cơ sở dữ liệu.
+
+[15] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Đúng hay sai? Bạn có thể cấu hình Windchill để lưu các tệp của nó trên một hệ thống tệp bên ngoài.
+   ( ) Đúng
+   ( ) Sai
+Q2: Bạn được giao thiết lập file vaulting cho một hệ thống Windchill mới. Bạn nhận thấy một cache vault có tên 'defaultuploadvault' đã có sẵn trên hệ thống. Bạn muốn hiểu mục đích của nó và cách nó được dùng trong quá trình tải tệp lên.
+
+Chức năng chính của defaultuploadvault trong Windchill là gì?
+   ( ) Nó mã hóa tệp trước khi lưu trữ.
+   ( ) Nó lưu toàn bộ siêu dữ liệu của các tệp được tải lên.
+   ( ) Nó quản lý xác thực người dùng cho việc tải lên.
+   ( ) Đây là nơi diễn ra các lần tải lên chính mặc định.
+Q3: Loại vault nào trong Windchill cho phép tải xuống nhanh từ máy chủ nội dung cục bộ?
+   ( ) Cache vault
+   ( ) Replica vault
+   ( ) Archive vault
+   ( ) Main vault
+
+
+======================================================================
+MODULE: 2: Triển khai kho tệp
+======================================================================
+
+
+[17] Mục tiêu
+------------------------------------------------------------
+Kết thúc phần này, bạn sẽ có thể:
+- Thiết lập lưu trữ bên ngoài
+- Mô tả vault đích mặc định của hệ thống
+- Tạo các quy tắc vault
+- Mô tả việc chuyển vault lại (revaulting)
+- Tìm hiểu về bảo trì vault
+- Thay đổi vị trí của các tệp trong vault
+
+[18] Thiết lập lưu trữ bên ngoài
+------------------------------------------------------------
+[Image]
+1. Xác định một thư mục vật lý hoặc vị trí lưu trữ đám mây để chứa nội dung.
+2. Tạo các vault. Để làm việc này, truy cập tiện ích File Server Administration > Vault Configuration trong Windchill và cấu hình các vault.
+3. Tạo các thư mục trong cùng tiện ích cấu hình vault đó. Đây là các thư mục logic trong Windchill, không phải các thư mục vật lý trên hệ điều hành.
+4. Mount các thư mục Windchill vào các thư mục vật lý. Mounting là quá trình dùng để liên kết một thư mục Windchill với một vị trí vật lý. Khi tạo hoặc cập nhật một mount, bạn chỉ định cách một method server đang chạy trên host truy cập vị trí lưu trữ tệp.
+5. Tạo các quy tắc vault. Trong cấu hình nhiều vault, dùng công cụ Vaulting Rules để tạo các quy tắc vault. Một quy tắc vault chọn vault phù hợp dựa trên loại đối tượng và trạng thái vòng đời của nó. Trong cấu hình một vault, đặt thuộc tính Windchill wt.fv.forceContentToVault=true.
+6. Kiểm tra lưu trữ bên ngoài bằng cách tải nội dung lên và xác minh rằng nó được lưu bên ngoài cơ sở dữ liệu.
+
+[19] Bài thực hành 1: Cấu hình kho tệp cho lưu trữ bên ngoài
+------------------------------------------------------------
+Trong bài thực hành này, bạn sẽ cấu hình các file vault để lưu dữ liệu Windchill bên ngoài cơ sở dữ liệu Windchill. Trước tiên bạn sẽ tạo một vault. Sau đó bạn sẽ tạo một thư mục gốc (root folder) và mount thư mục đó.
+[Image]
+Task 1: Tạo một vault
+1. Trên màn hình nền của máy ảo (VM), nhấp đúp vào lối tắt WindchillClient.
+2. Chờ khoảng 8-12 phút để Windchill khởi động.
+Một trình duyệt Google Chrome sẽ mở ra với nhiều tùy chọn đăng nhập.
+3. Nhấp Sign In, sau đó nhập thông tin đăng nhập sau:
+Username: wcadmin
+Password: wcadmin
+4. Đi tới trang Utilities của ngữ cảnh Site.
+5. Nhấp File Server Administration.
+6. Nhấp Vault Configuration.
+7. Mở rộng nút Sites để xem tất cả các site.
+
+Trong quá trình cài đặt Windchill, một site được tạo cho máy chủ Windchill cục bộ.
+8. Mở rộng nút main để xem các thành phần của máy chủ chính.
+
+Máy chủ chính có thể chứa một cache vault, các main vault và các replica vault.
+9. Trong phần trình diễn này, bạn sẽ tạo một main vault. Nhấp menu File và chọn New.
+10. Chọn Vault để tạo vault mới.
+11. Nhập vault001 vào trường Name.
+
+Đảm bảo hộp kiểm Automatic folder creation được chọn để tự động tạo các thư mục dưới thư mục gốc khi cần.
+12. Nhấp OK để tạo vault.
+Task 2: Tạo một thư mục gốc
+1. Tiếp theo, bạn sẽ tạo một thư mục gốc cho vault trong site chính. Chọn nút main để kích hoạt nút đó (nếu cần).
+2. Nhấp menu File.
+3. Chọn New.
+4. Chọn Folder để tạo thư mục mới.
+5. Nhập folder001 vào trường Name.
+6. Đảm bảo vault001 được chọn làm vault liên kết, rồi nhấp OK để tạo thư mục.
+7. Xem thư mục vừa tạo bằng cách mở rộng nút Root Folders (bạn có thể cần tải lại trang trong Google Chrome).
+Task 3: Mount thư mục
+1. Mở Windows File Explorer.
+2. Nhập D:\ vào cửa sổ thư mục, rồi nhấn Enter.
+3. Tạo một thư mục có tên D:\VaultData.
+4. Duyệt đến D:\VaultData. Thư mục này phải trống.
+5. Trong cửa sổ Vault Configuration, chọn Sites > main > Root Folders > folder001 để kích hoạt thư mục.
+
+Bạn sẽ mount thư mục gốc vào một thư mục vật lý trên hệ điều hành. Trong trường hợp này, bạn sẽ mount thư mục gốc Windchill vào một thư mục trên ổ D của cùng máy. Tuy nhiên, đó có thể là bất kỳ thư mục nào trên mạng.
+6. Nhấp menu Object.
+7. Chọn Mount để mount thư mục vào một thư mục vật lý.
+8. Trong trường Root Path, nhập D:\VaultData.
+9. Nhấp OK.
+10. Một thông báo cảnh báo xuất hiện, cho biết việc mount sẽ ảnh hưởng đến tất cả các nút của cluster. Nhấp OK để hoàn tất việc mount.
+
+Vì bạn đã chọn vault có tính năng tự động tạo thư mục, việc mount được xác thực tự động. Ngoài ra, thư mục cũng được tự động kích hoạt.
+11. Nhấp Close để thoát cửa sổ Vault Configuration.
+12. Trong Windows File Explorer, lưu ý rằng ít nhất một thư mục của vault đã được tạo trong thư mục D:\VaultData. Thư mục này sẽ có tên như folder001_Folder_1. Thư mục hầu như trống, ngoại trừ một số dữ liệu xác thực, vì chưa có quy tắc vault nào chuyển nội dung vào vault.
+Trong bài thực hành này, bạn đã cấu hình các file vault để lưu dữ liệu Windchill bên ngoài cơ sở dữ liệu Windchill. Trước tiên bạn tạo một vault. Sau đó tạo một thư mục gốc và mount thư mục đó.
+Liên kết hữu ích
+- Nhờ trợ giúp từ Cộng đồng PTC.
+- Xem video trình diễn bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[20] Tạo thư mục tự động
+------------------------------------------------------------
+[Image]
+Trong quá trình cấu hình vault, tùy chọn Automatic Folder Creation có thể tự động tạo các thư mục trong Windchill và trên hệ điều hành khi số lượng tệp trong một thư mục đạt đến một ngưỡng nhất định.
+Bạn nên đặt thuộc tính này là "true" nếu hệ điều hành hoặc hệ thống tệp bị suy giảm hiệu năng khi có quá nhiều tệp được đặt trong một thư mục.
+Quản trị viên hệ thống tạo các vault quản lý các thư mục của chúng dựa trên ngưỡng "số lượng tệp".
+
+[21] Chỉ định giá trị ngưỡng tệp cho kho
+------------------------------------------------------------
+[Image]
+Trên một số hệ điều hành, hiệu năng của hệ thống tệp khi truy cập thư mục bị giảm khi số lượng tệp trong thư mục vượt quá một ngưỡng nhất định. Tình huống này ảnh hưởng đến cả việc đọc nội dung thư mục và việc thêm tệp vào thư mục.
+Để cải thiện hiệu năng của Windchill, bạn có thể giới hạn số lượng tệp trên mỗi thư mục vault. Bạn có thể bật hoặc tắt thiết lập này bằng cách sửa hai thuộc tính Windchill sau trong wt.properties:
+- wt.fv.useFvFileThreshold=true
+- Nếu việc áp dụng giới hạn được bật (true), thì giới hạn số tệp thực tế được đặt bởi thuộc tính này:
+  - wt.fv.fvFileThreshold=N
+  - trong đó N là số tệp tối đa được phép trên mỗi thư mục
+Trong bản cài đặt Windchill mới, giới hạn số tệp ứng dụng trên mỗi thư mục được đặt theo giá trị mặc định là 50.000 tệp.
+Khi giới hạn này được đặt và một thư mục hiện đang có thể ghi đạt đến giới hạn số tệp mà nó có thể chứa, Windchill tự động chuyển thư mục đó sang chế độ chỉ đọc và chọn thư mục khả dụng tiếp theo làm thư mục có thể ghi.
+Lưu ý: Một thư mục cũng có thể bị chuyển sang chỉ đọc nếu không còn dung lượng lưu trữ trong thư mục của hệ thống tệp bên dưới thư mục đó.
+Vì lý do hiệu năng, giới hạn số tệp trên mỗi thư mục có biên độ cộng hoặc trừ 10%. Ví dụ, nếu giới hạn được đặt là 10.000, thì thư mục trở thành chỉ đọc khi có từ 9.000 đến 11.000 tệp.
+Nếu giới hạn số tệp được áp dụng, thời gian xử lý sẽ được cộng thêm vào tất cả các thao tác tải tệp lên, làm giảm hiệu năng của Windchill. Do đó, khi cài đặt Windchill, quản trị viên Windchill nên tham khảo tài liệu của hệ điều hành cụ thể để xác định xem giới hạn này có nên dùng cho hệ thống Windchill của họ hay không. Nếu nên dùng, hãy đặt nó ở giá trị phù hợp với hệ điều hành. Tuy nhiên, nếu xác định rằng việc áp dụng giới hạn không phù hợp với hệ điều hành cụ thể, thì có thể vô hiệu hóa giới hạn Windchill. Khi đó quản trị viên phải quản lý kích thước thư mục theo cách thủ công.
+
+[22] Kho đích mặc định của hệ thống
+------------------------------------------------------------
+[Image]
+Nội dung không có quy tắc vault áp dụng có thể được lưu trong vault đích mặc định của hệ thống (default system target vault). Thuộc tính wt.fv.useVaultsForAllContent đặt hệ thống gửi toàn bộ nội dung đến các vault. Theo mặc định, thuộc tính này là false. Nếu thuộc tính này được định nghĩa là true, toàn bộ nội dung, dù có được quản trị theo domain hay không, đều được tải lên vault đích mặc định của hệ thống, ngay cả khi không có quy tắc vault.
+Nếu thuộc tính được đặt là false, nội dung không có quy tắc vault áp dụng sẽ được lưu trong cơ sở dữ liệu dưới dạng BLOB. Mặc dù bạn có tùy chọn tạo và chỉ định các vault cụ thể để tải lên và chuyển vault lại nội dung theo lịch revaulting (hoặc quy trình đồng bộ hóa tệp), hệ thống đã sẵn sàng ngay từ đầu để xử lý việc tải nội dung lên bằng cache vault. Hệ thống cũng sẵn sàng khi wt.fv.useVaultsForAllContent được đặt là true để chuyển vault lại vào vault hệ thống mặc định.
+Khi một main vault được chỉ định làm đích mặc định của hệ thống cho site, và khi thuộc tính wt.fv.useVaultsForAllContent là true, vault đó trở thành đích cho các thao tác chuyển vault lại đối với nội dung không được các quy tắc revaulting bao phủ.
+Bạn có thể cập nhật một vault hiện có và chọn hộp kiểm Default system target nếu nó chưa được chọn, nhưng bạn không thể bỏ chọn trực tiếp nếu nó đang được chọn. Vì luôn phải có một đích mặc định cho site (replica vault hoặc cache vault) hoặc đích hệ thống mặc định (main vault), hộp kiểm sẽ tự động được bỏ chọn khi bạn chỉ định một vault khác làm đích mặc định.
+
+[23] Mọi đối tượng Windchill đều thuộc về một miền (domain)
+------------------------------------------------------------
+[Image]
+Các domain Windchill là tập hợp các quy tắc được áp dụng cho các đối tượng Windchill. Chúng khác với domain internet hoặc domain Windows.
+Các domain Windchill thường được thiết lập và cấu hình bởi quản trị viên nghiệp vụ Windchill (business administrator), vì chúng có tác động sâu sắc đến kiểm soát truy cập.
+Tuy nhiên, các domain này cũng xác định vault nào lưu các tệp nội dung trong cấu hình nhiều vault.
+Có một vài loại domain thường được dùng cho việc lưu vault.
+Các domain người dùng (User domain), chẳng hạn domain /User/Unaffiliated và domain /User của mỗi tổ chức, chứa các quy tắc cho các đối tượng nằm trong không gian làm việc cá nhân hoặc sổ tay của người dùng. Bạn có thể đặt quy tắc vault trên các domain người dùng, đưa các tệp nội dung của những người dùng khác nhau vào các vault khác nhau.
+Các domain mặc định (Default domain) của một dự án hoặc sản phẩm chứa các quy tắc cho hầu hết các đối tượng người dùng trong các thư mục của ngữ cảnh, bao gồm tài liệu, linh kiện (part) và tài liệu CAD. Các quy tắc vault trên domain mặc định chỉ định nơi lưu các tệp nội dung. Domain mặc định gắn với từng ngữ cảnh, nên một sản phẩm có thể có các tệp nội dung trong vault khác với các sản phẩm khác.
+Domain mặc định cũng có thể có các domain con, hay domain thư mục (folder domain). Các domain thư mục này không tồn tại theo mặc định và được tạo bởi quản trị viên nghiệp vụ của bạn. Các quy tắc vault cho các domain thư mục này có thể lưu các tệp trong một thư mục cụ thể ở vị trí khác, hoặc vault khác.
+Các domain hệ thống (System domain) quản lý các đối tượng quản trị, chẳng hạn vòng đời và quy trình làm việc (workflow). Các domain này thường có ít tệp nội dung hơn các đối tượng người dùng do domain mặc định quản lý, nhưng tệp nội dung vẫn tồn tại. Ví dụ, các workflow Windchill có thể có các tệp nội dung đính kèm.
+Cũng có nhiều domain không nên được chỉnh sửa và thường không liên quan đến file vaulting, chẳng hạn domain gốc (root domain) và SessionIterationDomain. Bạn có thể lưu vault các domain này, nhưng làm vậy có lẽ không có nhiều tác động. Bạn cũng không cần thiết lập file vaulting cho SessionIterationDomain hoặc bất kỳ domain cấp gốc nào.
+
+[24] Quy tắc lưu kho
+------------------------------------------------------------
+[Image]
+Các quy tắc vault xác định vault và thư mục mà các tệp nội dung sẽ được tải lên. Bạn có thể thiết lập các quy tắc này dựa trên domain, lớp (class) và trạng thái vòng đời của đối tượng mà chúng được liên kết.
+Việc tạo một quy tắc mới đòi hỏi các thông tin sau:
+Object class
+Ví dụ: WTDocument
+Đại diện cho một loại tệp nội dung. Thành phần này kiểm soát những gì được lưu trong vault.
+Life cycle state
+Đại diện cho một giai đoạn phát triển, chẳng hạn In Work hoặc Released.
+Thông tin này kiểm soát thời điểm nội dung được lưu bên ngoài.
+File vault
+Tương ứng với các thư mục vật lý nơi các tệp, chẳng hạn tài liệu Word hoặc Excel, được lưu trong các đối tượng Windchill.
+Lưu ý: Bạn phải định nghĩa tường minh các quy tắc vault cho từng domain. Các quy tắc vault là riêng cho từng domain.
+
+[25] Bài thực hành 2: Tạo quy tắc lưu kho
+------------------------------------------------------------
+Trong bài thực hành này, bạn sẽ tạo các quy tắc vault trong các domain Default và System. Các quy tắc này sẽ áp dụng cho lớp WTObject.
+[Image]
+Task 1: Tạo các quy tắc vault
+1. Xác minh rằng bạn đã đăng nhập bằng wcadmin, quản trị viên site.
+2. Trên trang tiện ích File Server Administration, nhấp Vaulting Rules để tạo các quy tắc vault.
+3. Nhấp biểu tượng Open Domain Picker bên cạnh trường Domain để chọn một domain và ngữ cảnh tương ứng của nó.
+
+Ngữ cảnh site và domain của nó được chọn theo mặc định. Bạn muốn tạo một quy tắc vault cho ngữ cảnh sản phẩm Drill - 750 Series.
+4. Nhấp biểu tượng Find ở bên phải trường ngữ cảnh để chọn một ngữ cảnh.
+5. Nhấp danh sách Type để mở rộng và chọn Product.
+6. Nhấp Search.
+7. Chọn tùy chọn ngữ cảnh Drill - 750 Series.
+8. Nhấp OK để chọn ngữ cảnh.
+9. Chọn tùy chọn domain Default và nhấp OK để chọn domain.
+Lưu ý: Domain mặc định này quản lý hầu hết các đối tượng chứa nội dung trong sản phẩm Drill - 750.
+10. Nhấp New để tạo một quy tắc vault mới.
+11. Trong phần Classes, chọn lớp WTObject.
+
+WTObject là lớp cha của tất cả các lớp đối tượng, vì vậy quy tắc này sẽ ảnh hưởng đến mọi loại đối tượng trong domain.
+12. Từ danh sách Main Vaults, chọn vault001 để chỉ định vault cho lưu trữ bên ngoài.
+
+Tất cả các trạng thái và site đều được chọn, nên các đối tượng sẽ được lưu vault bất kể trạng thái vòng đời. Việc chọn tất cả các site hơi thừa, vì chỉ các đối tượng do domain mặc định của Drill - 750 quản lý bị ảnh hưởng, vốn chỉ thuộc một site.
+13. Nhấp OK để lưu quy tắc vault.
+14. Nhấp biểu tượng Open Domain Picker để chọn một domain.
+15. Chọn tùy chọn domain System.
+16. Nhấp OK để lưu tùy chọn domain.
+17. Nhấp New để tạo một quy tắc vault mới.
+18. Trong phần Classes, chọn lớp WTObject.
+19. Đảm bảo tùy chọn All states được chọn, và chọn vault001 để chỉ định vault cho lưu trữ bên ngoài.
+20. Nhấp OK để lưu quy tắc vault.
+21. Trong cửa sổ Administrative Domains, nhấp Close để thoát.
+Trong bài thực hành này, bạn đã tạo các quy tắc vault trong các domain Default và System. Các quy tắc này áp dụng cho lớp WTObject.
+Liên kết hữu ích
+- Nhờ trợ giúp từ Cộng đồng PTC.
+- Xem video trình diễn bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[26] Kho đệm (cache vault)
+------------------------------------------------------------
+[Image]
+Một cache vault mặc định được tạo trên hệ thống cục bộ trong quá trình khởi động hệ thống Windchill mới hoặc đã được di chuyển (migrate).
+Ban đầu cache vault nằm trong thư mục tạm: vaults\defaultuploadrootfolder dưới vị trí cài đặt Windchill. Quản trị viên hệ thống có thể tạo một cache vault tùy chỉnh, lưu các tệp trong một thư mục khác.
+Cần có một cache vault được bật quyền ghi để tạo tài liệu hoặc tài liệu CAD trong Windchill.
+MBean CacheVaultSynchronizer kiểm soát tần suất các tệp được tải lên cache vault trung tâm được chuyển vault lại vào vị trí lưu trữ được chỉ định của chúng. Mặc định là ba giờ. Bạn có thể dùng MBean này để buộc đồng bộ hóa cache vault ngay lập tức.
+Dùng các bước sau để truy cập MBean CacheVaultSynchronizer:
+1. Dùng JConsole để kết nối với tiến trình MethodServerMain.
+2. Chọn thẻ MBeans.
+3. Điều hướng đến com.ptc > MethodServers > MethodServer.<PID>.
+4. Trong nhóm tiến trình MethodServer, mở rộng nút com.ptc > Monitors > CacheVaultSynchronizer.
+5. Chọn Operations rồi dùng các thuộc tính sau:
+- sysForceSync – Buộc đồng bộ hóa vault ngay lập tức.
+- sysGetSyncHistory – Hiển thị lịch sử đồng bộ hóa.
+- sysCheckSyncInterval_Hours() – Hiển thị khoảng thời gian đồng bộ hóa. Mặc định là ba giờ.
+Cần dọn dẹp tệp thường xuyên vì cache vault tích lũy các tệp không còn được tham chiếu nhanh hơn các vault khác trên một site. Hãy định nghĩa các quy tắc dọn dẹp nội dung để quản lý các tệp không còn được tham chiếu.
+
+[27] Bài thực hành 3: Xác minh cấu hình kho tệp
+------------------------------------------------------------
+Trong bài thực hành này, bạn sẽ xác minh cấu hình vault. Trước tiên bạn sẽ tạo một tài liệu mới. Sau đó bạn sẽ buộc đồng bộ hóa vault. Cuối cùng, bạn sẽ xác minh tệp đã được lưu vault.
+[Image]
+Task 1: Tạo một tài liệu mới
+1. Nhấp Windchill trên thanh dấu trang của Chrome, rồi nhấp Close (nếu cần).
+2. Nhấp Anna Chen.
+
+Nếu bạn muốn đăng nhập với tư cách Anna bằng tên người dùng và mật khẩu, tên người dùng của cô ấy là achen và mật khẩu là ptc.
+Cảnh báo: Không đăng nhập bằng hai người dùng khác nhau trong các thẻ Chrome khác nhau. Thao tác này không được hỗ trợ và có thể gây ra kết quả không mong muốn.
+3. Nhấp Browse > Recent Products > View All.
+4. Duyệt đến trang Folders của ngữ cảnh sản phẩm Drill - 750 Series.
+5. Nhấp biểu tượng New Document để tạo một đối tượng tài liệu trong Windchill.
+6. Nhấp menu Type để chọn loại tài liệu và chọn Document.
+7. Nhấp Browse bên cạnh trường File Name để chọn một tệp cục bộ.
+8. Duyệt đến thư mục W:\WCSA-FVAR-Lab-Files\Documents và chọn tệp Painting Procedures.doc.
+9. Nhấp Open để đặt đường dẫn tệp và quay lại cửa sổ New Document.
+10. Nhấp Finish để tạo tài liệu và tải tệp lên.
+11. Đóng trình duyệt.
+Task 2: Buộc đồng bộ hóa vault
+1. Trong Windows File Explorer, điều hướng đến D:\VaultData\folder001_Folder_1. Thư mục này chỉ nên chứa một thư mục xác thực mount.
+2. Mở một Windchill Shell.
+3. Nhập windchill wt.util.jmx.SMJconsole.
+4. Nếu xuất hiện thông báo kết nối thất bại, nhấp Insecure connection để tiếp tục.
+5. Chọn thẻ MBeans để truy cập tất cả các bean do Java quản lý.
+6. Trong cây MBeans, mở rộng com.ptc > MethodServers > MethodServer.<PID>.
+7. Trong nhóm tiến trình MethodServer.<PID>, mở rộng com.ptc > Monitors > CacheVaultSynchronizer.
+8. Chọn nút Operations để hiển thị các thuộc tính và thao tác liên quan.
+9. Ở ngăn bên phải, nhấp sysCheckSyncInterval_Hours để xem lịch đồng bộ hóa mặc định.
+
+Khoảng thời gian đồng bộ hóa mặc định là ba giờ. Để tải lên nhanh hơn, tất cả các tệp nội dung trước tiên được lưu vào cache vault mặc định. Hệ thống đồng bộ hóa các vault mỗi ba giờ và chuyển các tệp nội dung đó đến vault đích của chúng. Tuy nhiên, bạn sẽ buộc đồng bộ hóa vault ngay lập tức để kiểm tra file vaulting.
+10. Nhấp OK để đóng hộp thoại.
+11. Nhấp sysForceSync để lên lịch đồng bộ hóa hệ thống ngay lập tức.
+12. Nhấp OK để đóng hộp thoại.
+13. Nhấp sysGetSyncHistory để xem lịch sử đồng bộ hóa hệ thống.
+14. Nhấp OK để đóng hộp thoại.
+15. Đóng cửa sổ JConsole và Windows Shell.
+Task 3: Xác minh tệp đã được lưu vault
+1. Trong Windows Explorer, kiểm tra lại nội dung của thư mục D:\VaultData\folder001_Folder_1.
+2. Tệp nội dung nằm trong thư mục. Lưu ý rằng tên tệp cũng được mã hóa. Tên sẽ giống như 0000000003f995.
+3. Từ menu Start của Windows, nhấp All > OpenOffice 4.1.16 > OpenOffice Writer.
+Lưu ý: OpenOffice có thể mở các tệp Microsoft Word. Máy ảo của bạn không cài Microsoft Word.
+4. Kéo tệp trong D:\VaultData\folder001_Folder_1 vào OpenOffice Writer.
+
+Việc này chỉ nhằm mục đích minh họa và đào tạo để cho thấy cách các vault hoạt động. Việc người dùng Windchill truy cập trực tiếp các tệp nội dung từ file vault là một thực hành rất không tốt.
+5. Nhấp Insert, rồi nhấp Yes để cập nhật các liên kết.
+6. Quan sát rằng tài liệu Painting Procedures có thể xem được, rồi đóng tài liệu trong OpenOffice Writer. Hủy mọi thay đổi.
+Trong bài thực hành này, bạn đã xác minh cấu hình vault. Trước tiên bạn tạo một tài liệu mới. Sau đó bạn buộc đồng bộ hóa vault. Cuối cùng, bạn xác minh tệp đã được lưu vault.
+Liên kết hữu ích
+- Nhờ trợ giúp từ Cộng đồng PTC.
+- Xem video trình diễn bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[28] Chuyển kho (Revaulting)
+------------------------------------------------------------
+[Image]
+Khi một quy tắc vault được tạo, sửa đổi hoặc xóa, cần phải di dời các tệp đến vị trí mới của chúng. Quá trình này gọi là chuyển vault lại (revaulting).
+Revaulting cần thiết khi một quy tắc vault được sửa đổi để dùng file vault khác hoặc khi một quy tắc vault bị xóa, điều này tương đương với việc chỉ định lưu trữ đối tượng trong BLOB. Revaulting cũng có thể cần thiết khi có thay đổi về domain hoặc trạng thái vòng đời của một đối tượng có lưu các tệp nội dung.
+Quá trình revaulting cho các thay đổi đối tượng như vậy có thể được thực hiện ở chế độ nền, được điều khiển bởi thuộc tính wt.fv.revaultOnChange (mặc định=true).
+Revaulting có thể là hoạt động tiêu tốn nhiều tài nguyên, do đó cần được quản lý. Để chỉ định một vault cho revaulting, bạn phải tạo một lịch để xác định thời điểm nó diễn ra.
+Vào thời điểm đã lên lịch, quá trình revaulting được khởi chạy, và nội dung của vault được tự động di dời sang vault khác, chuyển từ vault sang lưu trữ BLOB, hoặc chuyển từ BLOB sang vault.
+Bạn có thể đặt lịch revaulting ở bốn chế độ hoạt động:
+Immediate/Once
+Revaulting bắt đầu ngay lập tức và chỉ chạy một lần.
+Immediate/Periodic
+Revaulting diễn ra theo chu kỳ được chỉ định bởi các hộp xoay (spin box). Thời điểm gốc là lúc màn hình được đóng.
+On Schedule/Once
+Revaulting bắt đầu khi đến lịch và chỉ chạy một lần.
+On Schedule/Periodic
+Revaulting chạy định kỳ trên vault đã chọn.
+Thuộc tính wt.fv.revaultQuerySize đặt kích thước tối đa của nhóm (bucket) được dùng trong quá trình xử lý revaulting. Tăng tham số này làm giảm thời gian revaulting nhưng tăng mức sử dụng bộ nhớ trên method server. Giảm tham số này làm giảm mức sử dụng bộ nhớ trên method server nhưng tăng thời gian revaulting. Mặc định là 1000.
+
+[29] Bảo trì kho
+------------------------------------------------------------
+[Image]
+Để tạo thêm dung lượng đĩa trống, bạn có thể thực hiện bảo trì định kỳ trên các vault và thư mục để xóa các tệp không còn được tham chiếu. Tệp không còn được tham chiếu là tệp không còn liên kết hợp lệ với một đối tượng Windchill.
+Khi bạn yêu cầu xóa các tệp, các tệp đó bị xóa vĩnh viễn khỏi hệ thống host. Do đó, hệ thống đưa ra một thông báo khuyên bạn nên yêu cầu thông tin sao lưu trước khi tiếp tục thao tác dọn dẹp.
+Bạn không thể xóa một vault có chứa các thư mục. Bạn cũng không thể xóa một thư mục có chứa các tệp nội dung. Tuy nhiên, khi một thư mục bị xóa, tất cả các kết nối mount của nó cũng bị gỡ bỏ.
+PTC khuyến nghị xóa sạch các tệp không còn được tham chiếu của cache vault vào cuối tất cả các quy trình sao lưu.
+
+[30] Thay đổi vị trí của các tệp trong kho
+------------------------------------------------------------
+[Image]
+Bạn có thể thay đổi vị trí tệp từ một vault bên ngoài sang vault bên ngoài khác.
+Quy trình này mô tả cách di chuyển các tệp từ một thư mục đã lưu vault sang một thư mục trong vault khác mà không ảnh hưởng đến Windchill:
+1. Trong cửa sổ External Storage Scheduling, hãy xác minh rằng hiện không có revaulting nào đang diễn ra, hoặc hủy tất cả các revaulting đang diễn ra hoặc sắp diễn ra.
+2. Đặt thư mục hiện tại ở chế độ chỉ đọc.
+3. Sao chép tất cả các tệp từ thư mục hiện tại sang thư mục mới.
+4. Cập nhật thông tin mount.
+5. Để kiểm tra, đổi tên thư mục cũ và thử truy cập nội dung của các đối tượng Windchill được lưu trong vault bên ngoài.
+6. Cập nhật thư mục mới và gỡ bỏ trạng thái chỉ đọc.
+7. Cuối cùng, khôi phục mọi thao tác đặt lại lịch mà bạn đã hủy ở bước đầu tiên.
+
+[31] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Đúng hay sai? Trong Windchill, bạn không thể thay đổi vị trí tệp từ một vault bên ngoài sang vault bên ngoài khác.
+   ( ) Đúng
+   ( ) Sai
+Q2: Bạn là quản trị viên Windchill đang cấu hình một bản cài đặt mới. Bạn nhận thấy việc truy cập thư mục chậm dần khi có thêm nhiều tệp được thêm vào một thư mục vault. Bạn muốn ngăn ngừa các vấn đề về hiệu năng khi số lượng tệp tăng lên.
+
+Bạn nên bật thuộc tính nào (đặt thành true) để áp dụng giới hạn số tệp trên mỗi thư mục vault?
+   ( ) wt.fv.defaultVaultLimit
+   ( ) wt.fv.fvFileThreshold
+   ( ) wt.fv.useFvFileThreshold
+   ( ) wt.fv.useVaultsForAllContent
+
+
+======================================================================
+MODULE: 3: Tổng quan về nhân bản nội dung
+======================================================================
+
+
+[33] Mục tiêu
+------------------------------------------------------------
+Kết thúc phần này, bạn sẽ có thể:
+- Mô tả việc sao chép nội dung (content replication)
+- Mô tả các máy chủ tệp (file server) của Windchill
+- Phân biệt nội dung được lưu vault tập trung và nội dung được lưu vault từ xa
+- Mô tả sao chép từ máy chủ đến máy chủ (server-to-server replication)
+- Đồng bộ hóa và sao chép nội dung
+- Thực hiện sao chép đột xuất (ad hoc replication)
+- Mô tả sao chép cục bộ cho các máy chủ tệp
+- Mô tả sao chép do người dùng khởi tạo (user-initiated replication)
+
+[34] Máy chủ tệp Windchill
+------------------------------------------------------------
+[Image]
+Một hệ thống Windchill hỗ trợ người dùng ở xa có thể có một máy chủ Windchill chính và một hoặc nhiều máy chủ tệp Windchill (file server). Máy chủ tệp Windchill là một tập con về chức năng và kiến trúc của một bản cài đặt Windchill thông thường.
+Điểm khác biệt chính giữa máy chủ tệp Windchill và bản cài đặt Windchill chính là khi dùng máy chủ tệp Windchill thì không cần cơ sở dữ liệu hay máy chủ LDAP. Máy chủ tệp chỉ được dùng để quản lý nội dung. Không có siêu dữ liệu nào được lưu hoặc quản lý trên máy chủ tệp Windchill. Chiến lược vững chắc này tối đa hóa hiệu năng, duy trì tính toàn vẹn dữ liệu, và tạo thuận lợi cho việc sao lưu và khôi phục nhanh chóng, đồng thời vẫn cho phép các kỹ thuật như nhân bản gương (mirroring) và chuyển dự phòng (failover) để đảm bảo độ tin cậy.
+Lưu ý: Các máy chủ tệp Windchill cần có máy chủ LDAP để cài đặt và hỗ trợ Info*Engine. Chúng không dùng máy chủ LDAP ngoài giai đoạn cài đặt.
+
+[35] Nhân bản nội dung
+------------------------------------------------------------
+[Image]
+Sao chép nội dung (content replication) nhân bản nội dung chính và nội dung phụ liên kết với các đối tượng sang một hệ thống Windchill khác, gọi là máy chủ tệp (file server), trong khi vẫn giữ siêu dữ liệu trong một cơ sở dữ liệu duy nhất. Máy chủ tệp cũng có thể chứa một CAD worker, chịu trách nhiệm chuyển đổi các tệp CAD thành các biểu diễn nhẹ có thể truy cập bằng Creo View.
+Kỹ thuật này khác với file vaulting ở chỗ nó cho phép người dùng chọn site Windchill gần người dùng hơn về mặt vật lý, nhờ đó giảm thời gian tải nội dung xuống.
+Tương tự như các file vault, dữ liệu được sao chép luôn được lưu trên hệ thống tệp của máy ở xa.
+Sao chép nội dung chỉ có lợi cho người dùng ở xa. Ước tính việc tải nội dung xuống gây ra 80% các vấn đề về hiệu năng của người dùng. Hạ tầng mạng có thể giảm độ trễ này bằng cách đặt các tệp nội dung lớn gần người dùng hơn, giúp cải thiện hiệu năng toàn hệ thống.
+
+[36] Kiến trúc nhân bản nội dung
+------------------------------------------------------------
+[Image]
+Nội dung được truyền luồng từ site bản sao (replica site) đến máy khách thông qua máy chủ Windchill. Hình minh họa mối quan hệ giữa các thực thể cấu thành kiến trúc sao chép nội dung. Hãy xem xét chi tiết cách nội dung được truyền luồng đến máy khách khi dùng sao chép nội dung.
+Trước tiên, Máy khách 1 tạo một đối tượng và chỉ định nội dung chính hoặc nội dung phụ. Site Windchill chính lưu bền siêu dữ liệu của đối tượng và tải nội dung lên hệ thống tệp bên ngoài. Nội dung được nén và xuất bản lên site bản sao vào thời điểm đã lên lịch.
+Khi Máy khách 2 chọn nội dung để xem, siêu dữ liệu được truy xuất từ site chính. Tuy nhiên, nếu site ưu tiên của người dùng là site bản sao, site bản sao sẽ cố truyền luồng nội dung trực tiếp từ vault của nó. Nếu nội dung không có sẵn, máy khách sẽ kéo nội dung từ site chính.
+
+[37] Sự khác biệt giữa lưu kho tệp và nhân bản nội dung là gì?
+------------------------------------------------------------
+[Image]
+- File vaulting lưu các tệp Windchill trong các vùng chứa logic gọi là vault trên hệ thống tệp bên ngoài thay vì dưới dạng BLOB trong cơ sở dữ liệu Windchill.
+- Vault có thể được thiết lập trên máy chủ chính Windchill hoặc trên bất kỳ máy chủ độc lập nào trong mạng.
+- Nó cải thiện hiệu năng toàn hệ thống bằng cách giảm thời gian tải dữ liệu lên và tải xuống.
+- Sao chép nội dung nhân bản nội dung chính và nội dung phụ liên kết với các đối tượng sang một hệ thống Windchill khác, gọi là máy chủ tệp (file server), trong khi vẫn giữ siêu dữ liệu trong một cơ sở dữ liệu duy nhất.
+- Dữ liệu được sao chép luôn được lưu trên hệ thống tệp của máy ở xa.
+- Nó cải thiện thời gian tải lên và tải xuống cho người dùng ở xa.
+
+[38] Nội dung được lưu kho tập trung
+------------------------------------------------------------
+[Image]
+Trong kiến trúc này, máy chủ chính Windchill lưu các bản chính của toàn bộ nội dung. Toàn bộ nội dung trên các máy chủ tệp là bản sao, ngoại trừ nội dung mới được tải lên, có thể chưa được sao chép ngược về máy chủ chính. Trong kiểu triển khai này, CAD worker chỉ chạy tại vị trí chính, nơi cung cấp các biểu diễn Creo View nhẹ của các tệp CAD.
+Kiến trúc này đã được chứng minh là cải thiện hiệu năng cho các giao dịch nội dung của người dùng ở xa và đòi hỏi mức độ lập kế hoạch quản trị và nỗ lực bảo trì, sao lưu vừa phải. Với hầu hết khách hàng, lưu vault nội dung tập trung trên máy chủ chính là kiến trúc được khuyến nghị.
+
+[39] Nội dung được lưu kho từ xa và tập trung
+------------------------------------------------------------
+[Image]
+Windchill cung cấp một tùy chọn để lưu vault nội dung chính trên các máy chủ tệp và máy chủ chính, dành cho những tình huống cần có một phần nội dung chính trên các máy chủ tệp.
+Trong trường hợp này, các máy chủ tệp cũng có các CAD worker, tạo các biểu diễn cho Creo View. Windchill vẫn cung cấp phương tiện để sao chép nội dung chính trên các máy chủ tệp về máy chủ chính.
+Trong kiểu triển khai này, nội dung chính có thể được nạp ban đầu (prime) trên bất kỳ site nào, chính hoặc ở xa, và được sao chép đến bất kỳ site nào. Cấu hình này có thể đạt hiệu năng cao hơn, nhưng làm phức tạp các quy trình sao lưu và khôi phục.
+
+[40] Danh sách độ gần (Proximity list)
+------------------------------------------------------------
+[Image]
+Khi máy chủ tệp ưu tiên của người dùng không khả dụng, hoặc nội dung được yêu cầu không có trên máy chủ ưu tiên (bước 1), Windchill cung cấp nội dung từ máy chủ ở gần nhất.
+Nội dung được chuyển trực tiếp đến máy chủ tệp ưu tiên của người dùng từ máy chủ tệp nguồn và được lưu đệm (cache) trên máy chủ tệp ưu tiên của người dùng (bước 2). Tiếp theo, nội dung được chuyển đến người dùng từ máy chủ tệp ưu tiên (bước 3).
+Hệ thống sử dụng độ gần (proximity) để tìm site Windchill gần nhất nhằm cung cấp nội dung được yêu cầu cho các tác vụ nhân bản (replication) và yêu cầu của người dùng cuối. Mục đích là đáp ứng yêu cầu của người dùng trong thời gian ngắn nhất có thể.
+Quản trị viên máy chủ tệp (File Server Administrator) xác định danh sách độ gần (proximity list) cho từng máy chủ tệp dựa trên các yếu tố về dung lượng và tốc độ mạng. Danh sách độ gần được xác định dựa trên băng thông mạng và độ trễ (khoảng cách). Ưu điểm của cách tiếp cận này là người dùng không cần hiểu về cấu trúc liên kết mạng. Họ chỉ cần biết máy chủ nào là máy chủ gần nhất.
+
+[41] Đặt máy chủ tệp ưu tiên
+------------------------------------------------------------
+[Image]
+Người dùng phải đặt tùy chọn Preferred File Server của mình thành site bản sao (replica), bao gồm cả kho nhân bản cục bộ. Vì đây là tùy chọn cá nhân có thể dễ dàng thay đổi, nên cần giải thích cho người dùng về lợi ích và vị trí của kho đệm (cache vault) cục bộ. Người dùng có thể dùng menu Quick Links trên trang chủ Windchill để đặt máy chủ bản sao ưu tiên.
+
+[42] Bài thực hành 4: Đặt máy chủ tệp ưu tiên
+------------------------------------------------------------
+Trong bài thực hành này, bạn sẽ đặt một site máy chủ tệp ưu tiên để tải lên và tải xuống nội dung Windchill. Bạn sẽ truy cập tùy chọn liên quan từ bảng Preference Management.
+[Image]
+Nhiệm vụ 1: Đặt máy chủ tệp ưu tiên
+1. Đăng nhập vào Windchill với tư cách quản trị viên hệ thống (wcadmin/wcadmin).
+2. Nhấp vào menu Quick Links ở góc trên bên phải của trang.
+3. Chọn My Settings.
+4. Chọn Preferences.
+5. Cuộn để xem thêm các tùy chọn.
+6. Mở rộng tùy chọn Vaulting and Replication.
+7. Nhấp chuột phải vào tùy chọn Preferred File Server.
+8. Chọn Set Preference.
+
+Site chính (main) được đặt làm máy chủ ưu tiên mặc định.
+9. Nhấp vào menu Value.
+
+Hiện tại hệ thống này không có máy chủ bản sao nào, chỉ có một máy chủ chính duy nhất, nên hiện chưa có lựa chọn nào khác.
+10. Nhấp Cancel để giữ main làm site máy chủ tệp ưu tiên.
+Trong bài thực hành này, bạn đã đặt một site máy chủ tệp ưu tiên để tải lên và tải xuống nội dung Windchill. Bạn đã truy cập tùy chọn liên quan từ bảng Preference Management.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[43] Nhân bản giữa các máy chủ
+------------------------------------------------------------
+[Image]
+Kiến trúc này thay đổi bản chất của quy trình nhân bản. Thay vì tự động tải toàn bộ nội dung lên site chính rồi phân phối lại tới các máy chủ tệp từ xa trong quá trình nhân bản, việc nhân bản được lập lịch cho từng site từ xa.
+Trong Windchill, việc cập nhật nội dung trên toàn bộ hệ thống Windchill được điều khiển bởi hai cơ chế:
+- Đồng bộ hóa (Synchronization hay Synch) (Kéo - Pull)
+- Lịch nhân bản (Replication Schedules) (Đẩy - Push)
+Quy trình Synch tương tự như chuyển kho (revaulting), ngoại trừ việc tệp nội dung chính có thể được gửi tới kho chính của bất kỳ máy chủ nào theo các quy tắc lưu kho (vaulting rules). Khi đó máy chủ này chứa tệp nội dung chính của đối tượng nghiệp vụ đó.
+Thao tác thứ hai được gọi là nhân bản (Replication). Thay vì nhân bản dữ liệu đã được chuẩn bị sẵn trong kho chính tại site Windchill chính, việc nhân bản được lập lịch cho từng site từ xa. Dữ liệu được sao chép bằng cách dùng danh sách độ gần để xác định máy chủ gần nhất. Trong quá trình nhân bản cho một site cụ thể, danh sách độ gần được kiểm tra để xác định site đó có bản sao cập nhật của tệp nội dung hay không. Nếu không, máy chủ tiếp theo trong danh sách sẽ được sử dụng cho đến khi tệp cập nhật gần nhất được nhân bản.
+
+[44] Đồng bộ hóa và nhân bản nội dung: ví dụ
+------------------------------------------------------------
+[Image]
+Trong sơ đồ có ba site:
+- Site chính (Main Site)
+- Remote Site A
+- Remote Site B
+Mỗi site chứa:
+- kho đệm (cache vault)
+- kho chính (main vault)
+- kho bản sao (replica vault)
+Nội dung mới ban đầu được tải lên bởi một người dùng có máy chủ tệp ưu tiên là Remote Site B. Nội dung mới ban đầu được lưu trong kho đệm trên Remote Site B. Trong trường hợp này, nội dung mới là một phiên bản lặp (iteration) mới của nội dung hiện có. Giả sử các quy tắc lưu kho xác định kho chính nằm trên Remote Site A. Sau khi một iteration mới được tạo, nội dung mới được sao chép trực tiếp từ Remote Site B sang Remote Site A bởi tác vụ đồng bộ hóa của Windchill (bước 1). Tác vụ đồng bộ hóa kéo nội dung mới về kho chính được chỉ định.
+Khi quá trình đồng bộ hóa Windchill diễn ra, tác vụ này thu thập tất cả các đối tượng được tải lên các kho đệm trên toàn hệ thống máy chủ tệp và máy chủ chính. Việc di chuyển này có thể diễn ra từ site này sang site khác. Tần suất đồng bộ hóa tối thiểu là một lần mỗi giờ. Theo mặc định, đồng bộ hóa là một sự kiện toàn hệ thống do quản trị viên chỉ định và được định nghĩa là tần suất đồng bộ hóa toàn hệ thống. Tần suất đồng bộ hóa toàn hệ thống mặc định là ba giờ một lần.
+Khi quy tắc nhân bản tại Remote Site A được thực thi, hành vi mặc định là nội dung trên Remote Site A được sao chép từ Remote Site A sang Replica Vault trên site chính. Tuy nhiên, hệ thống có thể được cấu hình để phân phối nội dung nhanh hơn và hiệu quả hơn. Quản trị viên hệ thống Windchill định nghĩa từng site trong một danh sách độ gần, từ site gần nhất và được ưu tiên nhất đến site xa nhất và ít được ưu tiên nhất.
+Trong trường hợp này, khi quy tắc nhân bản được thực thi, nội dung mới được sao chép từ Remote Site B sang site chính thay vì sao chép nội dung từ Remote Site A sang site chính.
+
+[45] Nhân bản đột xuất (Ad hoc replication)
+------------------------------------------------------------
+[Image]
+Khi người dùng từ xa yêu cầu một đối tượng không nằm trên máy chủ tệp ưu tiên của họ và không thuộc quy tắc nhân bản hiện có, nội dung sẽ được chuyển tới máy chủ tệp ưu tiên của người dùng và được lưu đệm tại đó (bước 1). Khả năng này được gọi là nhân bản đột xuất (ad hoc replication) vì nội dung được nhân bản mà không cần quản trị viên định nghĩa quy tắc nhân bản hay tác vụ nhân bản theo lịch.
+Tiếp theo, nội dung được chuyển tới người dùng từ máy chủ tệp ưu tiên (bước 2).
+Cuối cùng, Windchill tự động nhân bản các iteration mới của nội dung được yêu cầu trong một khoảng thời gian xác định (bước 3). Khi Predictive Replication được khởi tạo, một quy tắc nhân bản tạm thời gọn nhẹ được tạo ra để nhân bản các iteration mới của bất kỳ đối tượng nào có trong yêu cầu ban đầu. Khả năng này được gọi là Predictive Replication (nhân bản dự đoán). Quy tắc này có hiệu lực trong một khoảng thời gian xác định, mặc định là ba tháng.
+Việc lưu đệm đột xuất (ad hoc caching) được điều khiển bởi thuộc tính wt.fv.master.adhocCaching.flag, như dưới đây:
+Nếu giá trị là 0...
+Không thực hiện lưu đệm đột xuất.
+Nếu giá trị là 1...
+Lưu đệm đột xuất chỉ được thực hiện nếu đã có quy tắc nhân bản được định nghĩa, và nội dung tải xuống đột xuất được lưu theo quy tắc đó.
+Nếu giá trị là 2...
+Luôn thực hiện lưu đệm đột xuất.
+Nội dung được lưu theo quy tắc, nếu có quy tắc được định nghĩa.
+Nếu không có quy tắc nào được định nghĩa, nội dung được lưu trong kho là đích mặc định của site.
+
+[46] Nhân bản cục bộ cho máy chủ tệp
+------------------------------------------------------------
+[Image]
+Một tính năng khác của kiến trúc máy chủ tệp mới là thực hiện nhân bản cục bộ (local replication), là quy trình nhân bản theo lịch hoặc tức thời để sao chép các tệp nội dung từ kho chính sang kho bản sao cục bộ.
+Nhân bản cục bộ này nhằm cung cấp cơ chế nhân bản nội dung cục bộ bằng hệ thống tệp cục bộ. Sau khi kho bản sao đã được nạp dữ liệu, bạn di chuyển thủ công kho bản sao tới site đích, nơi kho bản sao nằm cục bộ với một máy chủ nội dung cụ thể.
+Cuối cùng, bạn cập nhật cơ sở dữ liệu để định nghĩa vị trí kho bản sao dưới máy chủ tệp đích. Tính năng này tránh các chu kỳ nhân bản dài qua mạng diện rộng (WAN) phân tán. Bạn có thể dùng tính năng này để nạp một lượng lớn tệp nội dung vào kho bản sao trước khi triển khai máy chủ tệp.
+
+[47] Nhân bản do người dùng khởi tạo
+------------------------------------------------------------
+[Image]
+Nhân bản do người dùng khởi tạo (user-initiated replication) cho phép Replication Manager, người dự đoán nhu cầu về nội dung của một nhóm từ xa sử dụng một máy chủ tệp cụ thể, nhân bản thủ công nội dung được chọn theo yêu cầu (nhân bản đột xuất) và để các iteration mới của nội dung đó được nhân bản trong một khoảng thời gian cố định.
+Thực hiện các bước sau để khởi tạo nhân bản:
+1. Truy cập trang thông tin của đối tượng mà bạn muốn nhân bản.
+2. Nhấp vào menu Actions rồi chọn Replicate. Bạn cũng có thể truy cập menu Actions từ các bảng Search Results hoặc Folder Contents.
+3. Chọn site máy chủ tệp đích.
+4. Tùy chọn, chọn All Dependents hoặc Required Dependents để xác định thiết lập phụ thuộc cho tài liệu CAD. Thao tác này chỉ áp dụng cho các đối tượng CAD Document đã được chọn.
+5. Nhấp OK để bắt đầu nhân bản.
+Kết quả của tác vụ (thành công, thất bại, lỗi, v.v.) có trong cửa sổ Event Console. Các đối tượng được nhân bản sẽ được nhân bản vào kho, là đích mặc định của site.
+Lưu ý: Nếu Replicate không xuất hiện trong menu Actions, tài khoản người dùng của bạn không phải là thành viên của nhóm Replication Managers.
+
+[48] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Đúng hay sai? Hệ thống sử dụng độ gần để tìm site Windchill gần nhất nhằm cung cấp nội dung được yêu cầu.
+   ( ) Đúng
+   ( ) Sai
+Q2: Quy trình nào kéo nội dung đã lưu đệm về kho chính được chỉ định?
+[Image]
+   ( ) Đồng bộ hóa (Synchronization)
+   ( ) Nhân bản (Replication)
+   ( ) Chuyển kho (Revaulting)
+   ( ) Không có đáp án nào ở trên
+Q3: Bạn đang cấu hình một máy chủ tệp Windchill mới để hỗ trợ một chi nhánh đang phát triển. Quản lý CNTT hỏi về các yêu cầu đối với máy chủ tệp này, đặc biệt là về cơ sở dữ liệu và máy chủ LDAP. Bạn muốn đảm bảo việc thiết lập hiệu quả và đáp ứng các hướng dẫn kiến trúc của Windchill.
+
+Phát biểu nào mô tả chính xác vai trò của cơ sở dữ liệu và máy chủ LDAP trong một máy chủ tệp Windchill?
+   ( ) Máy chủ tệp Windchill phải có cơ sở dữ liệu và máy chủ LDAP riêng cho các hoạt động hằng ngày.
+   ( ) Máy chủ tệp Windchill lưu toàn bộ siêu dữ liệu trong cơ sở dữ liệu cục bộ để dự phòng.
+   ( ) Máy chủ tệp Windchill yêu cầu LDAP cho cả việc cài đặt và quản lý nội dung liên tục.
+   ( ) Máy chủ tệp Windchill không yêu cầu cơ sở dữ liệu và chỉ yêu cầu máy chủ LDAP để cài đặt và hỗ trợ Info*Engine.
+
+
+======================================================================
+MODULE: 4: Triển khai nhân bản nội dung
+======================================================================
+
+
+[50] Mục tiêu
+------------------------------------------------------------
+Khi kết thúc phần này, bạn sẽ có thể:
+- Xác định cách cài đặt và đăng ký máy chủ tệp
+- Cấu hình kho bản sao (replica vault)
+- Tạo quy tắc nhân bản
+- Tạo lịch nhân bản
+- Đặt máy chủ tệp ưu tiên
+- Xác định các cân nhắc về hiệu năng nhân bản
+
+[51] Cài đặt máy chủ tệp
+------------------------------------------------------------
+[Image]
+Việc cài đặt một site bản sao máy chủ tệp gồm bốn bước chính:
+Bước 1
+Đảm bảo rằng bạn đã dùng Product Solution Installer (PSI) để cài đặt site chính và đã bật khả năng liên kết tới site bản sao máy chủ tệp.
+
+Bước 2
+Trước khi cài đặt máy chủ tệp, bạn phải tạo khóa bảo mật trên máy chủ chính, xuất khóa và sao chép vào hệ thống tệp của site bản sao. Bạn cũng phải cho site bản sao biết khóa này trong quá trình cài đặt máy chủ tệp. Bằng cách dùng khóa công khai của site chính, dịch vụ bản sao xác minh rằng mọi URL đều bắt nguồn từ site chính. Cơ chế xác minh tương tự được dùng trong quá trình nhân bản để đảm bảo các mục được nhân bản đến từ một site chính đã đăng ký.
+Bước 3
+Từ vị trí từ xa, đăng nhập vào máy chủ chính và dùng tiện ích File Server Manager để tải xuống phần mềm và khóa. Các tệp này bao gồm:
+- File Server Installer Bundle:
+  - Web Server
+  - Servlet Engine
+  - Windchill Info*Engine
+  - Windchill Services
+  - PTC Solution Installer
+- Security Key
+Ngoài ra, danh sách có thể bao gồm các bản cập nhật service pack của PTC.
+Bước 4
+Máy chủ tệp phải được đăng ký với site chính, để site chính biết về site bản sao.
+
+[52] Đăng ký máy chủ tệp
+------------------------------------------------------------
+[Image]
+Cả tiện ích Site Administration và File Server Management đều có thể đăng ký máy chủ tệp mới.
+Tên site máy chủ tệp phải là duy nhất. Chuỗi này không phân biệt chữ hoa chữ thường và không được chứa khoảng trắng. Một site máy chủ tệp phải được tất cả các site chính biết đến với cùng một tên.
+URL máy chủ tệp mà bạn cung cấp trong quá trình đăng ký là giá trị của thuộc tính wt.httpgw.url.anonymous trong tệp wt.properties trên máy chủ tệp.
+Bạn cũng phải chọn hộp kiểm File Server khi tạo site nhân bản bằng cửa sổ Site Administration.
+Khi đăng ký máy chủ tệp, bạn có thể liệt kê các máy chủ tệp khác hoặc máy chủ chính theo thứ tự độ gần so với máy chủ tệp hiện tại. Site được liệt kê đầu tiên là site gần máy chủ tệp nhất.
+
+[53] Bài thực hành 5: Đăng ký máy chủ tệp với máy chủ chính
+------------------------------------------------------------
+Trong bài thực hành này, bạn sẽ đăng ký một site bản sao mới với máy chủ chính trong môi trường Windchill của bạn
+[Image]
+Nhiệm vụ 1: Đăng ký máy chủ tệp với máy chủ chính
+1. Xác nhận rằng bạn vẫn đang đăng nhập vào Windchill với tư cách quản trị viên site, wcadmin.
+2. Truy cập trang Site > Utilities.
+3. Nhấp vào File Server Administration > Site Administration.
+4. Nhấp vào biểu tượng New để đăng ký một site mới.
+5. Trong trường Site Name, nhập replica.
+6. Trong trường URL, nhập http://ptc-replica.ptc.com/Windchill/servlet/WindchillGW để thêm URL của cổng ẩn danh (anonymous gateway) cho site máy chủ tệp Windchill.
+
+URL này không hợp lệ. Máy chủ tệp không tồn tại vì bạn không có khả năng cung cấp hai máy chủ trong VM của mình. Điều này sẽ gây ra lỗi trong các bài thực hành sau.
+7. Trong danh sách Site Type, chọn File Server.
+8. Trong trường Context, chọn ngữ cảnh tổ chức PTC Power Equipment.
+9. Trong trường Principal, tìm và chọn người dùng Administrator, Organization của ngữ cảnh PTC Power Equipment.
+10. Định nghĩa danh sách độ gần cho site bản sao. Chọn main trong trường Site Proximity.
+
+Không bắt buộc định nghĩa độ gần của site đối với cách triển khai chỉ có một site chính và một site bản sao duy nhất. Tuy nhiên, vì mục đích minh họa, bạn sẽ định nghĩa nó để hiểu quy trình.
+11. Nhấp Add (>>) để thêm site chính làm site gần nhất với site bản sao.
+12. Nhấp OK để lưu thông tin. Quan sát thông báo thành công.
+13. Đóng cửa sổ Site Management.
+Trong bài thực hành này, bạn đã đăng ký một site bản sao mới với máy chủ chính trong môi trường Windchill của bạn.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[54] Cấu hình kho bản sao
+------------------------------------------------------------
+[Image]
+Để cấu hình một kho bản sao:
+1. Tạo một máy chủ bản sao (replica host) dưới site bản sao với tên DNS đầy đủ (fully qualified). Bạn cũng có thể dùng địa chỉ IP.
+2. Tạo các kho (vault) dưới site bản sao. Bạn cũng có thể chỉ định kho đó là kho đệm (cache vault). Bạn có thể chọn tùy chọn tạo thư mục tự động để tự động quản lý các thư mục dưới kho đó.
+3. Tạo các thư mục (hoặc thư mục gốc Root, nếu bạn đã chọn tùy chọn tạo thư mục tự động cho kho).
+4. Gắn kết (mount) các thư mục vào một thư mục vật lý trên máy chủ tệp. Đường dẫn tới thư mục là đường dẫn tương đối so với máy chủ tệp.
+Lưu ý: Tất cả các kho nhân bản phải được gắn kết vào các thư mục vật lý trên máy chủ tệp.
+
+[55] Bài thực hành 6: Cấu hình kho bản sao
+------------------------------------------------------------
+Trong bài thực hành này, bạn sẽ cấu hình kho bản sao trong môi trường Windchill của bạn. Trước tiên bạn sẽ tạo một máy chủ nhân bản và một kho nhân bản. Sau đó bạn sẽ tạo và gắn kết một thư mục nhân bản
+[Image]
+Nhiệm vụ 1: Tạo máy chủ nhân bản
+1. Xác nhận rằng bạn đang đăng nhập với tư cách quản trị viên site, wcadmin.
+2. Nhấp vào Vault Configuration.
+3. Nhấp vào biểu tượng Expand bên trái nút Sites để mở rộng nút.
+4. Nhấp vào biểu tượng Expand bên trái nút replica để mở rộng nút.
+5. Nhấp File từ menu chính.
+6. Chọn New.
+7. Chọn Host để tạo một máy chủ mới cho nhân bản. Cửa sổ New Host xuất hiện.
+8. Trong trường Host Name, nhập ptc-replica.ptc.com.
+9. Nhấp vào menu Site và chọn replica để liên kết máy chủ với site bản sao.
+10. Nhấp OK để tạo máy chủ.
+Nhiệm vụ 2: Tạo kho nhân bản
+1. Nếu cần, chọn nút replica.
+2. Chọn File từ menu chính.
+3. Chọn New.
+4. Chọn Vault để tạo một kho mới cho nhân bản.
+5. Nhấp vào menu Site và chọn replica để liên kết kho với site bản sao.
+6. Trong trường Name, nhập replicavault001.
+7. Nhấp vào menu Vault type.
+8. Chọn Replica Vault.
+9. Chọn hộp kiểm Default target for site để chỉ ra rằng tất cả đối tượng được nhân bản của hệ thống được gán vào kho này.
+10. Đảm bảo hộp kiểm Automatic folder creation được chọn, rồi nhấp OK để tạo kho.
+Nhiệm vụ 3: Tạo thư mục nhân bản
+1. Nếu cần, chọn nút replica.
+2. Nhấp File từ menu chính.
+3. Chọn New.
+4. Chọn Folder để tạo thư mục gốc mới cho nhân bản.
+5. Trong trường Name, nhập replicafolder001.
+6. Nhấp vào menu Vault.
+7. Chọn replicavault001.
+8. Nhấp OK để tạo thư mục gốc.
+Nhiệm vụ 4: Tạo máy chủ nhân bản
+1. Nhấp vào biểu tượng Expand bên trái nút Hosts (bên dưới nút replica) để xem máy chủ mới.
+2. Nhấp vào biểu tượng Expand bên trái nút Replica Vaults để xem kho mới.
+3. Nhấp vào biểu tượng Expand bên trái nút Root Folders để xem thư mục gốc mới.
+4. Chọn replicafolder001.
+5. Nhấp Object từ menu chính.
+6. Chọn Mount để gắn kết thư mục gốc vào một thư mục vật lý trên máy chủ tệp. Cửa sổ New Mount xuất hiện.
+7. Trong trường Root Path, nhập W:\replicated_contents.
+8. Nhấp OK để lưu thông tin.
+
+Bạn sẽ nhận được lỗi cho biết không thể xác định trạng thái gắn kết. Lỗi này là bình thường vì máy chủ bản sao không hợp lệ. Bạn không thể tạo điểm gắn kết này.
+9. Nhấp OK để đóng thông báo lỗi.
+10. Nhấp Cancel.
+11. Đóng cửa sổ Vault Configuration.
+12. Nhấp File Server Management để xem máy chủ tệp và thư mục nhân bản vừa tạo.
+13. (Tùy chọn) Lặp lại Bài thực hành 4: "Đặt máy chủ tệp ưu tiên". Lưu ý rằng giờ đây người dùng có thể đặt máy chủ bản sao làm máy chủ tệp ưu tiên của mình.
+Trong bài thực hành này, bạn đã cấu hình kho bản sao trong môi trường Windchill của bạn. Trước tiên bạn đã tạo một máy chủ nhân bản và một kho nhân bản. Sau đó bạn đã tạo và gắn kết một thư mục nhân bản.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[56] Chia sẻ tài nguyên giữa các nguồn gốc (CORS)
+------------------------------------------------------------
+[Image]
+Vì lý do bảo mật, Windchill hạn chế các yêu cầu http và việc truyền tệp từ các website của bên thứ ba.
+Tuy nhiên, đây chính xác là điều mà một máy chủ tệp Windchill thực hiện, vì vậy bạn phải cấu hình Windchill để cho phép truyền tệp từ các máy chủ bản sao.
+Cấu hình này được thực hiện trong tệp <Windchill_Home>/codebase/WEB-INF/web.xml.
+Mẫu văn bản cần thêm vào web.xml có sẵn trong Windchill Help Center (tìm kiếm "Cross-Origin Resource Sharing").
+Thêm các URL và cổng từ xa vào các tham số cors.allowed.origins và antiClickJackingUri, rồi khởi động lại Windchill.
+Bạn sẽ không thực hiện việc này trong bài thực hành vì nếu cấu hình sai web.xml, Windchill có thể không dùng được và bạn có thể không hoàn thành được các bài thực hành sau.
+
+[57] Tạo quy tắc nhân bản
+------------------------------------------------------------
+[Image]
+Bạn có thể thiết lập các quy tắc nhân bản xác định kho bản sao mà các tệp nội dung sẽ được nhân bản tới, dựa trên loại đối tượng, ngữ cảnh, iteration và trạng thái vòng đời của đối tượng.
+Bạn có thể quản lý các quy tắc nhân bản bằng cách truy cập File Server Administration > Content Replication Rules:
+1. Đặt tên cho quy tắc nhân bản và (tùy chọn) cung cấp mô tả.
+2. Chọn một ngữ cảnh, chẳng hạn như products, libraries, hoặc thậm chí Site, mà quy tắc áp dụng.
+3. Chọn loại dữ liệu cần lưu kho và kho bản sao đích mà nội dung được nhân bản tới.
+Bạn có thể kích hoạt nhân bản dựa trên các tiêu chí khác, chẳng hạn như iteration của đối tượng, trạng thái vòng đời hoặc người tạo đối tượng.
+
+[58] Bài thực hành 7: Tạo quy tắc nhân bản
+------------------------------------------------------------
+Trong bài thực hành này, bạn sẽ tạo một quy tắc nhân bản cho ngữ cảnh sản phẩm Drill. Bạn sẽ tạo quy tắc này khi đăng nhập với tư cách quản trị viên site Windchill.
+[Image]
+Nhiệm vụ 1: Tạo quy tắc nhân bản cho ngữ cảnh sản phẩm Drill
+1. Xác nhận rằng bạn đang đăng nhập với tư cách quản trị viên site, wcadmin.
+2. Duyệt đến trang Site > Utilities (nếu cần).
+3. Nhấp vào File Server Administration > Content Replication Rules.
+4. Nhấp vào biểu tượng New để tạo quy tắc nhân bản mới.
+5. Nhập Drill Replication vào trường Name.
+6. Nhập Replicate all drill objects vào trường Description.
+7. Nhấp Next để chuyển sang bước Context Criteria.
+8. Chọn Products trong danh sách Context.
+9. Chọn hộp kiểm Drill - 650 Series.
+
+Bạn cũng có thể chọn các thư mục cụ thể.
+10. Nhấp Next để chuyển sang bước Selection Criteria.
+11. Nhấp Add ở bên phải trường Criteria để thêm một loại đối tượng.
+12. Trong bảng Search Criteria, nhấp Find ở bên phải trường Object Type.
+13. Trong cửa sổ Object Type, chọn nút radio Content Holder để chọn tất cả các loại đối tượng có chứa nội dung.
+14. Nhấp OK.
+15. Nhấp vào menu Criteria để xem các tùy chọn có sẵn.
+16. Chọn Target Replica Vault*.
+17. Nhấp Add ở bên phải trường Criteria để thêm một kho đích.
+18. Nhấp Find ở bên phải trường Target Replica Vault để tìm một kho bản sao.
+19. Chọn nút radio replicavault001.
+20. Nhấp OK để quay lại cửa sổ New Rule.
+21. Nhấp Finish để tạo quy tắc nhân bản.
+
+Theo quy tắc này, toàn bộ nội dung của Drill - 650 Series được nhân bản tới replicavault001 trên site bản sao. Tuy nhiên, site bản sao không hợp lệ và không có điểm gắn kết, nên việc nhân bản này sẽ không hoạt động.
+Trong bài thực hành này, bạn đã tạo một quy tắc nhân bản cho ngữ cảnh sản phẩm Drill. Bạn đã tạo quy tắc này khi đăng nhập với tư cách quản trị viên site Windchill.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[59] Tạo lịch nhân bản
+------------------------------------------------------------
+[Image]
+Bạn có thể thực hiện nhân bản nội dung ngay lập tức, hoặc lập lịch bằng cách tạo một đối tượng lịch (schedule object) cho một kho bản sao. Một đối tượng lịch mô tả một thao tác, ví dụ: "Nhân bản tới kho B lúc 4:00 PM".
+Mỗi đối tượng lịch là độc lập, vì vậy bạn phải tạo một đối tượng cho từng kho bản sao. Bằng cách tạo đối tượng lịch, bạn có thể đảm bảo việc đồng bộ hóa diễn ra thường xuyên.
+Bạn có thể quản lý các lịch nhân bản bằng cách truy cập Replication Scheduler:
+1. Đặt tên cho đối tượng lịch nhân bản và (tùy chọn) cung cấp mô tả.
+2. Chọn một kho nhân bản đích mà nội dung được nhân bản tới.
+3. Đặt thời gian và tần suất nhân bản.
+
+[60] Bài thực hành 8: Tạo lịch nhân bản
+------------------------------------------------------------
+Trong bài thực hành này, bạn sẽ tạo một lịch nhân bản cho tác vụ nhân bản Drill. Bạn sẽ cấu hình tác vụ này chạy hằng ngày.
+[Image]
+Nhiệm vụ 1: Tạo lịch nhân bản
+1. Xác nhận rằng bạn đang đăng nhập với tư cách quản trị viên site, wcadmin.
+2. Truy cập trang Site > Utilities.
+3. Nhấp vào File Server Administration.
+4. Nhấp vào Replication Scheduler.
+5. Nhấp vào biểu tượng New Replication Schedule để tạo lịch mới.
+6. Nhập Drill Replication Job vào trường Name.
+7. Trong trường Description, nhập Daily Replication Schedule.
+8. Nhấp Next để chuyển sang bước Gathering Rules.
+9. Nhấp vào biểu tượng Find ở bên phải trường Target Replica Vault để tìm kho bản sao.
+10. Trong cửa sổ Vault, chọn nút radio replicavault001.
+11. Nhấp OK để đặt giá trị kho bản sao.
+12. Nhấp Next để chuyển sang bước Scheduling Options.
+13. Chọn tùy chọn Scheduled để đặt nhân bản theo lịch.
+14. Nhấp vào biểu tượng Calendar ở bên phải trường Start At để chọn ngày bắt đầu nhân bản.
+15. Chọn ngày mai.
+16. Chọn nút radio Daily (1 day) trong phần Frequency.
+17. Nhấp Finish để tạo lịch.
+Trong bài thực hành này, bạn đã tạo một lịch nhân bản cho tác vụ nhân bản Drill. Bạn đã cấu hình tác vụ này chạy hằng ngày.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[61] Hiệu năng nhân bản​
+------------------------------------------------------------
+[Image]
+Windchill hỗ trợ cả nhân bản song song và đa luồng. Các tính năng này cho phép nhân bản nội dung tới nhiều máy chủ tệp Windchill đồng thời thông qua nhiều hàng đợi và nhiều luồng cho mỗi thao tác nhân bản.
+Windchill dùng thuộc tính wt.fv.master.replication.NumOfQueues để hỗ trợ nhiều hàng đợi nhân bản trên nhiều máy chủ phương thức (method server) trên nhiều máy chủ vật lý. Giá trị mặc định là 3.
+Ngoài ra, bạn có thể dùng thuộc tính wt.fv.master.replicationThreadCount để chỉ định nhiều luồng cho mỗi lần nhân bản nhằm hỗ trợ các tập dữ liệu lớn. Giá trị mặc định là 1.
+Thuộc tính wt.fv.master.replicationThreadCount điều khiển số luồng trong nhóm luồng (thread pool) và số mục có thể được gửi vào nhóm luồng. Số mục tối đa trong nhóm luồng có thể gấp đôi số luồng trong nhóm luồng. Nhóm luồng được thiết kế để xử lý theo lô chứ không phải từng mục riêng lẻ. Nếu số mục cần nhân bản nhiều hơn wt.fv.revaultQuerySize (giá trị mặc định 1000), bạn có thể thấy hiệu quả cải thiện sau khi tăng số luồng.
+Trong thử nghiệm khả năng mở rộng của PTC, tính năng nhân bản đa luồng của Windchill đã chứng minh khả năng nhân bản một tác vụ nhân bản 75 GB tới 15 máy chủ tệp đồng thời.
+
+[62] Nhân bản và dịch vụ trực quan hóa
+------------------------------------------------------------
+[Image]
+Bạn có thể đặt kích thước tệp tối thiểu được xử lý bởi nhân bản nội dung để bao gồm các tệp xem (viewable) nhỏ. Bạn cấu hình các thuộc tính và chỉ định quy tắc cho chức năng nhân bản nội dung với Windchill Visualization Service.
+Nhân bản nội dung cho các tệp xem (viewable) yêu cầu bạn đặt thuộc tính này: wt.fv.replicationFileSizeThreshold=0
+Thuộc tính wt.fv.replicationFileSizeThreshold trong tệp wt.properties đặt kích thước tối thiểu của một tệp được xử lý bởi nhân bản nội dung. Giá trị của thuộc tính này đặt số byte. Giá trị mặc định của thuộc tính là 10,000, có thể loại trừ các tệp rất nhỏ.
+Để chỉ định rằng các tệp xem được nhân bản, bạn có thể chọn lớp DerivedImage hoặc lớp WTMarkUp trong hộp thoại Content Replication Rules khi chỉ định các quy tắc nhân bản nội dung. Bạn có thể thiết lập các quy tắc riêng cho từng lớp, và các tệp xem sẽ được nhân bản.
+
+[63] Các thuộc tính nhân bản
+------------------------------------------------------------
+Thuộc tính (Property) | Site chính (Main Site) | Site từ xa (Remote Site) | Mô tả
+wt.fv.master.verboseProperties | X | | In các thuộc tính dịch vụ chính (main service) khi method server khởi động.
+wt.fv.purgeNotReplicatedItemOlderThan | X | | Chỉ định khoảng thời gian mà các tệp không được nhân bản đúng cách sẽ trở thành không được tham chiếu (unreferenced). Giá trị mặc định là 2 ngày. Các giá trị nhỏ hơn 2 ngày sẽ bị bỏ qua.
+wt.fv.master.replicatePrevCleanedObjects | X | | Nếu đặt là false, ngăn không cho các tệp đã bị dọn dẹp bằng các tùy chọn dọn dẹp tự động được nhân bản. Thiết lập mặc định là true.
+wt.fv.revaultQuerySize | X | | Chỉ định số đối tượng tối đa được nhân bản và truy xuất trong một truy vấn tới cơ sở dữ liệu.
+wt.fv.replicationFileSizeThreshold | X | | Chỉ định kích thước tệp tối thiểu để đủ điều kiện nhân bản.
+wt.fv.master.moveItemsBetweenReplicaVaults | X | X | Chỉ định một bản sao của nội dung trên site từ xa.
+wt.fv.master.millisecsToWait | X | | Chỉ định khoảng thời gian trễ trước khi site chính gửi lại thông tin cấu hình bản sao.
+wt.fv.master.siteConfigDeliveryAttempts | X | | Chỉ định số lần site chính cố gắng gửi lại thông tin cấu hình bản sao.
+wt.fv.master.replicationThreadCount | X | | Chỉ định số luồng cho nhân bản. Bạn có thể dùng thuộc tính này để tối ưu hiệu năng nhân bản cho các tập dữ liệu rất lớn. Giá trị mặc định là 1. Thuộc tính wt.fv.master.replicationThreadCount điều khiển số luồng trong nhóm luồng và số mục có thể được gửi vào nhóm luồng. Số mục tối đa trong nhóm luồng có thể gấp đôi số luồng trong nhóm luồng. Nhóm luồng được thiết kế để xử lý theo lô chứ không phải từng mục riêng lẻ. Nếu số mục cần nhân bản nhiều hơn wt.fv.revaultQuerySize (giá trị mặc định: 1,000), có thể thấy hiệu quả cải thiện sau khi tăng số luồng.
+Chỉnh sửa thuộc tính là hoạt động thiết yếu trong cấu hình nhân bản nội dung. Nếu bạn không đặt thuộc tính thông qua giao diện đồ họa hoặc trong tệp ánh xạ (mapping file), bạn phải thêm hoặc chỉnh sửa thuộc tính bằng tiện ích xconfmanager.
+Bảng mô tả các thuộc tính liên quan nhất đến nhân bản. Tất cả các thuộc tính này đều có trong mọi tệp wt.properties trên các site chính và site từ xa, nhưng nhiều thuộc tính chỉ liên quan đến máy chủ của site chính hoặc site từ xa. Thuộc tính wt.fv.replicationFileSizeThreshold có thể không xuất hiện trong tệp, nhưng nó vẫn tồn tại và có hiệu lực. Một số thuộc tính điều khiển vị trí hoặc hành vi của các tệp nhật ký, điều này có thể quan trọng khi xử lý sự cố.
+Nếu bạn chưa lên kế hoạch chi tiết cho các site nhân bản nội dung, bạn có thể không cung cấp được giá trị đúng cho một số thuộc tính cho đến khi hoàn tất quá trình thiết lập.
+
+[64] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Khóa bảo mật cho máy chủ bản sao được tạo trên máy chủ nào?
+   ( ) Chính (Main)
+   ( ) Bản sao (Replica)
+   ( ) PTC License
+Q2: Khi cấu hình một kho bản sao, bạn phải hoàn thành bước nào trước tiên?
+   ( ) Tạo các kho (vault)
+   ( ) Gắn kết các thư mục
+   ( ) Tạo một máy chủ (host)
+   ( ) Tạo các thư mục
+
+
+======================================================================
+MODULE: Kết luận
+======================================================================
+
+
+[66] Thuật ngữ
+------------------------------------------------------------
+Bean: Một đối tượng Java có các phương thức bạn có thể thực thi và các thuộc tính có giá trị thuộc tính.
+Cache (Bộ đệm): Một kỹ thuật tính toán giúp tăng hiệu năng. Bằng cách lưu tạm dữ liệu trên phương tiện nhanh hơn và đắt hơn, dữ liệu đó có thể được truy xuất nhanh hơn.
+Cloud (Đám mây): Một dịch vụ có sẵn trên internet hoặc mạng cục bộ.
+Core (Lõi): Một bộ xử lý bên trong bộ xử lý, có khả năng thực thi một luồng duy nhất.
+Daemon: Một tiến trình Java hoặc Unix chạy liên tục trong nền. Trong Windows, khái niệm tương tự được gọi là service.
+Design Time (Thời điểm thiết kế): Tập hợp các tính năng mà lập trình viên xây dựng vào ứng dụng.
+Directory Server (Máy chủ thư mục): Một cơ sở dữ liệu phân cấp được thiết kế để truy xuất dữ liệu nhanh hơn là lưu trữ nhanh. Nó thường được dùng để lưu người dùng, nhóm người dùng và mật khẩu, nhưng có thể được dùng cho các mục đích khác.
+Garbage Collection (Thu gom rác): Một tiến trình Java chạy định kỳ để loại bỏ khỏi bộ nhớ các mục không còn được sử dụng, làm giảm kích thước heap hiện tại.
+Heap: Lượng bộ nhớ mà một tiến trình sử dụng.
+LDAP: Giao thức tiêu chuẩn dùng để giao tiếp với các máy chủ thư mục, chẳng hạn như Windchill Directory Server hoặc Microsoft Active Directory. Mặc dù ngôn ngữ rất khác với SQL, nó thực hiện cùng một khái niệm, cung cấp một cách chuẩn để giao tiếp với cơ sở dữ liệu.
+Method (Phương thức): Một thao tác chạy trong một tiến trình, chẳng hạn như lấy một thuộc tính, đặt một thuộc tính hoặc thực hiện một tác vụ.
+Process (Tiến trình): Tiến trình là một chương trình thực thi được trên máy tính.
+Queue (Hàng đợi): Hàng đợi bảo vệ một tiến trình khỏi các đợt tăng đột biến về lưu lượng. Nó thực hiện điều này bằng cách giữ tất cả các yêu cầu trong bộ nhớ trước khi thực thi chúng. Các quy tắc hàng đợi cho phép hàng đợi chỉ thực thi một yêu cầu tại một thời điểm.
+Replication (Nhân bản): Sao chép dữ liệu ở nhiều nơi. Điều này có thể khiến hai nguồn dữ liệu bị mất đồng bộ, trong đó một nguồn có dữ liệu mới hơn nguồn kia. Khi chúng mất đồng bộ, phải xác định bản sao đúng. Nó cũng sử dụng tài nguyên hệ thống để sao chép dữ liệu và duy trì đồng bộ.
+Run Time (Thời điểm chạy): Chỉ thông tin hoặc dữ liệu chưa được biết cho đến khi ứng dụng đã đang chạy.
+Service (Dịch vụ): Một tiến trình Windows chạy liên tục trong nền.
+Thread (Luồng): Luồng là khả năng của một tiến trình thực hiện một tác vụ tại một thời điểm. Một tiến trình đa luồng có thể thực hiện nhiều hơn một tác vụ cùng lúc.
+
+[67] Tóm tắt
+------------------------------------------------------------
+Chúc mừng bạn đã hoàn thành khóa học Windchill: Configure File Vaults and Replication!
+Bạn đã học thành công cách cấu hình lưu trữ tệp bên ngoài và thiết lập môi trường nhân bản dữ liệu phân tán. Khóa học này đã trang bị cho bạn các kỹ năng thiết yếu để quản lý kiến trúc lưu kho tệp của Windchill và tối ưu khả năng truy cập nội dung.
+Trong suốt khóa học này, bạn đã có được một số kỹ năng và hiểu biết chính:
+- Cấu hình lưu trữ tệp bên ngoài để quản lý dữ liệu hiệu quả.
+- Xác định và triển khai các chiến lược lưu kho tệp nhằm tăng cường khả năng truy cập dữ liệu.
+- Tạo và quản lý các quy tắc lưu kho để chỉ định cách lưu trữ nội dung.
+- Thiết lập và duy trì các lịch nhân bản để đồng bộ hóa dữ liệu liền mạch.
+Cảm ơn sự tận tâm học tập của bạn! Thành tựu làm chủ các kỹ năng này sẽ nâng cao đáng kể năng lực của bạn với tư cách là quản trị viên hệ thống Windchill.
+[Image]

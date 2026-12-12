@@ -1,0 +1,969 @@
+# Windchill: Create Backups and Tuning (course 208)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Create Backups and Tuning
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview Identify and tune the Windchill system performance parameters. Explore the Windchill system backup and recovery strategies for various server components. Intended audience This course is for Windchill System Administrators who are interested in or need guidance on Windchill tuning and backup procedures. | Course prerequisites Participants should have: - Windchill: Install, Deploy, and Configure Windchill - Windchill: Understand Maintenance Activities Course competencies - Tune Windchill Server - Backup and Recovery Overview - Database Backup and Recovery - Vaults Backup and Recovery - Back-up and Restore LDAP Data
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+[3] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab tab and follow the steps to provision your VM.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient desktop icon to start Windchill. The Windchill Client command window will open.
+Please wait while Windchill starts. After around ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+
+======================================================================
+MODULE: 1: Tune Windchill Server
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+The performance of well-designed systems can degrade with use. From a system administrator perspective, it is very important to monitor the system’s health periodically and address any identified performance issues for proper system maintenance. Even though your system works well, you may have to tune the application or add resources to it to get additional performance gains.
+By the end of this section, you will be able to:
+- Identify Windchill server tuning objectives
+- Investigate Windchill configuration
+- Manage Windchill heap sizes
+- Capture Java thread dump
+- Set the Windchill cache sizes
+- Tune Java garbage collection
+- Optimize Wide Area Network performance
+
+[6] Exercise 1: Sign in to Windchill on your Virtual Machine
+------------------------------------------------------------
+[Image: image]
+Task 1: Sign in to Windchill as the Windchill Site Administrator
+1. Click the Sign In button.
+The user pictures are provided as a convenience when signing in as one of those users. However, you may always click Sign In, then sign in manually with the username and password of the user. The username is usually the first initial and last name of the user, such as achen for Anna Chen. All users have the password ptc except for the following special users:
+  - The Windchill site administrator has the username wcadmin and the password wcadmin.
+  - The organization administrator for the PTC Outdoors organization has the username orgadmin and the password orgadmin.
+2. Sign in with the username wcadmin and the password wcadmin.
+Do not sign in to Windchill using more than one Windchill user in the same browser session. Close all Chrome tabs and windows before signing in as a different Windchill user.
+3. Minimize the browser.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[7] Tune the Windchill Server
+------------------------------------------------------------
+[Image]
+Before starting to tune the Windchill server, you must decide which objectives must be met. Without setting clear objectives, it will be hard to measure the success or failure of the effort.
+If you are tuning to maximize transaction throughput, you need first to optimize the entire system configuration. This includes adjusting the number of Method Servers, modifying heap sizes and cache sizes, and increasing database connections.
+If your goal is to improve response time for a particular transaction, consider tuning the server for wildcard search queries.
+However, if you are troubleshooting a general performance problem, focus on disk, memory, CPU, and network utilization.
+
+[8] Windchill Configuration
+------------------------------------------------------------
+[Image]
+When implementing Windchill's three-tier architecture, you may select between monolithic and multi-tiered configuration schemes.
+In monolithic configuration, you run Windchill and all related processes on the same host, such as the web server and database server. This approach simplifies server administration and decreases the cost of system hardware. However, monolithic configuration is not recommended for large production implementations.
+In multi-tiered configuration, different components like the database and web applications are deployed on different host systems. This distributed hardware approach provides increased flexibility and reliability to tune the system resources for faster performance.
+Sample multi-user workloads have indicated a 30% increase in performance when the database is moved onto a second server. The relative improvement is most noticeable when there are insufficient processing resources on a single server to host Windchill and the database.
+You may also consider configuring the Windchill environment for clustering.
+
+[9] Cluster Configuration
+------------------------------------------------------------
+[Image]
+A cluster is a collection of computers that can be accessed independently or as a single unit. The cluster can take a single work unit, defined as either an HTTP request or RMI method call, and distribute it to one of many Windchill servers.
+The main advantages of a cluster over a single server are increased performance, scalability, and reliability. Performance increases because Windchill server processes have less competition on a given node. The system is scalable. As the load increases, additional Windchill servers can be added. This scalability also provides a more reliable system. When a Windchill server fails, requests can be directed to the remaining servers.
+More information about configuring the Windchill environment for clustering is detailed in the “Advanced Deployment Guide.pdf” reference document on the PTC site.
+
+[10] Configure the Server Heap Sizes
+------------------------------------------------------------
+[Image]
+The Java heap is the memory used to store objects instantiated by applications running on the Java Virtual Machine (JVM). When a Java program starts, the JVM gets some memory from the Operating System. The JVM uses this memory for all its needs. Part of this memory is called Java heap memory.
+It is important to configure the Java heap sizes for all VMs based on the server's available memory. Maximum heap size regulates the total amount of memory used by a VM, such as the method server. Increase the maximum heap size to balance available memory across the system. The minimum and maximum heap sizes for the method server are set with the wt.method.minHeap and wt.method.maxHeap properties.
+Where multiple method servers are configured, the total amount of memory consumed is n*mx (n is the number of method servers, and mx is the maximum heap size). For the server manager, the minimum and maximum heap sizes are set with the wt.manager.minHeap and wt.manager.maxHeap properties.
+The background method server heap size can be modified by updating the following properties:
+- wt.method.bg.minHeap
+- wt.method.bg.maxHeap
+Note: The background method server heap size is set to equal to the method server heap size by default. Background method server properties should be altered only when setting a heap size different than the method server.
+The wt.manager.monitor.start property specifies the number of method servers to start; you should not allocate more total memory than the machine has available.
+Note: PTC recommends using the Windchill Configuration Assistant to set heap sizes.
+The servlet engine, Tomcat, runs as threads inside the Method Server. The heap can only be specified for the method server and Tomcat together. Settings like the heap sizes are dynamically shared between the method server and Tomcat.
+
+[11] Capture Java Thread Dump for Windchill
+------------------------------------------------------------
+[Image]
+A Java thread dump, also known as the thread stack trace, is a snapshot of what every thread in the JVM does at a particular point in time. Each thread in the JVM is listed with its name and ID, its current state, and the Java call stack showing what monitor it has locked or is waiting on. This is especially useful if your Windchill application sometimes seems to hang or slow down when running under load, as an analysis of the dump will show where the threads are stuck, either by deadlock, memory problem, or other thread contention.
+There are multiple ways to capture a Java thread dump.
+- From the Windchill Server Status page
+  - Monitoring Tools > Cluster-wide Stack Traces Generate stack traces for all server managers and all method servers on every node in a Windchill cluster
+  - Method Server link
+- Using the ClusterStacks utility and redirecting the output to a text file
+- windchill wt.util.jmx.GetClusterStacks > cluster_stacks.txt
+- Using JMX clients, such as JConsole or VisualVM
+- Using standard Java commands
+- Using operating system commands
+
+[12] Exercise 2: Generate Java Thread Dump for Windchill
+------------------------------------------------------------
+Users in your company are experiencing the Windchill performance much slower than expected.
+In this exercise, you take the system administrator's role and capture the Java thread dump for Windchill to analyze and determine the blocking threads.
+[Image]
+Task 1: Capture Full Thread Stack for Windchill Method Server and Server Manager
+1. On the Windows Taskbar, click the Windchill Shell icon.
+2. Type windchill wt.util.jmx.SMJconsole, then press Enter to open a JConsole window connected to the Windchill Server Manager.
+3. Click Insecure connection. This is necessary because your VM of Windchill connects without encryption.
+4. Select the MBeans tab to access Windchill managed beans.
+5. In the tree view on the left, select com.ptc > Dumper > Operations.
+This is the dumper for the Windchill Server Manager.
+6. Dump full stack trace of all threads to a file. In the right pane, click dumpFullStackTraceToFile.
+By default, thread dump is stored in the [WindchillHome]/logs/ServerManager-stack.log file.
+7. In the info dialog, click OK.
+8. In the left panel, select com.ptc > MethodServers > MethodServer.[processID] > com.ptc > Dumper > Operations.
+This is the dumper for the foreground Windchill Method Server.
+9. In the right pane, click dumpFullStackTraceToFile.
+By default, thread dump is stored in the [Windchill Home]/logs/MethodServer-stack.log file.
+10. Click OK.
+11. Close JConsole and the Windchill Shell window.
+[Image]
+Task 2: Review the Stack Trace Files
+1. In Windows File Explorer, type D:\ptc\Windchill_13.1\Windchill\logs into the location bar.
+2. Click the Date Modified header to sort the logs by modified date, if necessary. The two stack logs should appear at the top of the list.
+3. Open MethodServer-XXX-stack-1.log and ServerManager-XXX-stack-1.log files in Notepad++, a text editor.
+4. Scan the thread status. Notice the Server Manager has processes for the MethodServerMonitor and WTPropertiesWatcher, critical for starting Windchill and the Method Server.
+5. Close Notepad++.
+Additional information
+- Alternatively, you can analyze the thread dump from the Server Status page.
+- In Windchill, go to the Site > Utilities > Server Status page.
+- Click the method server hyperlink; for example, MethodServer.###.
+- Scroll down to the Table of Contents section and click the Dumper link.
+- Check if there are any Deadlock threads.
+In this exercise, you:
+- Generated and reviewed thread stack traces for the Windchill Method Server and Server Manager
+- Analyzed stack trace logs to investigate server processes and thread activity
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[13] Set the Windchill Cache Sizes
+------------------------------------------------------------
+[Image]
+A cache is a hardware or software component that stores data so that future requests for that data can be served faster; the data stored in a cache might be the result of an earlier computation or a copy of data stored elsewhere. Thus, the more requests that can be served from the cache, the faster the system performs.
+Various Windchill data caches should be sized large enough to avoid repeated database queries. Some of the caches support periodic summaries that display the cumulative number of hits and misses on cache lookup. A cache hit occurs when the requested data can be found in a cache, while a cache miss occurs when it cannot. A high ratio of misses to hits generally means the cache is sized too small. The following list displays a few cache settings from the wt.properties file. Use the Windchill Configuration Assistant to set appropriate cache sizes.
+- wt.admin.cache.maxDomains – Specifies the number of AdministrativeDomains cached in the method server. The default is 2000.
+- wt.cache.size.AclCache – Determines the number of policy-based access control lists that can be cached in the servers. The default is 200.
+- wt.cache.size.IndexListCache – Displays the number of index lists that can be cached in the servers. The default is 200.
+- wt.cache.size.NotificationListCache – Specifies the number of notification lists that can be cached in the servers. The default is 200.
+- wt.cache.size.WTPrincipalCache – Specifies the number of principals (users and groups) that can be cached in the servers. The default is 5000.
+- wt.cache.size.SessionCache – Determines the number of client sessions for which authentication information is cached in the servers. The default is 500.
+- wt.cache.size.TeamTemplateCache – Indicates the number of TeamTemplate objects that can be cached in the servers. The default is 200.
+- wt.cache.size.ReferenceCache – Indicates the number of cached object references. Various data types share this cache. The default is 200.
+- wt.cache.size.PagingSessionCache – Displays the number of open paged database queries. The default is 100. Base the size on the expected peak active users (as per wt.cache.size.SessionCache).
+- wt.cache.size.WTCalendarCache – Specifies the number of WTCalendar entries cached in the method server. The default is 100. The WTCalendarCache has been found to significantly influence performance, especially in a production environment. This is especially true for sites running Windchill ProjectLink.
+
+[14] Set the Database Properties
+------------------------------------------------------------
+[Image]
+You can use the Windchill Configuration Assistant to update various database properties for performance. The JDBC statement cache is a fixed-size collection of reusable prepared JDBC statements. Before executing most SQL statements, Windchill determines if the statement already exists in the JDBC cache. Since significant overhead is required to create JDBC statements, this cache's efficiency has a major influence on system performance. The JDBC statement cache can be monitored with negligible overhead.
+Use the following properties from the db.properties file when tuning the JDBC statement cache:
+- wt.pom.statementCacheSize – Specifies how many cached statements may be held by each database connection. The default is 50.
+- wt.pom.cachedStatementReuseLimit – Controls the number of times each cached statement may be executed before being removed from the cache. The default is 50.
+- wt.pom.maxIdleStatementCaches – Minimizes the heap usage of cached JDBC statements.
+The following properties control the connections between the method server and the database:
+- wt.pom.minDbConnections – Controls the minimum number of database connections each method server holds open. The default value is 5.
+- wt.pom.maxDbConnections – Controls the maximum number of database connections each method server holds open. The default value is 15.
+
+[15] Limit the Search Results
+------------------------------------------------------------
+[Image]
+A single query to the database could potentially return hundreds of thousands to millions of rows. This would cause a performance impact on the database as it fetches all the results. The method server would have to hold all these results in memory, leading to memory and garbage collection issues. The method server may also need to do additional processing of the result set, which would be CPU intensive.
+It is strongly recommended to set this limit in a production system to prevent a single transaction from causing serious stability issues that impact all users.
+Search results can be limited by configuring the following properties.
+com.ptc.windchill.search.queryLimit
+Setting the property com.ptc.windchill.search.queryLimit to a lower number may improve performance. Still, some search results may be missing as the query limit restricts the number of search results displayed. By default, the property is set to 5000. To ensure that all search results are displayed, expand the search results displayed by updating the com.ptc.windchill.search.queryLimit property.
+wt.pom.paging.snapshotQueryLimit
+- This property affects any query that uses paging.
+- Windchill will temporarily store the query results in the database using the PageResults table when a query uses paging.
+- Windchill will fetch subsets (pages) of the query results from this table when needed.
+- An example would be viewing a very large folder where one page of results is displayed at a time.
+- Typically, it is recommended to set wt.pom.paging.snapshotQueryLimit lower than wt.pom.queryLimit.
+wt.pom.queryLimit
+- This property affects nearly all database queries. Limits the number of rows in every result set.
+- The default value -1 signifies no limit. Set the value to an arbitrarily high value that is large enough to satisfy all realistic result set sizes (for example, 20,000).
+- Once the limit is exceeded, Windchill returns a truncated result set to the caller (wrapped in an Exception).
+The com.ptc.windchill.search.queryLimit property overrides the value set in the wt.pom.paging.snapshotQueryLimit property.
+The search is limited by wt.pom.paging.snapshotQueryLimit if com.ptc.windchill.search.queryLimit is set to -1 or undefined.
+Search is limited by wt.pom.queryLimit if both wt.pom.paging.snapshotQueryLimit and com.ptc.windchill.search.queryLimit are not set.
+If you have limited your search results, a pop-up window appears, displaying a message that the search results are not complete.
+
+[16] Exercise 3: View Windchill Cache Statistics
+------------------------------------------------------------
+[Image: WCSA-TUBU Ex 6 image correction]
+Task 1: View Windchill Cache Statistics
+1. Open a Windchill Shell, then type windchill wt.util.jmx.SMJconsole.
+2. Click Insecure connection. This is necessary because your VM of Windchill connects without encryption.
+3. Select the MBeans tab to access Windchill managed beans.
+4. In the tree view on the left, select com.ptc > MethodServers > MethodServer.[processID] > com.ptc > Monitors > Caches > wt.access.AclCache > Attributes.
+These are the attributes of the access control list cache for the main Windchill Method Server.
+5. Examine the CacheHits and CacheMisses. An excessive number of misses will degrade Windchill performance, as access control is enforced with nearly every Windchill operation.
+6. Note the cache size of 296. A higher number will result in fewer misses, but will use more system memory.
+7. Close the JConsole and the Windchill Shell window.
+Additional information
+- Alternatively, you can use the MBean dumps that contain HTML reports on all caches. Use the following steps to access MBean dumps from the Server Status page:
+- Sign in to Windchill as the site administrator.
+- Go to Site > Utilities > Server Status page.
+- Click the method server hyperlink; for example, MethodServer.###.
+- An Mbean dump is displayed as an HTML page. Scroll down to Monitor > Caches section.
+- In the Caches section, click hyperlinks to browse to each cache (for example, AclCache), or scroll down to view a consolidated report on all cache sizes.
+In this exercise, you:
+- Viewed Windchill cache statistics and evaluated cache performance metrics
+- Examined cache hit rates, miss rates, and cache size using JConsole MBeans
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[17] Optimize Java Garbage Collection
+------------------------------------------------------------
+[Image]
+Java garbage collection is the process by which Java programs perform automatic memory management. When Java programs run on the JVM, objects are created on the heap, which is a portion of memory dedicated to the program. Eventually, some objects will no longer be needed. The garbage collector finds these unused objects and deletes them to free up memory.
+Java garbage collection eliminates memory leaks and other memory-related problems; however, it may introduce some performance-related problems. Therefore, garbage collection needs to be optimized for the best performance.
+The garbage collector must suspend the execution of the application to ensure the integrity of the object trees. The more live objects are found, the longer the suspension, which directly impacts response time and throughput. Java’s default JVM collector uses of multiple CPUs and parallel execution of threads to reduce the pause time of full garbage collections. Although the Windchill threads remain fully suspended during this time, the garbage collection can be done in a fraction of the time, improving the performance.
+Windchill uses multiple JVMs on a single system. Optimizing the number of threads each JVM uses during full garbage collection reduces processor contention and garbage collection overhead.
+WCA enables you to set a number of parallel threads for garbage collection.
+You can calculate the number of parallel threads using the following formula: CPU cores/Number of JVMs
+For example:
+- The system has 24 CPU cores.
+- There are the following 5 JVMs: server manager, three method servers, and one background method server
+- Number of Garbage Collection threads (24/5) = 4.8.
+- Drop the decimal to bring the final value to 4.
+There are the following two other conditions when setting up the number of garbage collection threads:
+- If the final value is greater than 8, then use 8.
+- If the final value is less than 1, then use 1.
+
+[18] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: True or false? Maximum heap size regulates the total amount of memory used by a Java VM.
+   ( ) True
+   ( ) False
+
+
+[19] Windchill Configuration Assistant (WCA)
+------------------------------------------------------------
+[Image]
+The Windchill Configuration Assistant (WCA) examines system resource information for the server installed on Windchill. It then calculates recommended values for Windchill properties to take maximum advantage of available memory and CPU resources. Additionally, the WCA can recommend configuration changes for the Tomcat servlet engine.
+The PTC Solution Installer (PSI) installs the WCA and then runs the assistant after loading the base data. This initial run establishes values for an initial set of properties based on the server's available memory and CPU resources.
+- Percentage of memory to allocate to the method server heap and server manager heap.
+- Number of foreground method servers.
+- Number of background method servers.
+- Heap sizes.
+- Cache sizes.
+When running the WCA, you can have the assistant perform any of the following activities:
+- Only calculate recommended values for Windchill properties and Apache and Tomcat configuration options.
+- Calculate and then propagate the recommended values with no user intervention.
+- Calculate and display recommended values, enabling you to accept each recommended value or specify a different value. This interactive mode can be used when just calculating values or when calculating and propagating values.
+- Restore the original values that were set before the assistant propagated recommended values.
+The assistant accesses information on your server to perform these activities and accesses the property files and configuration files in your installed Windchill environment.
+Note: The WCA does not access or change any database-specific parameters available for tuning the database.
+For the best results, PTC recommends that you reboot your system before running the assistant. Rebooting your system clears operating system buffers and Windchill caches so that an accurate calculation of the amount of free RAM on the system can be performed. After the reboot, restart only your database and any other third-party products not associated with Windchill that is normally running on the Windchill server.
+Note: Use the -projecthelp switch for a general description of the main targets that can be specified.
+
+[20] WCA Affected Files
+------------------------------------------------------------
+[Image]
+The Windchill Configuration Assistant can recommend changes to values in the following property files:
+- wt.properties
+- db.properties
+- service.properties
+In addition to these property files, the Windchill Configuration Assistant can update the files methodServerMBeanConfig.xml and serverManagerMBeanConfig.xml in the codebase/WEB-INF directory. These files contain properties used by the various method server and server manager JMX MBeans.
+The xconfmanager utility does not manage property values set by the Windchill Configuration Assistant. After propagating the Windchill Configuration Assistant's setting changes, you must rerun the Windchill Configuration Assistant to make additional changes. The values set through the Windchill Configuration Assistant override any changes made using the xconfmanager utility.
+The Windchill Configuration Assistant can recommend changes to values in the following Tomcat file:
+TOMCAT_HOME/config.properties
+The recommended value for the mode property in this file is then used when the assistant executes ant commands against the corresponding Tomcat config.xml file.
+The Tomcat config.xml target makes changes to the TOMCAT_HOME/conf/web.xml file.
+The Windchill Configuration Assistant uses the windchillconfigurator.xconf file located in the <Windchill>/utilities/wca/conf directory to save property changes. As part of the Windchill Configuration Assistant installation, the ConfigurationRef element (which links the windchillconfigurator.xconf file to the site.xconf file) is added to the site.xconf file.
+
+[21] WCA Command Syntax
+------------------------------------------------------------
+[Image]
+To run the Windchill Configuration Assistant, type an ant command in a certain format, similar to the following:
+ant –f WindchillConfigAssistant.xml [target] -Dinteractive=false -Dpropagate=true
+-D[Property]=[Value]
+Using this format, you can execute the specified target and optionally provide arguments that you can use to turn off the interactive mode, propagate configuration changes, and override values for specific properties.
+You can specify one or more -D[Property]=[Value] arguments to set one or more property values that are then used in place of the default values used by the assistant. The set of property value defaults is stored in the Windchill/utilities/wca/Configurator.properties file.
+The Windchill Configuration Assistant can be run with or without user interaction. By default, the assistant runs in interactive mode. In interactive mode, the user is prompted to accept or override property values calculated by the assistant as it runs each internal target.
+To run the assistant in unattended mode, include -Dinteractive=false on the ant command. In unattended mode, the assistant uses the calculated property values as though the user accepted them.
+
+[22] Calculate Recommended Values
+------------------------------------------------------------
+[Image]
+To calculate the recommended configuration values and to write them to the intermediate property files, you can use one of the following targets:
+- configure – used to configure Windchill and Tomcat.
+- configureWindchill – used to configure Windchill only.
+- configureTomcat – used to configure Tomcat only.
+Note: Running the configureTomcat target ensures that the Tomcat JSP compilation mode is set to prod. Setting the mode to prod minimizes JSP compilation frequency. The other value, dev is used on a development system.
+When the Windchill Configuration Assistant runs a target that calculates recommended configuration values, it stores updated property name/value pairs in the file named windchillconfigurator.xconf located in the Windchill_Home/utilities/wca/conf/windchill directory.
+
+[23] Propagate Values from Intermediate Properties Files
+------------------------------------------------------------
+[Image]
+The Windchill Configuration Assistant has the option to call the xconfmanager utility to propagate all calculated property values to the appropriate properties files. By default, the Windchill Configuration Assistant does not propagate values.
+- The xconfmanager tool can propagate updates from windchillconfigurator.xconf to the appropriate target property files.
+- Once the Windchill Configuration Assistant has been run, the propagation of the new property values in windchillconfigurator.xconf may be performed in any of the three ways as described below:
+- Standalone execution of xconfmanager
+- In this mode, you notify the xconfmanager to propagate.
+- For example, xconfmanager -p
+- Manual execution of the appropriate WindchillConfigAssistant ant target
+- In this mode, you notify the WindchillConfigAssistant to call xconfmanager for you. You can use the propagate, propagateWindchill, propagateApache, and propagateTomcat targets to propagate property values from intermediate properties files using the xconfmanager utility.
+- For example, ant -f WindchillConfigAssistant propagateWindchill
+- Automatic Propagation
+- In this mode, the WindchillConfigAssistant calls xconfmanager to propagate updated values. Automatic execution is enabled by overriding the value of the propagate property on the command line.
+- For example, ant -f WindchillConfigAssistant configureWindchill -Dpropagate=true
+Note: The interactive mode may not be desirable in the real-world environment, especially when you want to make only a couple of changes. You can edit the WindchillConfigurator.xconf file directly and then run the xcomfmanager -f command to propagate the values. It is much easier to read the XML file than to use the interactive mode.
+
+[24] Roll Back the Configuration Changes
+------------------------------------------------------------
+[Image]
+You can roll back the configuration changes that were propagated by the Windchill Configuration Assistant using one of the following targets:
+- restoreWindchill – Rolls back any changes made when the configureWindchill target was last run.
+- restoreTomcat – Rolls back any changes made when the configureTomcat target was run using the property values stored in the backup file.
+- restore – Rolls back any changes made to Windchill, Apache, and Tomcat settings.
+Each time a target that calculates recommended values is run, the assistant generates a separate backup file. The assistant uses the latest backup files that were created for the restoration.
+Before running a target to roll back configuration changes, ensure that the latest backup files have the values you want to use.
+
+[25] Determine the Number of Method Servers
+------------------------------------------------------------
+[Image]
+The number of method servers is determined based on the number of CPU cores on the host machine. The CPU to method server ratio can be found in the Configurator.properties file that is read during every run of the Windchill Configuration Assistant. The Configurator.properties files are located in the Windchill\utilities\wca folder.
+According to the default settings, the WCA configures four method servers for a system with twelve CPU cores:
+methodServersPerCpu.12=4
+
+[26] Exercise 4: Set Memory and Cache Using WCA
+------------------------------------------------------------
+You may need to tune your application as part of proper system maintenance or to get the additional performance gains.
+In this exercise, you take on the role of the system administrator and run Windchill Configuration Assistant (WCA). Using this utility, you will:
+- Allocate memory to Windchill servers.
+- Set Windchill cache sizes.
+- Set the database properties.
+- Initial condition: ensure that all Windchill services are started.
+[Image]
+Task 1: Modify the Windchill Properties using WCA
+1. Launch the Windchill Shell.
+2. In the Windchill Shell, type windchill stop and press Enter to stop the Windchill server manager and method server services.
+3. Type cd D:\ptc\Windchill_13.1\Windchill\utilities\wca and press Enter to browse to the Windchill Configuration Assistant installation directory to start the assistant.
+4. Type ant -f WindchillConfigAssistant.xml configureWindchill -DPropagate=true and press Enter.
+You run the assistant in the default interactive mode. Also, you propagate all the changes at the same time.
+5. Press Enter to accept installpds as the default Oracle database owner.
+6. Press Enter to accept installpds as the default Oracle database password.
+7. Accept the default values for the following properties by pressing Enter when the option appears:
+  - Percent of Physical memory to reserve for Operating System [20]
+  - Allocate Windchill Memory region from total or free physical memory ([free], total)
+  - Enter % of free RAM to allocate to Windchill: [80]
+  - Enter % of Windchill Memory to allocate to ServerManager Heap: [10]
+  - Enter number of MethodServers to configure (current=1): [3]
+  - Enter MethodServer max heap size (MB)
+  - Enter MethodServer initial heap size (MB)
+  - Do you want to configure a BackgroundMethodServer (y/n)?
+8. Next, you configure the server-side Java garbage collection setting. You set the number of parallel garbage collection threads value to two. In the Enter MethodServer parallel GC threads prompt, type 2 and press Enter.
+If the default is 2, you may just press Enter.
+9. Accept the default values for the following properties:
+  - Enter ServerManager max heap size (MB)
+  - Enter ServerManager initial heap size (MB)
+  - Enter ServerManager parallel GC threads.
+  - Do you want to enable authenticated (non-SSL) remote JMX access (y/n)?
+  - Do you want to enable anonymous remote JMX access (y/n)?
+10. Next, check and configure the cache size for various Windchill data objects:
+  - In the Set PolicyAcl Cache Size prompt, you accept the default values and press Enter to continue.
+In the previous exercise, you observed the acl cache size is 296, so the WCA is slightly adjusting the cache size.
+  - In the Set RemoteObjectInfo Cache Size prompt, press Enter to accept the default value.
+  - In the Set ContainerTeam Cache Size, type 200 and press Enter.
+  - In the Set WTContainer Cache Size prompt, type 200 and press Enter.
+  - In the Set WTPrincipal Cache Size prompt, type 6000 and press Enter.
+  - In the Estimated peak number of active users prompt, type 25 and press Enter.
+11. Next, you set the other cache sizes:
+  - Set Session Cache Size to the default.
+  - Set RoleAccess Cache Size to 15000.
+  - Set Preference Cache Size to the default.
+  - Set AdministrativeDomain Cache Size to the maximum, 2000.
+  - Set PagingSession Cache Size to the default.
+  - Set IBADefinition Cache Size to the default.
+  - Set EnumerationDefinitionCache Cache Size to the default.
+  - Set LWCStructEnumAttTemplate Cache Size to the default.
+  - Set LWCTypeDefinition Cache Size to the default.
+  - Set FvVault Cache Size to the default.
+  - Set IndexPolicyList Cache Size to the default.
+12. Next, configure the various database properties to improve the throughput. Accept the default values for the following properties:
+  - Maximum number of database connections each MethodServer may open simultaneously: [15]
+  - Minimum number of database connections each MethodServer may open simultaneously: [5]
+  - Statement Cache Size: [50]
+  - PreparedStatement rowPretch count: [20]
+  - Refresh Cache Size: [300]
+13. Next, configure the maximum row count to be processed. In the maximum row count to be processed in a paged query prompt, type 5000 and press Enter to set the value of the wt.pom.paging.snapshotQueryLimit property.
+14. In the Search queryLimit prompt, press Enter to accept the default value.
+15. In the Search global wt.pom.queryLimit (recommended: 200000~300000) [200000], press Enter to accept the default value.
+16. Next, accept the default values for the following database properties:
+  - Bind optimization cardinality: [-1]
+  - Use InClause use Bind optimization: [true]
+  - Database connection hard limit (includes pooled and nonpooled): [25]
+17. Next, configure the ‘doRemove TerminalWindow’ property. In the Do you want to remove the xterm/cmd terminal windows prompt, press Enter to accept the default value
+18. Next, accept the default values for the following GCBaiter properties:
+  - Do you want to enable automatic termination of requests to avoid OutOfMemory (y/n)?
+  - Minimum percentage of heap available: [5]
+19. Let’s configure the email addressed for JMX administrators. Type wc-mail@ptc-training.ptc.com and press Enter.
+The Windchill Configuration Assistant has successfully completed the configuration.
+20. Type windchill start and press Enter to start the Windchill servers and apply all changes.
+21. Close the Windchill Shell.
+22. Double-click WindchillClient on the Windows Desktop.
+Wait for Windchill to be ready before continuing the class.
+In this exercise, you:
+- Configured Windchill memory allocation and cache sizes using WCA
+- Updated database and server properties to improve system performance
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[27] Knowledge Check  (QUIZ)
+------------------------------------------------------------
+Q1 [multi-select]: You can use Windchill Configuration Assistant (WCA) to set which of the following properties?
+Select all that apply.
+   ( ) Memory allocation
+   ( ) Heap sizes
+   ( ) Cache sizes
+   ( ) Database indexes
+
+
+[28] Clean the Windchill System Cache
+------------------------------------------------------------
+[Image]
+On a Windchill production server, it may be desirable to empty the cache for various Windchill components and the host operating system.
+A cache clean-up is required for the following items:
+- After updating/upgrading Windchill
+- After modifying Info*Engine configuration
+- If Java Server Pages (JSPs) have been modified because of a customization
+- If advised by PTC Technical Support or a reference document
+The following system caches need to be cleaned:
+- Tomcat
+- Info*Engine
+- Java cache
+- Temporary files
+- Temporary Internet files
+Perform the following steps to clean various caches:
+1. Stop the Windchill services in the following order:
+Note: If this is a Windchill cluster, stop services on all nodes.
+  1. Windchill Directory Server
+  2. Apache
+  3. Windchill
+2. Delete the following directories:
+  1. <Windchill Home>\tomcat\instances.
+  2. <Windchill Home>\tasks\codebase\com\infoengine\compiledTasks.
+3. Perform the following steps to clear Java cache:
+4. Execute <Windchill Home>\Java\jre\bin\javacpl.exe.
+5. Click Settings under Temporary Internet Files.
+6. Under Disk Space, click Delete Files.
+7. Perform the following steps to remove Windows temporary files:
+8. Click Start > Run.
+9. Type %temp% and click OK.
+10. Delete the content of the folder.For example, C:\Users\<User Name>\AppData\Local\Temp
+Perform the following steps to remove temporary browser files:
+1. Click Start > Run
+2. Type inetcpl.cpl and click OK.
+3. Under Browsing History, click Delete.
+4. Select all checkboxes except Preserve Favorites website data and click Delete.
+5. Select the Content tab.
+6. Click Clear SSL State.
+Perform the following steps to purge Principal Cache in Windchill:
+1. Start all Windchill services.
+2. Sign in to Windchill as the site administrator.
+3. Access Site > Utilities > Participant Administration.
+4. Click the Actions menu and select Purge Participant Cache.
+Note: The deleted cache files and folder are created again if needed by Windchill or Tomcat.
+
+[29] Optimize WAN Performance
+------------------------------------------------------------
+[Image]
+In a geographically dispersed Windchill implementation, you can improve WAN ( Wide Area Network) performance by deploying the following performance-optimizing options:
+- Minimize the average latency by minimizing the distances between the main server and remote sites.
+- Apply WAN-specific performance tuning recommendations for Windchill servers and clients.
+- Deploy WAN accelerators at the main server and remote sites to accelerate data transfer across the wide-area network and reduce network congestion.
+- Replicate content to Windchill file servers at remote sites to improve content download and upload performance.
+- Improve network performance by increasing bandwidth, reducing congestion, and lowering latency.
+- Prioritize network traffic to ensure that the most important data gets through the network as quickly as possible.
+
+[30] WAN Acceleration
+------------------------------------------------------------
+[Image]
+Many customers have corporate initiatives to deploy WAN accelerators for remote locations. WAN accelerators may offer varying functionalities, so they may not all be equal. PTC has tested both Riverbed and Cisco products with great success.
+PTC’s recommendation is to use a remote file server for all locations that perform CAD data management.
+Adding a WAN accelerator can substantially address page-to-page response times by mitigating the WAN's impact on the client-to-server communications. PTC tests confirm that a 400 ms latency network has application response times similar to a network with 100 ms of latency when the WAN accelerator is added.
+Note: You get the best performance when both the WAN accelerator and the Windchill file server are present in a WAN environment.
+
+======================================================================
+MODULE: 2: Backup and Recovery Overview
+======================================================================
+
+
+[32] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Discuss Windchill backup and recovery
+- Explore backup types
+- Perform a cold backup
+- Recover from a cold backup
+- Perform a hot backup
+- Recover from a hot backup
+
+[33] Why are backup and recovery important?
+------------------------------------------------------------
+[Image]
+The backup aims to create a copy of data that can be recovered in the event of a primary data failure. Primary data failures can result from hardware or software failure, data corruption, or a human-caused event, such as a malicious attack (virus or malware) or accidental deletion of data. Backup copies enable restoration of data to an earlier point to help the business recover from an unplanned event.
+
+[34] Windchill Backup and Recovery
+------------------------------------------------------------
+[Image]
+Windchill stores different categories of data in separate primary repositories. Primary repositories contain original data that cannot be recreated, so they must be included as part of the backup scheme. Object metadata (attributes, relationships, and versioning information) is stored in a relational database. User, group, organization, and system configuration data is stored in an LDAP directory server. Objects that have their own content files (such as documents and CAD objects) are stored either in file vaults or as Binary Large Objects (BLOBs) in the relational database.
+The primary repositories consist of the following:
+- Database server
+- LDAP Server
+- File Vaults
+- Remote sites
+  - Cache Vault
+  - Master Vault
+- Software installation and configuration files
+- Windchill archive
+Secondary repositories contain information that is built from the primary repository information.
+The secondary repositories may contain the following:
+- Search Engine Indexes
+- Enterprise System Integration using TIBCO
+- Remote sites
+  - Replica Vaults
+Whether to include these repositories in the backup scheme depends in part on whether the time required for rebuilding them instead of restoring them exceeds the limit. For example, suppose a replica vault contains hundreds of gigabytes of information that has been transferred over a Wide Area Network (WAN). In that case, it can take many hours or days to re-replicate the repository instead of restoring it from backup.
+
+[35] Types of Backup
+------------------------------------------------------------
+[Image]
+To discuss and evaluate a backup and recovery strategy, system administrators must understand the following commonly used terms surrounding backup types:
+- Cold Backup – A backup performed while the server is in a shutdown mode with no transactions occurring. For Windchill, this means that the application servers and database server are stopped and that Windchill or any other application is not modifying the directory server.
+- Hot Backup – A backup performed while the server is still accessible to users. Depending on the sophistication of the backup strategy, the server can be in a read only or a read-write mode. Replication and failover systems are advanced methods of hot backup.
+- Full Backup – A complete backup of the entire set of files containing all the server's original information.
+- Incremental Backup – a partial backup containing all changes on the server since the previous backup. This backup set must be combined with other backups to restore the entire server. An Incremental Backup is also known as a Differential Backup.
+
+[36] Perform a Cold Backup
+------------------------------------------------------------
+[Image]
+The most straightforward and stable form of backup is a Cold Backup. This essentially entails taking each component offline, backing up the file system for each component, and then bringing each component back online. As all the components are shut down, no transactions are in process during the backup. There are virtually no opportunities for synchronization issues between the backup images of the different components.
+A cold backup requires planned system downtime. Because the Windchill application uses the other platform components, it should be shut down first to minimize the opportunity for in-process operations to be left in a different state in the different data repositories.
+The following are the very basic or high-level steps for a cold backup. An actual backup and recovery plan is more detailed and usually factors in additional components such as reporting or search:
+- Stop the web server.
+- Stop Windchill.
+- Stop Oracle.
+- Stop LDAP Server.
+- Copy the contents of the home and data repository directories of the platform components to a backup location.
+- Windchill Home
+- Database
+- LDAP Server
+- Local and remote File Server storage directories
+- Restart all services.
+Note: When you make changes to the Windchill configuration files, such as properties files, you must Back-up the files immediately.
+
+[37] Recover from a Cold Backup
+------------------------------------------------------------
+[Image]
+The following are the basic or high-level steps for recovery from a cold backup. An actual recovery plan is more detailed and usually factors in additional components such as reporting or search:
+- Stop the web server (if running).
+- Stop Windchill (if running).
+- Stop Oracle (if running).
+- Stop LDAP Server (if running).
+- Copy the backup files to the directories as appropriate.
+- Restore or Recover the components as appropriate.
+- Restart the system.
+Once the system is restored to the cold backup point, all the data repositories should be in the same state they were in when shut down. Thus, they should be in synchronization, and it should be possible to turn on the system and enable users to begin using it.
+
+[38] Perform a Hot Backup
+------------------------------------------------------------
+[Image]
+Any hot backup and restoration routines must account for changes that might be made in the relational database, LDAP database, and vaults (at a minimum) as the backup process itself is being executed. Even if users are prevented from signing in to the system during the backup, background operations may make changes in the data that may cause challenges during recovery.
+The following are the very basic or high-level steps for a hot backup. An actual backup and recovery plan is more detailed and usually factors in additional components such as reporting or search:
+1. Back-up Windchill system installation and configuration files, if necessary. This includes the Windchill directory and the directory for the Windchill solution installer. On Windows systems, also backup the solution installer files in the [Install User Profile]/AppData/Roaming/PTC/Windchill directory. The solution installer uses this update directory to find the Windchill install. Without it, you will be unable to update Windchill.
+2. Disable queues and local content caching.
+Note: This step is not required, but it helps to minimize the potential for synchronization issues to occur on recovery.
+3. Back-up LDAP Server by exporting the database.
+4. Back-up Database using a standard database hot backup technique.
+5. Back-up local vaults
+  1. Cache vault
+  2. Master vault
+  3. Replica vault, if applicable (optional)
+6. Back-up remote vaults
+  1. Cache vault
+  2. Master vault
+  3. Replica vault (optional)
+7. Restart queues and local content caching.
+
+[39] Suspend Background Queues
+------------------------------------------------------------
+[Image]
+For some sites, it may be necessary to suspend some or all queue processing during backup. This is mainly to minimize the opportunity for synchronization issues between components. For example, ensuring the index queue entry list is synchronized with what has been indexed by the enterprise search engine. For queues that operate on information entirely contained within the relational database, a restore should recover the entries synchronized with the data.
+Queue processing may be suspended by using the Queue Manager on the Site Utilities page.
+A Java code can be compiled into the codebase/ext directory and used to perform a scripted shutdown and startup of the Windchill background queues. Refer to Windchill Backup and Recovery Execution Featuring NetApp Storage Solutions Technical Brief.
+
+[40] Knowledge Check  (QUIZ)
+------------------------------------------------------------
+Q1 [multi-select]: Which of the following components are the primary repositories of Windchill?
+Select all that apply.
+   ( ) Database Server
+   ( ) LDAP
+   ( ) Vaults
+   ( ) ESI
+
+
+======================================================================
+MODULE: 3: Database Backup and Recovery
+======================================================================
+
+
+[42] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Discuss Oracle backup and recovery
+- Explore Oracle Enterprise Manager
+- Investigate Oracle archive log mode
+- Discuss Oracle Flash Recovery Area
+- Back-up and restore SQL server
+
+[43] Oracle Backup and Recovery
+------------------------------------------------------------
+[Image]
+A cold backup of Oracle consists of shutting down the database and copying the database, control, and other files to a backup location. A hot backup consists of producing a valid snapshot of the database while it is running and available to users. Taking a snapshot of the file system while the application is running may not produce a valid backup, as the “working” information in memory may not exactly match the information stored in the data files.
+If Oracle is configured to run in Archive mode, the archive logs should be backed up and ideally written directly to multiple physical devices to protect against media failure.
+
+[44] Oracle Enterprise Manager
+------------------------------------------------------------
+[Image]
+You can use the Oracle Enterprise Manager utility to configure your system's backup and recovery procedure.
+The Availability tab in the Oracle Enterprise Manager displays links that provide functions controlling data flow between or outside Oracle databases. You can create incremental and full backups, import/export a database, and perform database recovery.
+Using the Enterprise Manager, you can use Oracle’s suggested backup strategy or develop your own backup strategy with customized options. This option backs up the entire database. The database is backed up on daily and weekly intervals.
+
+[45] Oracle Archive Log Mode
+------------------------------------------------------------
+[Image]
+Oracle records every action performed on data in the database to the redo logs before applying it to the data. When restoring the system, an administrator can restore from a cold backup and then apply the information in the redo logs, essentially as a script, to “roll the database forward” to a particular point in time.
+However, the redo logs are limited in size, and Oracle will overwrite them once all the transactions they record are complete (committed or rolled back). By default, Oracle is configured to run in Non-Archive mode, which means this information is lost.
+To preserve the information in the old redo logs, which is critically important to system recovery, Oracle can be configured to run in Archive mode. This will archive each redo log before it is flagged as available to be overwritten and ensure that there is a complete record of all the actions performed on the data since the last backup.
+Enabling Archive Mode does require additional disk space for the backed-up redo logs, but having the complete transactional record available enables for recovery past the last cold backup point. Therefore, configuring Oracle to run in Archive mode is strongly recommended for production systems.
+The following query, which must be run as a user with “sysdba” privileges, should provide the location of the Oracle archive logs:
+SQL> select destination from v$archive_dest;
+Note: The Oracle Configuration Utility (Windchill OCU) configures the database with Archive Mode disabled.
+You can use archived redo logs to do the following:
+- Recover a database completely
+- Update a standby database
+- Get information about the history of a database (using the LogMiner utility)
+When the database is running in archive log mode, the log writer process (LGWR) cannot reuse and hence overwrite a redo log group until it has been archived. The background process ARCn automates archiving operations when automatic archiving is enabled.
+
+[46] Oracle Flash Recovery Area
+------------------------------------------------------------
+[Image]
+The Flash Recovery Area feature lets you set up a location on a disk where the database can create and manage various backup and recovery-related files on your behalf. The fast recovery area can contain control files, online redo logs, archived redo logs, flashback logs, and RMAN backups.
+Using a flash recovery area simplifies the ongoing administration of your database by automatically naming recovery-related files, retaining them as long as they are needed for restore and recovery activities, and deleting them when they are no longer needed to restore your database and space is needed for some other backup and recovery-related purpose.
+Your long-term backup and recovery administration can be greatly simplified by using a flash recovery area. Use of the flash recovery area is strongly recommended. You may want to set up a flash recovery area as one of the first steps in implementing your backup strategy.
+You enable the fast recovery area by setting the following two initialization parameters. These parameters enable the fast recovery area without having to shut down and restart the database instance:
+- DB_RECOVERY_FILE_DEST_SIZE – Is the disk limit, which is the amount of disk space the flash recovery area is permitted to use. The Flash Recovery Area's minimum size should be at least large enough to contain archive logs that have not been copied to tape. This value does not include certain kinds of disk overhead.
+- DB_RECOVERY_FILE_DEST – Is a valid destination to create the Flash Recovery Area. The destination can be defined as a directory on a file system.
+
+[47] Back-up and Restore SQL Server
+------------------------------------------------------------
+[Image]
+In general, the standard SQL Server backup and recovery rules apply. However, keep in mind that backing up the SQL Server is not sufficient to backup the Windchill application. Any backup procedure must account for synchronizing the data between all the primary data stores.
+Microsoft recommends that the Full Recovery Module be utilized for production databases. This is configured by default when using Windchill’s SQL Server Configuration Utility (SCU) to configure the database during installation.
+The advantages of the Full Recovery Module are that it backs up the transaction log files, enabling you to restore a database to any point of time that is contained within a log backup (point-in-time recovery). You can use a series of log backups to roll a database forward to any point in time that is contained in one of the log backups. Be aware that to minimize your restore time, you can supplement each full backup with a series of differential backups of the same data.
+The slide shows the easiest backup strategy under the full recovery model. In the slide, a full database backup, Db_1, and two routine log backups, Log_1 and Log_2, have been taken. Some time after the Log_2 log backup, data loss occurs in the database. Before these three backups are restored, the database administrator must Back-up the active log (the tail of the log). The database administrator then restores Db_1, Log_1, and Log_2 without recovering the database. Then the database administrator restores and recovers the tail-log backup (Tail). This recovers the database to the point of failure, recovering all the data.
+
+======================================================================
+MODULE: 4: Vaults Backup and Recovery
+======================================================================
+
+
+[49] Objectives
+------------------------------------------------------------
+A Windchill file vault uses one or more operating system directories to store content files. Each directory has no subdirectories. The content files are renamed to hashed names and linked to their original names through the relational database. There can be multiple file vaults on the logically organized system using the Vault Configuration tool within the File Server Administrator or External Storage Administrator utilities.
+By the end of this section, you will be able to:
+- Discuss vault backup methods
+- Explore vault backup best practices
+
+[50] Vaults Backup Methods
+------------------------------------------------------------
+[Image]
+To Back-up the vaults (main or replica) on a file server, the contents of the directories used by the file server must be copied to a backup location. Basically, there are two ways to Back-up the vault files:
+- Manual – The file names are sequential, and the content is never modified once uploaded; setting up an incremental backup strategy is very straightforward.
+- Automatic – The most effective way to minimize data loss for a vault is to synchronize (or “mirror”) the vault content with a secondary device that can be immediately available for failover, if necessary. Vaults can be synchronized with another storage device through several standard tools such as UNISON, RSYNC, and asynchronous SAN replication. In the case of media failure on the primary device, the mounts can be switched to the secondary device with little or no data loss.
+Although Windchill can be configured to mount both devices in parallel, this configuration is not tested and is not recommended. To avoid file writing, reading, and locking complications, PTC recommends that Windchill maintain direct access to only one of the devices in a synchronized environment.
+
+[51] Mirror the Local Cache Vault
+------------------------------------------------------------
+[Image]
+When you define mounts that associate hosts and folders on the File Server site that holds the local cache vault, you can create a backup to protect against data loss. You can associate each writable local cache vault folder with a backup storage location that mirrors it by specifying the mount paths for folders and the backup storage location in the same entry. If data loss occurs in a readable folder, you can copy the data from the backup storage location to the readable folder.
+When mirroring a local cache vault, you specify two paths, separated by a semicolon, to different folders in the Path field. The storage location specified by the first path is the folder that is written to and read under normal conditions. The storage location identified by the second path is used for mirroring the content.
+You can schedule the replication of content from the local cache vault to the main vault. If you do not schedule, the data is copied to the main site when a request for the data is made to the main site.
+
+[52] Rebuild Replica Vaults
+------------------------------------------------------------
+[Image]
+Replica vaults are not normally backed up. However, this activity should be carried out when the system is at its lowest activity level. Use the File Server Administration’s Vault Configuration utility to reset replication to selected replica vaults.
+
+[53] Vault Backup and Recovery Best Practices
+------------------------------------------------------------
+[Image]
+As an administrator, you should be very careful while taking backups for the successful recovery of your data from it. The following are best practices for the vault backup:
+- Identify the vault mounting information.
+- When an object is deleted in Windchill, the vault file is left in the operating system folder even though its database reference is removed. The administrator should regularly use the Remove unreferenced file command in the Vault Configuration tool to clean up old files. Depending on when the command was last executed, there may be extra files in the vaults during Backup and Recovery activities.
+- During recovery, extra files should be moved, not deleted, so that their origins can be confirmed before permanent deletion. A utility called WContentVerify can be used to check the vaults for correct content.
+- Vault is made read Only during backup.
+
+[54] Generate Vault Backup Information
+------------------------------------------------------------
+[Image]
+The File Server Administrator enables you to generate information identifying all vault mounting information. The information is stored in the MountInfo.log file within Windchill’s logs directory. After identifying the physical vault directories and their locations, you can perform a simple file system backup.
+The content cache vault may have locally uploaded files not copied to the main server. Identify the location of the content cache physical directory and then back it up. Ensure that the vault is made read only during the backup.
+You can also execute a command-line utility CCS_BackupFilesList to generate a list of files to be copied to the main server. Use the following syntax to execute the command:
+windchill -cp <path to codebase> wt.fv.uploadtocache.CCS_BackupFilesList
+The information is stored in the following log file within the Windchill’s logs directory:
+<Windchill>\logs\ccs_backup_<timestamp>.log
+
+[55] The WContentVerify Tool
+------------------------------------------------------------
+[Image]
+The WContentVerify, a command-line Java application tool, may be used to verify that the information in the vaults is consistent with the metadata in the database.
+For example, the tool checks for the following:
+- Missing vault directories.
+- Valid metadata in the database referencing content that does not exist in the vault.
+- Mismatches in actual file sizes versus the expected (per the metadata in the database) file sizes.
+The WContentVerify tool can be launched by executing the Windchill wt.fv.tools.WContentVerify command from the Windchill shell.
+The tool output is in XML format, and the tool may be configured to send the results to one or more recipients via email in addition to writing the output to the command line. The output contains details of the business object associated with missing or corrupt content files.
+To display all of the available options, run the command with the –usage flag.
+
+[56] Exercise 5: Identify the Vault Mounting Information
+------------------------------------------------------------
+In this exercise, you take on the role of the system administrator and verify the following vault information before backup:
+- Mounting information
+- Vaults data is consistent with the metadata
+You also research and resolve a vaulting issue.
+Initial condition: ensure all Windchill services are started.
+[Image]
+Task 1: Identify the Vault Mounting Information
+1. Verify Windchill is running.
+2. Sign in as the Windchill site administrator (wcadmin/wcadmin).
+3. Go to Site > Utilities > File Server Administration.
+4. Click the Vault Configuration link.
+5. Select Sites > main > Main Vaults > vault002 in the left panel.
+6. Click File on the menu bar, then select the Generate Backup Info option.
+The Mountinfo.log file is generated in the Windchill log folder.
+7. Open D:\ptc\Windchill_13.1\Windchill\logs\Mountinfo.log in Notepad++. This contains a list of all physical folders containing content files for vault002.
+[Image]
+Task 2: Verify the Vault Content
+1. Launch the Windchill Shell.
+2. Type the windchill wt.fv.tools.WContentVerify command and press Enter.
+The ContentCheck_XXXX_XXXX.xml file is generated in the Windchill log folder.
+3. In the authentication window, sign in as wcadmin/wcadmin.
+4. Open D:\ptc\Windchill_13.1\Windchill\logs\ContentCheck_XXXX_XXXX.xml in Notepad++.
+5. Examine the log. Notice that vault002 has one file size mismatch.
+6. Search for the <Document> tag with the <name>housing_front_220_ct.prt</name>.
+7. Notice the details of the affected document:
+  - It is an EPMDocument.
+  - It is named housing_front_220_ct.prt.
+  - It is version B.1.
+  - It was last modified by Mike Jones.
+8. Notice the details of the content file:
+  - It is in vault002.
+  - The filename is 000000000017e4
+  - It is in D:\ExtStorage\folder002_Folder1
+  - There is a copy of it, as a BLOB, in the StreamData table of the Windchill database.
+In this exercise, you:
+- Identified vault mounting locations and generated backup information
+- Verified that vault content matched Windchill metadata
+- Reviewed content verification results and investigated a file size mismatch
+- Located affected vault files and examined their storage details and associated document information
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[57] Read Only Mode for Vaults
+------------------------------------------------------------
+[Image]
+File servers can be set to read only. This can be helpful if you are concerned about concurrent file access conflicts between Windchill and a backup tool; however, it may not be necessary depending on your configuration. To set a vault to read only mode, access the Vault Configuration utility, select the vault, select Object > Update, select the Read Only check box, and then click OK.
+Setting the local vault to Read Only mode causes the content, which would have been vaulted, to be stored in BLOBS instead. These content items can be pushed out to the vault after the backup is completed by setting the vault back to normal mode and running a revaulting operation.
+It should not be necessary to leave the vault in Read Only mode for the duration of the database backup to ensure a consistent system backup. Doing so causes all the content to be written to the redo logs (for example, Oracle) while the database backup occurs, impacting the system recovery time.
+Setting the remote cache or master vault to Read Only mode causes the content to be uploaded directly to the master site instead of uploading to the replica. These content items can later be re-replicated after the backup is completed. However, a replication job should be run after the backup is completed to ensure that all the appropriate content is available on the remote file server.
+Note: If a replication job is executing when the vault is set to Read Only mode, the job fails and attempts to re-execute later.
+
+[58] Knowledge Check  (QUIZ)
+------------------------------------------------------------
+Q1: True or false? The WContentVerify utility can be used to verify that the vaults' information is consistent with the metadata in the database.
+   ( ) True
+   ( ) False
+
+
+======================================================================
+MODULE: 5: Back-up and Restore LDAP Data
+======================================================================
+
+
+[60] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Back-up and restore LDAP data using command line utility
+- Back-up and restore LDAP data using Control Panel
+- Back-up and restore LDAP data using Import and Export option
+*This module is for illustrative purposes only. See note.
+Note
+This module is for illustrative purposes only. As Windchill Directory Server is no longer bundled with Windchill, the VM uses an LDAP Server called OpenDJ. It is very similar to Windchill Directory Server, and therefore many of the same operations still work. However, it is the responsibility of each implementation to choose, implement, and understand the ramifications of its chosen LDAP Server.
+
+[61] LDAP Server Overview
+------------------------------------------------------------
+Data stored in the LDAP server is important to the successful operation of Windchill. All data, including LDAP server data, is susceptible to loss from disk failure, accidental deletion or modification, security failures, software failures, or other causes. PTC recommends that directory data be backed up regularly and after significant events such as a new installation or upgrade.
+LDAP Server organizes data into backends. The following backends must be backed up:
+- config
+- schema
+- tasks
+- userRoot
+The config, schema, and tasks backends are administrative data stores, while the userRoot represents the Windchill data store. For completeness, Back-up all backends, but userRoot is the most important.
+Windchill provides three ways to backup the LDAP directory data:
+1. Using the command-line utility
+2. Using the Control panel
+3. Using the Import and Export option
+Let’s discuss these in detail.
+
+[62] Back-up LDAP Data Using the Backup Command
+------------------------------------------------------------
+[Image]
+The LDAP Server provides an efficient command-line utility and backup to backup databases. The backup command can be run immediately or scheduled as a task.
+Using the Backup commands, you specify which backend to Back-up or to Back-up all backends. Although the userRoot is the most important backend, PTC recommends backing up all backends.
+The Backup command is available under the following directory:
+D:\ptc\Windchill\WindchillDS\bat
+To perform a full backup of all LDAP Server backends, execute the following command:
+backup --backupAll --compress –-backupDirectory D:\backups\WindchillDS
+To perform an incremental backup of all LDAP Server backends, execute the following command:
+backup –-incremental --backupAll –compress --backupDirectory D:\backups\WindchillDS
+The backup utility writes the backup to the specified directory and creates a backup.info file that provides details about the backup.
+
+[63] Restore LDAP Data Using the Restore Command
+------------------------------------------------------------
+[Image]
+You can restore data by using the restore utility. The restore utility enables you to restore only one backend at a time. The directory server must be stopped before a restore unless you are scheduling a restore task.
+- Stop the server if it is running.
+- Optionally, display the backup information by running the restore command with the --listBackups option.
+- Restore the backend.
+- Repeat the restore for the other backends, such as config, schema, and tasks.
+To restore from incremental backups, use the following steps:
+- Restore the last full backup on your system by using the restore command. Each backend must be restored individually.
+- Restore each incremental backup by using the restore command, starting from the last full backup.
+
+[64] Back-up LDAP Using Control Panel
+------------------------------------------------------------
+[Image]
+The following steps explain how to Back-up LDAP directory data using the directory server control panel.
+- Start the LDAP Server control panel.
+- Select and expand the Directory Data node.
+- Select Backup.
+- Specify the backup parameters. Use the default parameters for a full backup.
+PTC recommends that each site define a formal backup procedure regarding how often to create backups, the type of backup to create, such as full or incremental, and the location where the backups are stored.
+
+[65] Exercise 6: Back-up LDAP Directory Data
+------------------------------------------------------------
+In this exercise, you take on the system administrator's role and Back-up the LDAP data using the control panel interface.
+Ensure that all Windchill services are started before starting the exercise.
+[Image]
+Task 1: Use Control Panel to Create a Backup
+1. In Windows File Explorer, type D:\ptc\Windchill_13.1\WindchillDS\bat in the location bar.
+2. Double-click the control-panel.bat file to start the Windchill Directory Server Control Panel.
+You may use a different application to access the directory server. Any standard v3 LDAP browser should work.
+3. In the Bind DN field, type cn=Manager.
+4. In the Password field, type admin then click OK.
+These are administrative credentials for the training directory server.
+5. In the OpenDJ Server Control Panel left navigation pane, select the Backup command.
+6. Select the All Backends checkbox to back-up all the backend folders; by default, only the userRoot backend is backed up.
+7. In the Backup Type section, ensure that the Full Backup option is selected.
+8. Verify the default Backup Path is D:\ptc\Windchill_13.1\WindchillDS\bak.
+9. Verify that backup Options is set to Launch now.
+10. In the Control Panel, click OK to start the Backup process.
+11. Wait for the backup to complete.
+12. Optionally, expand Details to view a log of the export and the syntax to execute this backup from the command line.
+13. Click Close in the confirmation window.
+[Image]
+Task 2: Verify the Backup File
+1. In Windows File Explorer, type D:\ptc\Windchill_13.1\WindchillDS\bak in the address bar.
+2. Verify the schema, tasks, and userRoot backend backup folders are created.
+3. Double-click the userRoot backend folder and verify the backup-userRoot-XXXX file is created.
+In this exercise, you:
+- Created a full backup of Windchill Directory Server data using the OpenDJ Control Panel
+- Configured backup settings for all LDAP backends and executed the backup process
+- Verified that backup folders and files were created successfully
+- Confirmed the userRoot backend backup was available for recovery purposes
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[66] Restore LDAP Using Control Panel
+------------------------------------------------------------
+[Image]
+The following steps explain how to restore LDAP directory data using the control panel.
+1. Start the LDAP Server control panel.
+2. Select and expand the Directory Data node.
+3. Select Restore.
+4. Specify the backups that you want to restore. You can select a backup from the list of available backups or browse to locate a backup.
+Note: The Verify Backup option ensures the specified backup's integrity but is not a necessary procedure. If you decide to verify your backup before restoring, the process may take a while.
+
+[67] Export LDAP Data
+------------------------------------------------------------
+[Image]
+For long-term backup, PTC also recommends performing a periodical LDIF export. LDIF is a version-independent text format, whereas the LDAP Server backup is binary and version-dependent.
+1. Open the LDAP Server control panel.
+2. Select and expand the Directory Data node.
+3. Select Export LDIF.
+4. Specify the LDIF file to export and select several export options, if necessary.
+5. Click OK to complete the export action.
+Note: You can also use the export-ldif command to export data from a directory server.
+
+[68] Import LDAP Data
+------------------------------------------------------------
+[Image]
+The following steps explain how to use the LDAP Server control panel to import entries from an LDIF file.
+1. Open the LDAP Server control panel.
+2. Select and expand the Directory Data node.
+3. Select Import LDIF.
+4. Type values in the fields to specify the LDIF file and the import options.
+5. Click OK to complete the import action.
+You can also use the import-ldif command to import data to a directory server. You can import LDAP data from an LDIF file.
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[70] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Create Backups and Tuning course!
+You have successfully identified and tuned the Windchill system performance parameters while exploring effective backup and recovery strategies for various server components. This course has equipped you with practical skills essential for maintaining optimal system performance and ensuring data integrity.
+Throughout this course, you have gained several key skills and insights:
+- Tune Windchill Server: Configure heap sizes, cache sizes, and optimize Java garbage collection.
+- Backup Strategies: Understand cold and hot backup methods and their implementation.
+- LDAP Data Management: Perform backups and restores of LDAP data using command line and control panel.
+- Performance Monitoring: Capture Java thread dumps and analyze system performance metrics.
+- Utilize Windchill Configuration Assistant: Adjust memory allocation and cache sizes for improved performance.
+Thank you for your dedication and effort in completing this course. Your achievement in mastering these essential skills will greatly enhance your capabilities as a Windchill System Administrator.
+[Image]

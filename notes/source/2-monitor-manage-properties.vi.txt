@@ -1,0 +1,957 @@
+# Windchill: Giám sát và quản lý thuộc tính (course 207)
+
+
+======================================================================
+MODULE: Giới thiệu về khóa học
+======================================================================
+
+
+[1] Windchill: Giám sát và quản lý thuộc tính
+------------------------------------------------------------
+[Image]
+Bản quyền © 2026 PTC Inc. và/hoặc các công ty con. Bảo lưu mọi quyền.
+Các tài liệu hướng dẫn đào tạo và tài liệu liên quan của PTC Inc. và các công ty con (gọi chung là "PTC") chịu sự điều chỉnh của luật bản quyền của Hoa Kỳ và các quốc gia khác.
+Không được sao chép bất kỳ phần nào của tài liệu hướng dẫn hoặc tài liệu này dưới bất kỳ hình thức nào nếu không có sự cho phép của PTC.
+Sửa đổi lần cuối: Tháng 10 năm 2026
+
+[2] Giới thiệu về khóa học
+------------------------------------------------------------
+Tổng quan khóa học Khóa học này được thiết kế cho các chuyên gia kỹ thuật muốn tìm hiểu về các tiện ích quản trị hệ thống Windchill khác nhau, đồng thời xác định và sửa đổi các thuộc tính (property) khác nhau của Windchill. Bạn sẽ xem xét và quản lý các tệp nhật ký (log) và cảnh báo (alert) của hệ thống Windchill. Bạn cũng sẽ cấu hình môi trường máy khách của mình. Đối tượng học viên Quản trị viên hệ thống (System Administrators) | Điều kiện tiên quyết của khóa học Người tham gia nên có: - Windchill: Overview Năng lực của khóa học - Quản lý các thuộc tính (property) của Windchill - Quản lý các tệp nhật ký và cảnh báo - Thiết lập môi trường máy khách
+Thông báo về bản dịch
+Các phiên bản dịch của khóa học này được thực hiện bằng trí tuệ nhân tạo. Điều này có thể dẫn đến những sai sót nhỏ trong văn bản dịch, thuật ngữ hoặc cách diễn đạt.
+
+[3] Kịch bản khóa học
+------------------------------------------------------------
+Bạn là quản trị viên hệ thống Windchill của công ty mình. Vai trò của bạn là cấu hình và quản lý toàn bộ hệ thống Windchill bằng cách sử dụng các tiện ích quản trị hệ thống Windchill khác nhau và sửa đổi các thuộc tính Windchill khi cần thiết. Bạn cũng quản lý các tệp nhật ký và cảnh báo của hệ thống Windchill, cũng như môi trường người dùng cuối của Windchill.
+[Image: image]
+Nếu bạn cần hỗ trợ khi thực hiện các bài thực hành, hãy nhờ trợ giúp từ PTC Community.
+Tài nguyên
+- Bài viết về quản lý vòng đời sản phẩm (PLM) trên Wikipedia (https://en.wikipedia.org/wiki/Product_lifecycle)
+- Trang chủ Windchill Help Center (https://www.ptc.com/en/support/help/Windchill)
+- Diễn đàn PTC Community cho khóa học này (https://community.ptc.com/ptc-university-learn-questions-426/windchill-administer-contexts-175119)
+Video minh họa
+Một video minh họa ngắn có sẵn ở cuối mỗi bài thực hành.
+Hãy hoàn thành bài thực hành trước, sau đó dùng video để ôn lại hoặc làm rõ các bước.
+
+======================================================================
+MODULE: 1: Quản lý thuộc tính Windchill
+======================================================================
+
+
+[5] Mục tiêu
+------------------------------------------------------------
+Kết thúc phần này, bạn sẽ có thể:
+- Nhận biết các tiện ích quản trị hệ thống
+- Nhận biết các tệp thuộc tính (property file) chính của Windchill
+- Sử dụng các máy khách JMX để quản lý các thuộc tính Windchill
+- Sử dụng tiện ích xconfmanager để quản lý các thuộc tính Windchill
+
+[6] Các tiện ích quản trị hệ thống
+------------------------------------------------------------
+[Image]
+Windchill cung cấp một số tiện ích để thực hiện các hoạt động quản trị hệ thống thường quy:
+Lệnh Windchill
+Gọi nhiều hành động Windchill khác nhau.
+Windchill Shell
+Thiết lập các biến môi trường Windchill chính xác trước khi khởi chạy bất kỳ lệnh hoặc tập lệnh Windchill nào.
+xconfmanager
+Một tiện ích dòng lệnh mà bạn chạy để thêm, xóa hoặc sửa đổi các thuộc tính trong bất kỳ tệp thuộc tính Windchill nào.
+Java Management Extensions (JMX)
+Cung cấp nền tảng cho việc quản lý và giám sát các ứng dụng Java, chẳng hạn như Windchill, thông qua việc sử dụng MBean.
+MBean là thuật ngữ viết tắt của "managed bean".
+Windchill có bộ MBean riêng được dùng để quản lý và giám sát ứng dụng.
+
+[7] Lệnh windchill
+------------------------------------------------------------
+[Image]
+PTC đã cung cấp lệnh Windchill để gọi các hành động Windchill.
+Ví dụ, bạn có thể dùng lệnh này để:
+- dừng và khởi động Windchill
+- xác định trạng thái và phiên bản của máy chủ Windchill
+- tạo một shell mới
+- thiết lập các biến môi trường
+Bạn cũng có thể dùng lệnh Windchill như một trình bao bọc Java (Java wrapper). Về mặt này, nó có thể nhận một tệp Class làm đối số, tương tự như Java, và thực thi nó mà không cần môi trường được xác định trước.
+Dùng lệnh Windchill để thực thi bất kỳ mã Java Windchill phía máy chủ nào. Điều này đảm bảo môi trường thực thi lệnh được thiết lập đúng cách.
+Lệnh Windchill nằm trong thư mục /bin.
+
+[8] Windchill Shell
+------------------------------------------------------------
+[Image]
+Windchill Shell được tạo trong quá trình cài đặt.
+Quá trình cài đặt tạo một lối tắt Windchill Shell trên Desktop, trong thư mục Programs hoặc trong menu Start. Bạn có thể truy cập lối tắt này và mở Windchill Shell.
+Windchill Shell thiết lập các biến môi trường chính xác cho nhiều lệnh được thực thi trong shell. Để khởi chạy một Windchill Shell mới, hãy nhập lệnh windchill shell tại dấu nhắc lệnh rồi nhấn Enter.
+Lối tắt Windchill Shell trỏ tới đích sau:
+<WT_HOME>\bin\windchill.exe -w "<WT_HOME>" --java="<JAVA_HOME>\jre\bin\java.exe" shell
+<WT_HOME> và <JAVA_HOME> lần lượt là các thư mục cài đặt Windchill và Java Runtime Environment.
+PTC khuyến nghị chạy tất cả các ứng dụng, công cụ và tiện ích Windchill phía máy chủ từ Windchill Shell. Bạn cũng có thể dùng Windchill Shell để thiết lập môi trường phát triển bằng Java Compiler hoặc Java.
+
+[9] Bài thực hành 1: Thực thi lệnh bằng Windchill Shell
+------------------------------------------------------------
+[Image]
+Trong bài thực hành này, bạn sẽ đóng vai trò quản trị viên hệ thống và thực thi một số lệnh trong Windchill Shell. Trước tiên, bạn sẽ xác định phiên bản của các thành phần hệ thống Windchill. Tiếp theo, bạn sẽ xem trạng thái của hệ thống Windchill. Bạn cũng sẽ liệt kê các biến môi trường được Windchill Shell sử dụng trước khi hiển thị thông tin trợ giúp về các lệnh Windchill Shell có sẵn.
+Nhiệm vụ 1: Thực thi các lệnh bằng Windchill Shell
+1. Xác minh rằng Windchill đã khởi động.
+2. Trên thanh tác vụ Windows, nhấp vào nút Windchill Shell.
+3. Nhập lệnh windchill version và nhấn Enter.
+
+Shell hiển thị phiên bản của các thành phần hệ thống Windchill khác nhau, cũng như các gói ngôn ngữ đã được cài đặt (trong mục "Non-Default Locale Support").
+4. Tiếp theo, bạn sẽ dùng Windchill Shell để xem thông tin trạng thái máy chủ.
+5. Nhập windchill status và nhấn Enter.
+
+Bạn cũng có thể dùng Windchill Shell để hiển thị các tệp thuộc tính cấu hình Windchill và các thiết lập của chúng. Bạn sẽ khám phá một số thiết lập thuộc tính từ tệp wt.properties.
+6. Nhập windchill properties wt.properties?wt.env.* và nhấn Enter để liệt kê tất cả các biến môi trường được Windchill Shell sử dụng.
+
+Cuối cùng, bạn sẽ tìm hiểu thông tin về các lệnh hữu ích khác bằng cách xem phần trợ giúp.
+7. Nhập windchill -h và nhấn Enter để hiển thị thông tin trợ giúp về các lệnh.
+8. Đóng Windchill Shell.
+Trong bài thực hành này, bạn đã đóng vai trò quản trị viên hệ thống và thực thi một số lệnh trong Windchill Shell. Trước tiên, bạn đã xác định phiên bản của các thành phần hệ thống Windchill. Tiếp theo, bạn đã xem trạng thái của hệ thống Windchill. Bạn cũng đã liệt kê các biến môi trường được Windchill Shell sử dụng trước khi hiển thị thông tin trợ giúp về các lệnh Windchill Shell có sẵn.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[10] Các tệp thuộc tính cấu hình Windchill
+------------------------------------------------------------
+[Image]
+Windchill sử dụng các tệp thuộc tính Java chuẩn để cấu hình động nhiều thiết lập tùy chọn hoặc phụ thuộc vào từng site.
+Tệp thuộc tính chính, wt.properties, nằm trong thư mục codebase của Windchill. Tệp này chứa các thuộc tính ảnh hưởng đến cả các lớp Java phía máy khách và phía máy chủ.
+Mặc dù wt.properties chứa hầu hết các thiết lập cấu hình Windchill, các tệp thuộc tính khác cũng nằm dưới thư mục codebase. Các tệp thuộc tính này cũng có thể được máy khách truy cập.
+Các tệp thuộc tính của máy khách không cần thiết hoặc không nên cho máy khách truy cập sẽ được lưu bên ngoài codebase. Ví dụ, tệp db.properties, chứa mật khẩu tới phiên bản cơ sở dữ liệu của bạn, nằm bên ngoài codebase của Windchill.
+Windchill cũng cung cấp tệp properties.html trong thư mục codebase, minh họa định nghĩa của tất cả thuộc tính Windchill và các giá trị tương ứng. Bạn có thể truy cập tệp properties.html từ xa bằng cách nhập URL sau vào trình duyệt web:
+http://<Host>\Windchill\properties.html
+
+[11] Bài thực hành 2: Duyệt properties.html
+------------------------------------------------------------
+[Image]
+Trong bài thực hành này, bạn sẽ khám phá một số thuộc tính có trong tệp properties.html.
+Nhiệm vụ 1: Mở tệp properties.html và xác định một số thuộc tính mà tệp chứa
+Nhiều bài viết của PTC Customer Support và chủ đề trong Windchill Help Center nêu rõ khi nào cần thay đổi một thuộc tính liên quan đến một sự cố hoặc tính năng cụ thể.
+1. Trong Chrome, truy cập http://ptc-training.ptc.com:8181/Windchill/properties.html.
+2. Nếu cần, đăng nhập với tên người dùng wcadmin và mật khẩu wcadmin.
+
+URL này khả dụng khi Windchill Method Server không chạy. Tuy nhiên, máy chủ web phải đang chạy thì mới truy cập được bằng URL.
+
+Nếu máy chủ web ngừng hoạt động, bạn có thể tìm tệp properties.html trên hệ thống tệp tại [Windchill Home]/codebase/properties.html.
+
+Có hơn 1.000 thuộc tính Windchill. Bạn không cần biết hết, nhưng cần biết cách tìm những thuộc tính mình cần. Bạn sẽ duyệt qua một vài ví dụ.
+3. Trong Chrome, tìm kiếm wt.access.enforce.
+
+Nhấn Ctrl-F để mở ô tìm kiếm trong Chrome.
+
+Thuộc tính này hữu ích nếu bạn đã cấu hình sai quyền Windchill khiến quản trị viên bị khóa khỏi các tính năng cần thiết để sửa lỗi cấu hình. Đặt thuộc tính này thành false sẽ tắt kiểm soát truy cập để bạn có thể sửa lại cấu hình.
+4. Trong Chrome, tìm kiếm .verbose.
+5. Có hơn 50 thuộc tính verbose. Hãy xem lướt qua một vài thuộc tính.
+
+Mỗi thuộc tính verbose, nếu được đặt thành true, sẽ ghi thêm thông tin vào nhật ký. Chức năng này có thể hữu ích khi khắc phục sự cố. Tuy nhiên, để các thuộc tính verbose ở giá trị true có thể tạo ra rất nhiều thông điệp nhật ký, chiếm dung lượng đĩa và làm giảm hiệu năng Windchill.
+
+Các thuộc tính verbose chỉ nên được đặt thành true có chủ đích, trong thời gian ngắn, khi khắc phục sự cố. Ví dụ, nếu bạn gặp sự cố khi chạy quy trình làm việc (workflow), bạn có thể đặt wt.workflow.engine.verbose thành true trong khi xử lý sự cố đó.
+6. Trong Chrome, tìm kiếm wt.cache.size.
+
+Các thuộc tính kích thước bộ nhớ đệm (cache) hữu ích cho việc tinh chỉnh hiệu năng Windchill. Nếu một cache cụ thể báo cáo quá nhiều lần trượt cache (cache miss), bạn có thể tăng kích thước để cải thiện hiệu năng. Nếu không có lần trượt cache nào, bạn có thể giảm kích thước để tiết kiệm bộ nhớ hệ thống, rút ngắn thời gian khởi động Windchill Method Server và cải thiện hiệu năng.
+7. Trong Chrome, tìm kiếm wt.fv.revaultQuerySize.
+8. Kết quả đầu tiên nằm trong phần mô tả của một thuộc tính khác. Hãy chuyển đến kết quả thứ hai để xem thuộc tính wt.fv.revaultQuerySize.
+9. Đọc phần mô tả của thuộc tính.
+10. Đóng Google Chrome.
+Trong bài thực hành này, bạn đã khám phá một số thuộc tính có trong tệp properties.html.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[12] Tệp site.xconf
+------------------------------------------------------------
+[Image]
+PTC không khuyến nghị dùng trình soạn thảo văn bản để chỉnh sửa từng tệp thuộc tính Windchill nhằm quản lý các thiết lập thuộc tính của site. Thay vào đó, theo mặc định, mọi thay đổi ở cấp site đối với các tệp thuộc tính được duy trì trong tệp site.xconf nằm trong thư mục cài đặt Windchill. Bạn dùng các tiện ích Windchill để cập nhật tệp site.xconf rồi lan truyền (propagate) các thay đổi tới các tệp thuộc tính.
+Việc thay đổi thuộc tính thông qua các tiện ích Windchill được cung cấp luôn cập nhật tệp site.xconf. Sau đó Windchill lan truyền các thay đổi tới các tệp thuộc tính bằng tệp site.xconf và các tệp xconf mà nó duy trì.
+Mỗi khi bạn thay đổi một thiết lập thuộc tính bằng xconfmanager hoặc JMX client, Windchill tạo bản sao lưu của tất cả các tệp xconf và tệp thuộc tính đã được cập nhật trong thư mục .xconf-backup tại nơi cài đặt Windchill.
+Lưu ý: Windchill sử dụng tệp xconf.dtd để xác thực tất cả các phần tử trong mọi tệp xconf mà nó dùng, bao gồm cả tệp site.xconf.
+
+[13] Các máy khách JMX
+------------------------------------------------------------
+[Image]
+Java Management Extensions (JMX) cung cấp nền tảng để quản lý và giám sát các ứng dụng Java, chẳng hạn như Windchill, thông qua Java Management Beans (MBeans). Windchill có bộ MBean riêng được dùng để quản lý và giám sát ứng dụng.
+JMX cho phép quản trị viên hệ thống giám sát và quản lý các khía cạnh của ứng dụng Windchill mà chỉ Java Virtual Machine (JVM) biết. Ví dụ, bạn có thể dùng JMX để:
+- kiểm soát cách gửi thông báo
+- chỉnh sửa thuộc tính
+- gửi email và xem các tệp nhật ký
+- khởi động và dừng các máy chủ Windchill
+Bạn có thể dùng bất kỳ JMX client nào để giám sát các MBean của Windchill.
+JConsole được đóng gói cùng Java Software Development Kit (SDK). JConsole dùng một cây để hiển thị các MBean, cho phép bạn duyệt tới MBean cần quan tâm. Sau khi JConsole được khởi động, nó cung cấp danh sách các tiến trình Java đang chạy trên cùng máy cho ID người dùng hiện tại đã được cấu hình để cho phép kết nối JMX cục bộ. Bạn cũng có thể cấu hình JConsole để làm việc với các máy chủ từ xa.
+VisualVM được thiết kế là một công cụ khắc phục sự cố Java hoàn chỉnh. Nó chứa các plug-in được tích hợp tốt, cung cấp phiên bản cải tiến của tab MBean trong JConsole và có thể nhúng bất kỳ plug-in JConsole nào. VisualVM được đóng gói cùng SDK, bắt đầu từ Java 6, Update 7.
+JManage cung cấp giao diện máy khách HTML cho JMX. Nó cho phép bạn đánh dấu (bookmark) các khía cạnh mà bạn thấy quan trọng để quay lại sau.
+Ngoài ra, còn có nhiều JMX client khác mà bạn có thể sử dụng. Bạn có thể tìm hiểu thêm thông tin bằng cách tìm kiếm trên Internet về các JMX client.
+
+[14] Khởi động JConsole
+------------------------------------------------------------
+[Image]
+Có hai cách để khởi động JConsole.
+Lệnh Java | Bạn có thể khởi động JConsole bằng lệnh Java chuẩn, jconsole.exe. Lệnh này thường được đưa vào các lối tắt Windchill mặc định. Khi bạn khởi động JConsole bằng lệnh Java, nó hỏi bạn muốn kết nối tới tiến trình nào. Nó liệt kê tất cả các tiến trình Java cục bộ do JVM quản lý và cũng cho phép bạn kết nối tới các tiến trình từ xa. Tuy nhiên, cách này không phải lúc nào cũng dùng được để kết nối tới Windchill vì: - nếu Windchill chạy dưới dạng dịch vụ (service), nó có thể không chạy bằng cùng người dùng đã đăng nhập vào hệ điều hành. Trong trường hợp này, các tiến trình Windchill cục bộ có thể không được liệt kê. - Các bản cài đặt Windchill được cấu hình để cấm truy cập JMX từ xa theo mặc định. Bạn có thể dùng tiện ích Windchill Configuration Assistant (WCA) để bật quyền truy cập này. - Nếu Windchill chạy dưới dạng ứng dụng, các tiến trình Method Server và Server Manager được liệt kê trong danh sách Local Process. Bạn có thể chọn một tiến trình và nhấp Connect.
+Tiện ích windchill wt.util.jmx.SMJconsole | Bạn có thể dùng tiện ích windchill wt.util.jmx.SMJconsole để kết nối JConsole tới Windchill từ máy cục bộ trên tất cả các instance Windchill. Cách này hữu ích khi jconsole.exe không thể kết nối vì những lý do nêu trên. Lưu ý: Đây là trường hợp trong máy ảo (VM) của bạn. Lệnh jconsole.exe sẽ không hoạt động. Tiện ích SMJconsole kết nối JConsole tới Server Manager. Từ Server Manager, bạn có thể điều hướng tới com.ptc > Method Servers, rồi tới bất kỳ Method Server nào đang chạy trong JVM.
+
+[15] Dùng JConsole để sửa đổi giá trị thuộc tính
+------------------------------------------------------------
+[Image]
+Bạn có thể thay đổi giá trị của một thuộc tính trong tệp thuộc tính bằng JConsole theo các bước sau:
+1. Chạy tệp JConsole.exe nằm trong thư mục lối tắt Windchill.
+2. Nếu bạn truy cập máy cục bộ, hãy chọn kết nối của bạn. Nếu bạn truy cập máy từ xa, hãy chỉ định tên máy chủ (hostname) và số cổng của máy từ xa.
+3. Chọn tab MBeans.
+4. Mở rộng com.ptc của Method Server.
+Lưu ý: Nếu bạn kết nối tới Server Manager bằng SMJConsole, đường dẫn là com.ptc > Method Servers > MethodServer.[processID] > com.ptc. Tuy nhiên, nếu bạn dùng JConsole và kết nối trực tiếp tới Method Server thay vì Server Manager, thì chỉ là com.ptc.
+5. Mở rộng MBean PropertiesManager.
+6. Duyệt tới và chọn tệp thuộc tính bạn muốn sửa đổi.
+7. Chọn nút Operations.
+8. Xác minh giá trị hiện tại của thuộc tính bằng cách chỉ định tên thuộc tính rồi nhấp getProperty.
+9. Tìm nút setProperty.
+10. Nhập tên thuộc tính bạn muốn sửa đổi. Đảm bảo bạn nhập tên đúng như hiển thị trong tệp cấu hình.
+11. Nhập giá trị mới cho thuộc tính.
+12. Sau khi nhập tên và giá trị thuộc tính, nhấp setProperty.
+13. Khi đã hài lòng với các thay đổi, nhấp applyPendingChanges để áp dụng các thay đổi.
+Lưu ý: Các tệp thuộc tính được tạo lại sẽ đặt các thuộc tính hệ thống vào lần khởi động lại hệ thống tiếp theo.
+Lưu ý: Mặc dù bạn có thể dùng JConsole để quản lý thuộc tính, công cụ này không thường được dùng cho mục đích đó. xconfmanager được dùng phổ biến hơn. JConsole thường được dùng để thiết lập và nhận cảnh báo từ Windchill khi vượt các ngưỡng nhất định.
+
+[16] Bài thực hành 3: Quản lý thuộc tính Windchill bằng JConsole
+------------------------------------------------------------
+[Image]
+Các công cụ giám sát hệ thống của bạn cho thấy máy chủ Windchill đang dùng quá nhiều bộ nhớ trong các thao tác chuyển kho lưu trữ (revaulting), dẫn đến thu gom rác (garbage collection) quá nhiều và hiệu năng thấp.
+Để khắc phục tình trạng này, bạn sẽ giảm kích thước của mỗi nhóm vaulting (vaulting bucket). Bước này sẽ giảm mức sử dụng bộ nhớ, nhưng sẽ khiến thao tác revaulting mất nhiều thời gian hơn tổng thể.
+Nhiệm vụ 1: Truy xuất giá trị thuộc tính hiện có
+1. Trong Windchill Shell, nhập windchill wt.util.jmx.SMJconsole và nhấn Enter.
+2. Nhấp Insecure connection.
+
+Bước này là bắt buộc vì VM của bạn chưa được cấu hình để mã hóa giao tiếp JMX. Tuy nhiên, kết nối vẫn khá an toàn vì các kết nối JMX chỉ được chấp nhận từ máy cục bộ.
+3. Chọn tab MBeans để mở Windchill Managed Beans.
+4. Mở rộng nút com.ptc.
+5. Mở rộng MBean PropertiesManager để xem các tệp thuộc tính Windchill.
+6. Mở rộng nút codebase để xem tệp wt.properties.
+7. Mở rộng tệp wt.properties.
+8. Chọn nút Operations để xem chi tiết ở ngăn bên phải.
+
+Mọi thay đổi tệp thuộc tính đều ảnh hưởng đến cả Method Server và Server Manager. Thao tác này được gọi từ Server Manager, nhưng thay đổi sẽ ảnh hưởng đến Method Server.
+9. Ở bên phải nút getProperty, nhập wt.fv.revaultQuerySize vào trường propertyName.
+10. Nhấp getProperty để lấy giá trị thuộc tính hiện tại.
+
+Thuộc tính được đặt là 1.000 trong VM của bạn.
+11. Nhấp OK để đóng hộp thoại Operation return value.
+Nhiệm vụ 2: Đặt giá trị thuộc tính
+1. Bên cạnh nút setProperty, nhập wt.fv.revaultQuerySize vào trường propertyName.
+2. Nhập 250 vào trường propertyValue.
+3. Nhấp setProperty để đặt giá trị mới.
+
+Một hộp thoại xác nhận xuất hiện.
+4. Nhấp OK trong hộp thoại Info để xác nhận thông báo.
+5. Nhấp reviewPendingChanges để xem các thay đổi đang chờ.
+6. Nhấp OK.
+7. Nhấp applyPendingChanges để áp dụng các thay đổi.
+8. Nhấp OK trong hộp thoại Info để xác nhận thông báo.
+9. Ở bên phải nút getProperty, xác minh rằng wt.fv.revaultQuerySize vẫn là giá trị hiện có trong trường propertyName.
+10. Nhấp getProperty để hiển thị giá trị thuộc tính hiện tại.
+
+Thông báo xác nhận cho biết giá trị mới đã được đặt thành công.
+11. Nhấp OK.
+
+Giá trị đã đổi thành 250.
+12. Đóng JConsole và Windchill Shell.
+Các công cụ giám sát hệ thống của bạn cho thấy máy chủ Windchill đã dùng quá nhiều bộ nhớ trong các thao tác revaulting, dẫn đến thu gom rác (garbage collection) quá nhiều và hiệu năng thấp.
+Để khắc phục tình trạng này, bạn đã giảm kích thước của mỗi nhóm vaulting (vaulting bucket). Bước này sẽ giảm mức sử dụng bộ nhớ, nhưng sẽ khiến thao tác revaulting mất nhiều thời gian hơn tổng thể.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[17] Tiện ích xconfmanager
+------------------------------------------------------------
+[Image]
+xconfmanager là một tiện ích dòng lệnh mà bạn chạy để thêm, xóa hoặc sửa đổi các thuộc tính trong bất kỳ tệp thuộc tính Windchill nào.
+PTC khuyến nghị bạn không sửa trực tiếp các giá trị thuộc tính bằng công cụ soạn thảo văn bản. Thay vào đó, hãy dùng xconfmanager để sửa đổi các thuộc tính rồi lan truyền (propagate) các thay đổi tới các tệp thuộc tính.
+Các sửa đổi được thực hiện bằng xconfmanager được lưu trong tệp site.xconf dưới thư mục gốc Windchill (Windchill home) rồi được lan truyền tới tệp thuộc tính thực tế, chẳng hạn như tệp wt.properties.
+
+[18] xconfmanager: các tham số
+------------------------------------------------------------
+[Image]
+Trước khi thực thi lệnh xconfmanager, hãy dùng Windchill Shell để thiết lập môi trường. Để dùng shell, nhập lệnh windchill shell trên dòng lệnh và nhấn Enter. Sau đó nhập lệnh xconfmanager tại dấu nhắc lệnh và nhấn Enter.
+-s (--set)
+Xác định thuộc tính liên quan và chỉ định giá trị thuộc tính mới.
+-t (--target file)
+Chỉ định vị trí thư mục của tệp thuộc tính.
+-p (--propagate)
+Lan truyền các thay đổi được thực hiện trong các tệp xconf vào các tệp thuộc tính đang được sửa đổi và giữ cho các tệp xconf và tệp thuộc tính đồng bộ với nhau.
+-F (--force)
+Bỏ qua bộ nhớ đệm về các phụ thuộc giữa XCONF và tệp thuộc tính, và bỏ qua việc so sánh dấu thời gian mà thông thường nó thực hiện để xác định tệp thuộc tính nào cần được cập nhật.
+Dùng tùy chọn này sẽ lan truyền tất cả các thay đổi riêng của site tới các tệp thuộc tính.
+-d (--display)
+Hiển thị giá trị hiện tại của thuộc tính.
+-h (--help)
+Xem trợ giúp của xconfmanager.
+
+[19] xconfmanager: ví dụ
+------------------------------------------------------------
+[Image]
+Trong ví dụ này, lệnh xconfmanager sau đây, được dùng trên hệ thống Windows, đặt thuộc tính wt.fv.verbose thành giá trị true và lan truyền nó tới tệp wt.properties:
+xconfmanager -s wt.fv.verbose=true –p
+Cờ -s dùng để đặt giá trị và cờ -p dùng để lan truyền giá trị mới. Bạn không dùng cờ -t để chỉ định tệp đích wt.properties vì bạn chỉ đang sửa một giá trị thuộc tính hiện có.
+xconfmanager:
+1. tạo bản sao lưu của tệp site.xconf hiện tại.
+2. thêm phần tử thuộc tính cho wt.fv.verbose vào tệp site.xconf (thay thế mọi thiết lập thuộc tính hiện có trong tệp site.xconf).
+3. lan truyền thay đổi tới wt.properties.
+Lưu ý: Khi thêm một thuộc tính mới vào tệp thuộc tính, bạn phải chỉ định tham số -t. Nếu không, tham số này là tùy chọn.
+
+[20] xconfmanager: xác thực các thay đổi
+------------------------------------------------------------
+[Image]
+Bạn có thể dùng xconfmanager để xác thực các thay đổi.
+Dùng tham số -d trong lệnh xconfmanager để liệt kê thông tin về một hoặc nhiều thuộc tính. Các thay đổi đối với thuộc tính riêng của site được ghi lại trong site.xconf. Ví dụ, lệnh này hiển thị giá trị hiện tại của thuộc tính wt.fv.verbose:
+xconfmanager -d wt.fv.verbose
+Để chỉ định nhiều thuộc tính trong tham số, hãy phân tách các thuộc tính bằng dấu phẩy. Kết quả đầu ra bao gồm giá trị hiện tại của từng thuộc tính và vị trí các tệp nơi mỗi thuộc tính được đặt.
+Lưu ý: Bạn có thể cập nhật thủ công site.xconf rồi lan truyền chúng tới tệp thuộc tính đúng bằng tùy chọn xconfmanager -p.
+
+[21] Các thuộc tính do Windchill Configuration Assistant (WCA) quản lý
+------------------------------------------------------------
+[Image]
+Windchill Configuration Assistant (WCA) kiểm tra thông tin tài nguyên hệ thống của máy chủ nơi Windchill được cài đặt rồi đề xuất các giá trị cho thuộc tính Windchill để tận dụng tối đa bộ nhớ và tài nguyên CPU sẵn có. Bạn có thể dùng WCA để:
+- tính toán các giá trị được đề xuất cho các thuộc tính Windchill và các tùy chọn cấu hình Embedded Servlet Engine (Tomcat).
+- khôi phục các giá trị gốc đã được đặt trước khi trợ lý lan truyền các giá trị được đề xuất.
+Windchill Configuration Assistant (WCA) được dùng để tự động tinh chỉnh một số thuộc tính Windchill nhằm đạt hiệu năng tốt nhất. Bạn có thể chạy WCA ở chế độ tương tác, cho phép bạn chấp nhận hoặc ghi đè các giá trị được đề xuất. Bạn cũng có thể chạy WCA ở chế độ chỉ tính toán, trong đó nó chỉ tính các giá trị được đề xuất và không cập nhật bất kỳ tệp thuộc tính nào.
+Các giá trị thuộc tính của WCA được lưu trong một tệp XCONF riêng nằm tại <Windchill_Home>/utilities/wca/conf/windchill/windchillconfigurator.xconf, trong đó <Windchill_Home> là thư mục cài đặt Windchill. Để xem các thuộc tính do WCA đặt, hãy mở tệp XCONF trong một trình soạn thảo văn bản.
+Quá trình cài đặt WCA thêm phần tử ConfigurationRef vào tệp site.xconf. Điều này thiết lập liên kết giữa các giá trị thuộc tính do site quản lý và các giá trị được đặt do chạy WCA.
+Khi lan truyền các giá trị từ tệp site.xconf, tiện ích xconfmanager đặt các giá trị theo thứ tự chúng xuất hiện trong tệp site.xconf. Khi tham chiếu đến phần tử ConfigurationRef của WCA, nó đặt các giá trị được xác định trong tệp windchillconfigurator.xconf rồi chuyển sang phần tử tiếp theo trong tệp site.xconf.
+Nếu các thuộc tính bạn đặt thủ công qua tệp site.xconf trùng với các thuộc tính do WCA đặt, vị trí của thiết lập thủ công trong tệp site.xconf quyết định giá trị nào được đặt khi quá trình lan truyền tệp site.xconf hoàn tất:
+- Nếu thiết lập thuộc tính thủ công nằm sau phần tử ConfigurationRef của tệp windchillconfigurator.xconf, thì thiết lập thủ công sẽ ghi đè giá trị do WCA đặt.
+- Nếu thiết lập thuộc tính thủ công nằm trước phần tử ConfigurationRef của tệp windchillconfigurator.xconf, thì giá trị do WCA đặt sẽ ghi đè thiết lập thủ công.
+
+[22] Tạo tệp xconf tùy chỉnh
+------------------------------------------------------------
+[Image]
+Cách tốt nhất là tạo tệp xconf riêng của bạn, chẳng hạn mysettings.xconf, và liên kết nó vào cuối tệp site.xconf bằng phần tử ConfigurationRef. Khi đó các thiết lập tùy chỉnh của bạn được tách biệt khỏi tất cả các giá trị site.xconf hiện có. Với cách triển khai này, bạn có thể dễ dàng nhận biết và vô hiệu hóa các thay đổi của mình mà không ảnh hưởng đến các giá trị site.xconf khác.
+Để cập nhật một giá trị, hãy sửa giá trị đó trong tệp xconf tùy chỉnh bằng trình soạn thảo văn bản, rồi chạy lệnh xconfmanager -p để lan truyền các thay đổi.
+
+[23] Bài thực hành 4: Sửa đổi thuộc tính bằng xconfmanager
+------------------------------------------------------------
+[Image]
+Trong bài thực hành này, bạn sẽ đóng vai trò quản trị viên hệ thống và dùng tiện ích xconfmanager để sửa đổi các thuộc tính Windchill.
+Thuộc tính wt.fv.verbose kiểm soát việc có ghi nhật ký hoạt động lưu trữ tệp (file vaulting) của Windchill hay không. Bạn sẽ đặt thuộc tính này thành true để ghi nhật ký hoạt động file vaulting, sau đó đặt lại về thiết lập mặc định là false.
+Nhiệm vụ 1: Thực thi các lệnh bằng Windchill Shell
+1. Khởi động Windchill Shell (nếu cần).
+2. Nhập xconfmanager -d wt.home rồi nhấn Enter để xem thông tin thư mục gốc Windchill.
+3. Nhập xconfmanager -d wt.fv.revaultQuerySize.
+4. (Tùy chọn) Mở cả hai tệp được tham chiếu trong Notepad++ và đi tới các số dòng được tham chiếu.
+
+Tệp wt.properties.xconf chứa giá trị mặc định của thuộc tính: 1.000. Tuy nhiên, trong một bài thực hành trước, bạn đã dùng JMX để sửa thuộc tính này. Thao tác đó đã thêm mục vào tệp site.xconf, chứa giá trị thuộc tính riêng của site bạn. Tệp site.xconf hiển thị giá trị đã sửa: 250.
+5. Nhập xconfmanager -d wt.fv.verbose rồi nhấn Enter để xem giá trị của thuộc tính.
+6. Nhập xconfmanager -t codebase/wt.properties -s wt.fv.verbose=true -p rồi nhấn Enter để đặt và lan truyền giá trị của thuộc tính.
+
+Tiếp theo, bạn sẽ xác nhận thay đổi. Cờ -d liệt kê giá trị hiện tại của thuộc tính.
+7. Nhập xconfmanager -d wt.fv.verbose và nhấn Enter.
+
+Tiếp theo, bạn sẽ đặt lại giá trị của thuộc tính wt.fv.verbose về mặc định.
+8. Nhập xconfmanager --reset wt.fv.verbose -p.
+
+Lệnh này có hai dấu gạch ngang, không phải một dấu gạch ngang.
+9. Nhấn Enter để đặt lại thuộc tính về giá trị mặc định.
+10. Nhập xconfmanager -h rồi nhấn Enter để xem các lệnh của xconfmanager.
+11. Nhập exit rồi nhấn Enter để thoát.
+Trong bài thực hành này, bạn đã đóng vai trò quản trị viên hệ thống và dùng tiện ích xconfmanager để sửa đổi các thuộc tính Windchill.
+Thuộc tính wt.fv.verbose kiểm soát việc có ghi nhật ký hoạt động lưu trữ tệp (file vaulting) của Windchill hay không. Bạn đã đặt thuộc tính này thành true để ghi nhật ký hoạt động file vaulting, sau đó đặt lại về thiết lập mặc định là false.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[24] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Bạn sẽ dùng tham số xconfmanager nào để chỉ định vị trí thư mục của tệp mà bạn muốn sửa đổi thuộc tính?
+   ( ) -t
+   ( ) -s
+   ( ) -p
+   ( ) -h
+Q2: Windchill Shell làm gì?
+   ( ) Chỉnh sửa trực tiếp tệp site.xconf
+   ( ) Giám sát các ứng dụng Java bằng MBeans
+   ( ) Hiển thị giá trị thuộc tính Windchill trong trình duyệt
+   ( ) Thiết lập các biến môi trường cho các lệnh Windchill
+Q3: Tệp thuộc tính chính của Windchill, wt.properties, nằm ở đâu?
+   ( ) Trong thư mục Java Runtime Environment
+   ( ) Trong thư mục codebase của Windchill
+   ( ) Trong thư mục Programs
+   ( ) Trong thư mục .xconf-backup
+Q4: Cách dùng điển hình của JConsole trong quản lý Windchill là gì?
+   ( ) Thiết lập và nhận cảnh báo khi vượt ngưỡng
+   ( ) Cung cấp giao diện HTML
+   ( ) Lan truyền các thay đổi tới site.xconf
+   ( ) Chỉnh sửa trực tiếp các tệp thuộc tính
+Q5: Mục đích của việc tạo tệp xconf tùy chỉnh và liên kết nó với site.xconf là gì?
+   ( ) Để vô hiệu hóa Windchill Configuration Assistant
+   ( ) Để giữ các thiết lập tùy chỉnh tách biệt và dễ quản lý
+   ( ) Để cập nhật thư mục cài đặt Windchill
+   ( ) Để tự động ghi đè tất cả các thuộc tính Windchill
+
+
+======================================================================
+MODULE: 2: Quản lý tệp nhật ký và cảnh báo
+======================================================================
+
+
+[26] Mục tiêu
+------------------------------------------------------------
+Đến cuối phần này, bạn sẽ có thể:
+- Quản lý nhật ký máy chủ Windchill
+- Thiết lập cảnh báo cơ sở dữ liệu
+- Quản lý nhật ký máy chủ web
+
+[27] Giải thích cơ chế ghi nhật ký của Windchill
+------------------------------------------------------------
+[Image]
+Apache Log4j, một tiêu chuẩn mã nguồn mở, được dùng để đặt các câu lệnh ghi nhật ký vào ứng dụng Windchill.
+Với log4j, bạn có thể bật ghi nhật ký tại thời điểm chạy mà không cần sửa đổi tệp nhị phân của ứng dụng. Apache Log4j hiện được dùng làm cơ chế chính để quản lý và phát ra các thông điệp nhật ký của Windchill.
+Để xem mô tả các logger Windchill có sẵn (OOTB) tạo ra các mục trong tệp nhật ký, hãy xem tệp loggers.html trong thư mục Windchill/codebase.
+Các thiết lập thuộc tính ảnh hưởng đến việc ghi nhật ký của Windchill được lưu trong tệp wt.properties. Để biết thông tin về các thuộc tính này, hãy xem tệp properties.html trong thư mục Windchill/codebase.
+Các thiết lập thuộc tính bổ sung ảnh hưởng đến việc ghi nhật ký log4j nằm trong các tệp thuộc tính sau, đặt tại Windchill/codebase/WEB-INF:
+log4jMethodServer.properties
+Kiểm soát việc ghi nhật ký log4j của Method Server, bao gồm tất cả thông điệp của máy chủ Info*Engine khi một hoặc nhiều giải pháp Windchill được cài đặt.
+log4jServerManager.properties
+Kiểm soát việc ghi nhật ký log4j của Server Manager.
+log4jWebApp.properties
+Kiểm soát việc ghi nhật ký log4j cho các ứng dụng web Windchill chạy trong servlet engine.
+
+[28] Các thuộc tính nhật ký Windchill
+------------------------------------------------------------
+[Image]
+Tệp cấu hình wt.properties chứa các thuộc tính kiểm soát việc ghi nhật ký của Windchill. Hai thuộc tính này kiểm soát các thiết lập nhật ký chung:
+- wt.logs.enabled – công tắc để bật ghi nhật ký.
+- wt.logs.dir – chỉ thư mục nơi các tệp nhật ký được ghi.
+Tệp log4jMethodServer.properties xác định tên tệp chỉ định cấu hình log4j của Method Server. Tệp này nằm trong thư mục <Windchill>\codebase\WEB-INF.
+Lưu ý: Các thiết lập có sẵn (OOTB) cho Server Manager cũng khả dụng.
+
+[29] Đặt mức nhật ký Windchill
+------------------------------------------------------------
+[Image]
+Theo mặc định, Windchill chỉ lưu các sự kiện nhật ký ERROR và FATAL (trừ trường hợp cấu hình đã được mở rộng để xuất các sự kiện nhật ký khác) trong các tệp nhật ký Windchill. Do đó, bạn thường phải thay đổi cấu hình để xem các sự kiện nhật ký khác, chẳng hạn ALL, TRACE, DEBUG, INFO hoặc WARN.
+Bạn có thể bật một mức ghi nhật ký nhất định cho tất cả logger hoặc điều chỉnh mức ghi nhật ký ở mức cụ thể hơn. Bạn có thể truy cập liên kết Log Levels bằng cách nhấp Site > Utilities > Server Status. Từ trang Server Status, nhấp Monitoring Tools. Bạn có thể chọn một logger cụ thể từ trang Log Levels và xem hoặc cập nhật mức của logger.
+Bạn cũng có thể bật một mức ghi nhật ký nhất định cho tất cả logger. Bạn thực hiện việc này bằng cách tìm thuộc tính log4j.rootLogger trong tệp thuộc tính thích hợp và đổi giá trị hiện có thành giá trị mức ghi nhật ký mong muốn.
+Việc bật ghi nhật ký cho tất cả logger thường dẫn đến quá nhiều dữ liệu trong đầu ra nhật ký. Do đó, điều chỉnh mức ghi nhật ký ở cấp logger cụ thể hơn là cách tiếp cận tốt hơn. Để làm vậy, bạn có thể tìm tệp thuộc tính thích hợp và thêm dòng sau:
+log4j.logger.[TargetLoggerName]=[DesiredLogLevel]
+trong đó TargetLoggerName là tên của logger và DesiredLogLevel là mức nhật ký.
+Tiện ích dòng lệnh wt.util.jmx.SetLogLevel cũng cho phép bạn đặt hoặc đặt lại mức chi tiết (verbosity) của logger cho các logger được chỉ định trong các tiến trình máy chủ được chỉ định. Xem phần trợ giúp Windchill để biết thêm chi tiết về lệnh này.
+
+[30] Điền JMX-Administrators
+------------------------------------------------------------
+[Image]
+Tầng ứng dụng của Windchill có cơ chế thông báo tích hợp rất hữu ích cho quản trị viên. Cơ chế này có thể cho biết khi nào xảy ra lỗi hoặc khi nào vượt qua các ngưỡng hiệu năng nhất định.
+Địa chỉ email cho danh sách JMX-Administrators và tên máy chủ SMTP không được điền sẵn trong quá trình cài đặt. Bước này phải được thực hiện như một hoạt động sau cài đặt. PTC khuyến nghị dùng địa chỉ danh sách email cho các quản trị viên của bạn thay vì địa chỉ email của từng cá nhân trong mỗi thành phần Windchill.
+Để điền danh sách JMX-Administrators cho Server Manager và các Method Server trên một hệ thống cụ thể, bạn có thể dùng ant script dưới đây.
+Từ Windchill Shell, chuyển tới thư mục codebase của Windchill và nhập lệnh sau:
+ant -f modifyMBeanConfig.xml setEmailList -DemailAddresses="admin1@mycompany.com,admin2@mycompany.com,..."
+Ngoài ra, bạn có thể quản lý riêng từng danh sách JMX-Administrators thông qua giao diện MBean. Từ JConsole, duyệt tới Emailer, EmailLists, rồi tới MBean JMX-Administrators.
+Lưu ý: Bạn cũng có thể dùng Windchill Configuration Assistant (WCA) để thêm địa chỉ email vào tài khoản JMX-Administrator.
+
+[31] Bài thực hành 5: Điền JMX-Administrators
+------------------------------------------------------------
+[Image]
+Trong bài thực hành này, bạn sẽ đóng vai trò quản trị viên hệ thống và thêm một tên vào danh sách JMX-Administrators để được thông báo khi xảy ra lỗi hoặc khi vượt qua các ngưỡng hiệu năng nhất định.
+Nhiệm vụ 1: Dùng JConsole để điền danh sách JMX-Administrators
+1. Trong Windchill Shell, nhập windchill wt.util.jmx.SMJconsole và nhấn Enter.
+2. Nhấp Insecure connection.
+3. Chọn tab MBeans để truy cập các Windchill managed bean.
+4. Duyệt tới nút com.ptc > Emailer > EmailLists > JMX-Administrators.
+
+Đây là danh sách JMX Administrators của Server Manager. Để đặt danh sách cho Method Server, bạn sẽ duyệt tới com.ptc > MethodServers > MethodServer.[processID] > com.ptc > Emailer > EmailLists > JMX-Administrators. JMX administrators của Server Manager hoặc của Method Server không ảnh hưởng đến cả hai.
+5. Chọn nút Operations để xem chi tiết ở ngăn bên phải.
+6. Bên cạnh nút addAddresses, nhập wcadmin@ptc-training.ptc.com vào trường addressesToAdd.
+7. Nhấp addAddresses để thêm địa chỉ email vào danh sách, rồi nhấp OK trong hộp thoại xác nhận.
+8. Xác minh thay đổi bằng cách chọn nút Attributes để xem toàn bộ danh sách JMX-Administrators.
+Nhiệm vụ 2: Lưu thông tin
+Mọi thông tin đã được cập nhật chỉ có hiệu lực trong phiên hiện tại của máy chủ Windchill. Sau khi bạn khởi động lại Windchill, địa chỉ email sẽ bị xóa. Để lưu thông tin vĩnh viễn, bạn phải truy cập nút Loader và lưu địa chỉ email vừa thêm.
+1. Mở rộng nút Loader.
+2. Chọn Operations.
+3. Ở ngăn bên phải, nhấp Save, rồi nhấp OK trong hộp thoại Info.
+4. Đóng JConsole và Windchill Shell.
+Trong bài thực hành này, bạn đã đóng vai trò quản trị viên hệ thống và thêm một tên vào danh sách JMX-Administrators để được thông báo khi xảy ra lỗi hoặc khi vượt qua các ngưỡng hiệu năng nhất định.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[32] Xem các tệp nhật ký Windchill
+------------------------------------------------------------
+[Image]
+Các tệp nhật ký Windchill được lưu trong thư mục logs, dưới thư mục cài đặt Windchill. Tệp nhật ký quan trọng nhất là của Method Server.
+Bạn có thể dùng ba cách sau để xem các tệp nhật ký:
+- một trình soạn thảo văn bản
+- Log File Viewer
+- một JMX Client, chẳng hạn JConsole
+Trình soạn thảo văn bản và Log File Viewer thường được dùng để xem các tệp nhật ký. Log File Viewer có một số ưu điểm so với trình soạn thảo văn bản thông thường, bao gồm tìm kiếm và tô sáng một số từ khóa trong các tệp nhật ký, cũng như truy cập từ xa tới các tệp nhật ký.
+Bạn có thể truy cập Log File Viewer từ trang Utilities cấp Site. Nhấp vào trang Server Status rồi chọn liên kết Monitoring Tools.
+Theo mặc định, Windchill tự động xóa các tệp nhật ký chưa được mở sau 15 ngày. Việc này được thực hiện thông qua LogsDirViewer Mbean, và thời gian này có thể cấu hình được.
+Lưu ý: Mặc dù bạn có thể dùng JMX client như JConsole để xem và quản lý các tệp nhật ký, công cụ này thường được dùng hơn để thiết lập cảnh báo thông báo trong hệ thống Windchill.
+
+[33] Bài thực hành 6: Xem tệp nhật ký Windchill bằng Log File Viewer
+------------------------------------------------------------
+[Image]
+Trong bài thực hành này, bạn sẽ đóng vai trò quản trị viên hệ thống và dùng Log File Viewer để xem các tệp nhật ký Windchill.
+Nhiệm vụ 1: Xem các tệp nhật ký Windchill
+1. Mở Google Chrome.
+2. Đăng nhập Windchill với tư cách quản trị viên site (wcadmin/wcadmin).
+3. Duyệt tới Site > Utilities.
+4. Trong System Administration, nhấp liên kết Server Status.
+
+Trang Server Status hiển thị các thống kê quan trọng về hệ thống Windchill, chẳng hạn mức sử dụng CPU và bộ nhớ.
+5. Nhấp liên kết Monitoring Tools ở góc trên bên phải của trang.
+6. Chọn Log File Viewer.
+
+Trước tiên, bạn muốn xem các nhật ký Windchill Server.
+7. Chọn hộp kiểm wt.logs.dir.
+8. Nhấp OK để liệt kê tất cả các tệp nhật ký trong thư mục nhật ký.
+
+Hệ thống trả về tất cả các tệp nhật ký. Bạn sẽ tinh chỉnh tiêu chí tìm kiếm và thêm mẫu tên tệp. Bạn chỉ muốn hiển thị các nhật ký Method Server.
+9. Trong trường Filename Pattern, nhập MethodServer.
+10. Chọn Starts With.
+11. Nhấp OK để bắt đầu tìm kiếm các tên tệp bắt đầu bằng chuỗi "MethodServer".
+
+Bạn có thể tìm kiếm bên trong các tệp nhật ký. Bạn sẽ chỉ định một từ khóa tìm kiếm có thể tồn tại trong các tệp nhật ký Method Server.
+12. Trong trường Content Search String, nhập error.
+13. Nhấp OK để bắt đầu tìm kiếm nội dung.
+
+Hệ thống mở tất cả các tệp nhật ký có chứa từ khóa "error". Bạn sẽ chỉ định một từ khóa khác.
+14. Chọn giá trị hiện có trong trường Content Search String.
+15. Nhập failed vào trường Content Search String và nhấp OK để bắt đầu tìm kiếm từ khóa "failed".
+16. Chọn hộp kiểm Highlight Matches và nhấp OK để tô sáng từ khóa "matches".
+
+Lưu ý rằng các từ khóa giờ đã được tô sáng và hiển thị rõ.
+17. Cuộn xuống để xem thêm thông tin.
+18. Đóng Log File Viewer và Google Chrome.
+Trong bài thực hành này, bạn đã đóng vai trò quản trị viên hệ thống và dùng Log File Viewer để xem các tệp nhật ký Windchill.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[34] Quản lý tệp nhật ký bằng JConsole
+------------------------------------------------------------
+[Image]
+Bạn có thể dùng nút LogsDirViewers để xem và gửi email các nhật ký.
+Từ JConsole, hoàn thành các bước sau để gửi email tất cả nhật ký trong thư mục nhật ký hệ thống Windchill:
+1. Khởi động JConsole và chọn kết nối cho Windchill method manager.
+2. Chọn com.ptc từ cây.
+3. Mở nút LogsDirViewers.
+4. Chọn wt.logs.dir.
+5. Chọn tab Operations.
+Để gửi email tất cả các tệp nhật ký, trước tiên hãy tìm nút emailFiles. Sau đó nhập địa chỉ người nhận và thông tin chủ đề rồi nhấp emailFiles.
+Nút refresh tạo một MBean đại diện cho từng tệp nhật ký được lưu trong thư mục nhật ký Windchill. Sau đó bạn có thể chọn từng tệp nhật ký riêng lẻ và thực hiện nhiều thao tác khác nhau, chẳng hạn gửi email hoặc xem.
+
+[35] Bài thực hành 7: Quản lý nhật ký Windchill bằng JConsole
+------------------------------------------------------------
+[Image]
+Trong bài thực hành này, bạn sẽ đóng vai trò quản trị viên hệ thống và dùng JConsole để xem và quản lý các tệp nhật ký Windchill.
+Nhiệm vụ 1: Xem thư mục nhật ký Windchill và các tệp nhật ký
+1. Trong Windchill Shell, nhập windchill wt.util.jmx.SMJconsole và nhấn Enter.
+2. Nhấp Insecure connection.
+3. Chọn tab MBeans để truy cập các Windchill managed bean.
+4. Chọn com.ptc > LogsDirViewers > wt.logs.dir > Attributes để xem thông tin đường dẫn thư mục nhật ký Windchill.
+
+Server Manager và Method Server dùng chung thư mục nhật ký, nên bạn có thể xem chúng từ bất kỳ tiến trình JMX nào.
+5. Chọn nút Operations để xem chi tiết ở ngăn bên phải.
+6. Ở ngăn bên phải, nhấp nút refresh để hiển thị từng tệp nhật ký từ thư mục nhật ký trong ngăn bên trái.
+7. Nhấp OK trong hộp thoại info.
+
+Phóng to cửa sổ JConsole và nới rộng ngăn bên trái.
+8. Mở rộng tệp log4j Method Server đầu tiên.
+
+Bạn có thể cần cuộn xuống. Có rất nhiều nhật ký BackgroundMethodServer cũ trước nhật ký MethodServer đầu tiên.
+9. Chọn nút Operations bên dưới tệp nhật ký Method Server.
+10. Trong ngăn bên phải, nhấp vào thao tác viewFile đầu tiên để mở tệp.
+11. Nhấp OK để đóng tệp nhật ký Method Server.
+12. Đóng JConsole và Windchill Shell.
+Trong bài thực hành này, bạn đã đảm nhận vai trò quản trị viên hệ thống và sử dụng JConsole để xem và quản lý các tệp nhật ký (log) của Windchill.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[36] Báo cáo lỗi hệ thống
+------------------------------------------------------------
+[Image]
+Windchill có các khả năng báo cáo lỗi hệ thống giúp người dùng dễ dàng chuyển tiếp báo cáo lỗi và dữ liệu liên quan đến quản trị viên site. Dữ liệu được chuyển tiếp giúp quản trị viên dễ dàng xác định vị trí các mục nhật ký hỗ trợ quá trình gỡ lỗi.
+Người dùng Windchill có thể dễ dàng chuyển tiếp báo cáo lỗi đến quản trị viên site. Người dùng Windchill có thể chuyển tiếp báo cáo lỗi đến quản trị viên site bằng cách thực hiện các bước sau:
+1. Trang báo cáo lỗi có một liên kết mail-to.
+2. Email được tạo ra sẽ được gửi đến tài khoản email đã được cấu hình cho quản trị viên JMX của Windchill.
+3. Tiêu đề email chứa một ID liên kết duy nhất chuỗi email với lần xuất hiện của lỗi được báo cáo.
+Quản trị viên site Windchill có thể dễ dàng tìm các mục bản ghi nhật ký liên quan trực tiếp đến lỗi được báo cáo hơn. Sau đây là một số phương pháp để tìm các mục nhật ký liên quan đến lỗi được báo cáo:
+- Báo cáo lỗi được chuyển tiếp bao gồm ID yêu cầu servlet (servlet request ID) của thao tác bị lỗi. ID yêu cầu được hiển thị dưới dạng liên kết trong trình quản lý nhật ký sự kiện (event log manager) của Windchill, cho phép quản trị viên chuyển ngay đến mục liên quan.
+- Dữ liệu trong nhật ký sự kiện, cùng với ID yêu cầu servlet, cho phép quản trị viên truy cập nhật ký thích hợp. Nhật ký liên kết trực tiếp quản trị viên đến mục nhật ký liên quan cho lần xuất hiện cụ thể của lỗi được báo cáo. Bạn không phải tìm kiếm trong tệp nhật ký và cố gắng đối chiếu dữ liệu được ghi với người dùng và thời điểm xảy ra lỗi được báo cáo.
+- Bạn có thể dùng một thiết lập cấu hình site để ngăn người dùng xem stack trace trong các lỗi được báo cáo. Để tắt việc đưa stack trace vào, hãy đặt thuộc tính wt.servlet.errorPage.omitStackTrace trong wt.properties thành true.
+- Dữ liệu stack trace vẫn khả dụng cho quản trị viên nếu người dùng chuyển tiếp báo cáo lỗi.
+
+[37] Sử dụng trang persisted log events
+------------------------------------------------------------
+[Image]
+Nếu người dùng cuối nhấp Send trên email báo lỗi người dùng cuối đã được soạn sẵn, các quản trị viên được liệt kê trong trường To sẽ nhận được email. Email nhận được chứa các thông tin sau:
+- tiêu đề email chứa Windchill Error! Servlet request id: theo sau là ID.
+- nội dung email chứa một URL đến trang báo cáo lỗi người dùng. Trang báo cáo này chứa tiêu đề.
+Sử dụng URL được cung cấp trong nội dung email để mở trang Persisted Log Events. Nếu URL được hiển thị dưới dạng liên kết, bạn có thể nhấp vào liên kết để mở trang. Nếu không phải là liên kết, hãy sao chép URL từ email và dán vào trường địa chỉ của trình duyệt.
+Trang Persisted Log Events chứa các loại thông tin sau:
+- Thông tin chung về lỗi người dùng, bao gồm thời gian (age), mức độ nghiêm trọng, loại và ID yêu cầu servlet.
+- Nút OK có thể được dùng nếu bạn cập nhật chi tiết trong các trường nhập liệu. Nhấp OK sẽ thực thi lại truy vấn dựa trên các giá trị trong các trường. Kết quả truy vấn được hiển thị trong bảng.
+- Một liên kết đến Monitoring Tools.
+- Một bảng chứa các chi tiết cụ thể về lỗi. Các cột bao gồm thời gian, cấp độ, loại, JVM, liên kết đến chi tiết thông qua biểu tượng Details, và cột Synopsis.
+  - Nhấp vào biểu tượng Details sẽ mở trang Log Event Details.
+  - Cột Synopsis chứa stack trace liên quan đến lỗi.
+Trang Log Event Details cung cấp thêm thông tin truy vết. Bạn có thể chọn dấu thời gian của sự kiện nhật ký để xem phần liên quan của dữ liệu nhật ký chi tiết từ trang này.
+Từ trang Persisted Log Events, nhấp vào biểu tượng Details sẽ mở trang Log Event Details. Trang Log Event Details cung cấp thêm thông tin truy vết. Bạn có thể chọn dấu thời gian của sự kiện nhật ký để xem phần liên quan của dữ liệu nhật ký chi tiết từ trang này.
+Nhấp vào liên kết Log Event Timestamp từ trang Log Event Details để mở trang Log File Viewer. Khi trang này mở ra, các thông tin liên quan được liệt kê trong các trường, và chi tiết từ tệp nhật ký đã xác định được hiển thị.
+Nhấp vào liên kết được đánh dấu sẽ mở tệp nhật ký và định vị trình xem để bạn có thể xem lần xuất hiện đầu tiên của dấu thời gian sự kiện nhật ký. Sau khi điều tra nơi xảy ra lỗi, bạn có thể quyết định cần thực hiện hành động nào.
+
+[38] Các hành động quản trị sau khi nhận báo cáo lỗi
+------------------------------------------------------------
+[Image]
+Khi bạn nhận được email từ người dùng cuối báo cáo các lỗi mà họ gặp phải, bạn nên có một tập hợp các hành động do site định nghĩa để phối hợp với người dùng khắc phục sự cố và chẩn đoán nguyên nhân gây ra lỗi.
+PTC khuyến nghị bạn đưa vào các hành động sau:
+- Xác nhận đã nhận được email.
+- Theo các liên kết trong tập hợp các trang để chuyển đến vị trí trong tệp nhật ký nơi lỗi được ghi lại và cố gắng xác định nguyên nhân của lỗi.
+- Nếu bạn có thể khắc phục sự cố, hãy thông báo cho người dùng về cách khắc phục.
+- Nếu bạn không thể xác định nguyên nhân của lỗi bằng thông tin được cung cấp qua các liên kết, hãy dùng bất kỳ công cụ nào khác mà site của bạn có để nghiên cứu thêm về nguyên nhân của lỗi.
+- Nếu bạn xác định rằng lỗi liên quan đến sự cố trong ứng dụng Windchill tiêu chuẩn, hãy liên hệ PTC Technical Support.
+- Nếu lỗi đến từ mã tùy chỉnh, hãy liên hệ bộ phận hỗ trợ nội bộ của bạn để tìm cách khắc phục.
+- Nếu bạn cần trợ giúp để xác định nguyên nhân của lỗi, hãy liên hệ PTC Technical Support.
+Các công cụ quản trị Windchill bao gồm:
+- System Configuration Collector
+- các công cụ giám sát (monitoring tools) có sẵn từ trang Server Status
+
+[39] System Configuration Collector
+------------------------------------------------------------
+Thu thập thông tin hệ thống
+ Các danh mục của System Configuration Collector (ví dụ)
+Tên | Mô tả
+Customization | Thu thập dữ liệu cho các vấn đề tùy biến, chẳng hạn như các vấn đề liên quan đến việc mở rộng hoặc thay đổi mã nguồn Windchill.
+Enterprise Systems / Integration | Thu thập dữ liệu cho các vấn đề liên quan đến ESI, chẳng hạn như lỗi hoặc sự cố khi xuất bản thông tin Part, BOM hoặc ECN đến các đích có thể là hệ thống ERP, vị trí tệp hoặc Message Oriented Middleware (MOM).
+File Vaulting and Content / Replication | Thu thập cấu hình site và vault, các quy tắc vaulting, bản ghi sao chép nội dung và bản ghi các thao tác đồng bộ hóa cache vault.
+General System Information | Thu thập thông tin cơ bản về Windchill và các ứng dụng của bên thứ ba, bao gồm các thiết lập thuộc tính của Windchill và theo từng site, nhật ký và giá trị MBean .
+Performance | Thu thập dữ liệu cho các vấn đề hiệu năng của Windchill và các ứng dụng của bên thứ ba, chẳng hạn như phản hồi truy vấn chậm, các vấn đề tối ưu hóa cơ sở dữ liệu và các vấn đề về thời gian yêu cầu.
+Các thành viên của nhóm System Administrators có thể thu thập thông tin cấu hình hệ thống và sau đó có thể gửi đến PTC Technical Support.
+Trang System Configuration Collector bao gồm:
+- Tab Collect System Information
+- Tab Send Saved System Information
+Từ tab Collect System Information, chọn thông tin cần thu thập bằng cách trước tiên chọn một hoặc nhiều danh mục thông tin từ bảng System Configuration Collector Categories.
+Ví dụ, giả sử có sự cố với các hàng đợi nền (background queue). Bạn đang làm việc với PTC Technical Support, và kỹ sư hỗ trợ yêu cầu bạn thu thập thông tin liên quan đến sự cố. Trong trường hợp này, có một danh mục Workflow and Queues mà bạn có thể chọn.
+Bạn có thể tạo một danh mục tùy chỉnh mới nếu các danh mục hiện có không đáp ứng nhu cầu của bạn. Trong quá trình thu thập, bạn phải chọn một trong các tùy chọn sau:
+- Thu thập thông tin, lưu thông tin cục bộ và gửi ngay thông tin đã thu thập.
+- Chỉ thu thập và lưu thông tin cục bộ.
+Nếu bạn quyết định lưu thông tin, bạn có thể gửi thông tin đã thu thập sau đó bằng tab Send Saved System Information.
+Thư mục System Configuration Collector thực tế là Windchill/utilities/SystemConfigurationCollector. Thông tin thu thập được lưu dưới thư mục đó. Ví dụ, thư mục con PTC_Logs chứa tất cả các tệp nhật ký Windchill đã được thu thập.
+Hãy đưa việc quản lý kích thước của thư mục System Configuration Collector vào các hoạt động bảo trì hàng tuần hoặc hàng tháng của bạn, tùy theo mức độ thường xuyên bạn sử dụng System Configuration Collector. PTC khuyến nghị giữ một bản sao của các tệp đã thu thập cho đến khi bạn giải quyết xong sự cố ban đầu khiến bạn phải thu thập thông tin. Sau khi sự cố được giải quyết, hãy dọn dẹp các thư mục và xóa các tệp liên quan.
+SCC chỉ có thể truy cập ở cấp site.
+
+[40] Windchill Performance Advisor
+------------------------------------------------------------
+[Image]
+Bạn có thể dùng tiện ích Windchill Performance Advisor để thu thập và gửi dữ liệu chẩn đoán đến PTC.
+Windchill Performance Advisor xác thực danh tính người dùng bằng Service Contract Number (SCN) và thông tin đăng nhập PTC. Sau đó bạn có thể cấu hình tiện ích để thu thập dữ liệu chẩn đoán định kỳ và gửi đến PTC. Bạn cũng có thể tải dữ liệu về máy cục bộ và xem lại trước khi gửi đến PTC.
+Tiện ích thu thập các loại dữ liệu sau:
+- Windchill System Information
+- License Reporting
+Windchill Performance Advisor mang lại các lợi ích sau:
+Khách hàng có thể dùng dữ liệu sử dụng giấy phép để đảm bảo tuân thủ các thỏa thuận sử dụng của PTC.
+Dữ liệu sử dụng giấy phép giúp khách hàng hiểu cách nhân viên của họ sử dụng các sản phẩm và dịch vụ của PTC:
+- tăng tính minh bạch của khách hàng đối với chi phí phần mềm
+- giúp khách hàng tối ưu hóa chi phí phần mềm và nhu cầu về tính năng
+Phân tích tùy biến giúp khách hàng xác định các thành phần của sản phẩm PTC đã bị thay đổi:
+- tạo điều kiện phát hiện và giải quyết chủ động các vấn đề hiệu năng
+- xác định mức độ dễ bị suy giảm hiệu năng của khách hàng
+Khách hàng sẽ nhận được khuyến nghị về mức tùy biến tối ưu cần thiết để tối đa hóa hiệu năng của sản phẩm PTC.
+
+[41] Quản trị lập chỉ mục
+------------------------------------------------------------
+[Image]
+Tiện ích Indexing Administration là một bảng cung cấp tổng quan về trạng thái chỉ mục, được phân loại theo kiểu. Tiện ích Indexing Administration có sẵn trên trang Utilities của ngữ cảnh Site:
+Các dạng xem bảng sau có sẵn:
+Các đối tượng Windchill có thể lập chỉ mục, được phân loại theo kiểu.
+- Processed—Số đối tượng đã được thêm thành công vào chỉ mục tìm kiếm của Windchill.
+- Remaining—Số đối tượng chưa được công cụ lập chỉ mục hàng loạt (bulk indexing tool) xử lý.
+- No Policy—Số đối tượng không được lập chỉ mục vì kiểu đối tượng không có chính sách lập chỉ mục liên kết.
+- Failed—Số đối tượng không thể lập chỉ mục do lỗi.
+- Total—Tổng số đối tượng cộng lại.
+Danh sách các đối tượng không được lập chỉ mục do lỗi:
+- Object Id—ID lập chỉ mục Solr của từng đối tượng.
+- Error Message—Thông báo lỗi tương ứng báo cáo sự cố.
+Di chuột qua thông báo lỗi để xem toàn bộ nội dung thông báo. Bạn cũng có thể xuất bảng để xem dễ dàng hơn.
+Danh sách các đối tượng không được lập chỉ mục vì kiểu đối tượng không có chính sách lập chỉ mục.
+- Object Id—ID lập chỉ mục Solr của từng đối tượng.
+Nếu một đối tượng không có chính sách lập chỉ mục, nó sẽ không được lập chỉ mục và không thể dùng với Windchill Index Search.
+Danh sách các đối tượng chứa nội dung (content holder) đã được lập chỉ mục, nhưng quá trình lập chỉ mục bị lỗi khi xử lý nội dung tệp. Thông báo lỗi tương ứng xuất hiện bên cạnh từng đối tượng.
+- Object Id—ID lập chỉ mục Solr của từng đối tượng.
+- Error Message—Thông báo lỗi tương ứng báo cáo sự cố.
+Di chuột qua thông báo lỗi để xem toàn bộ nội dung thông báo. Bạn cũng có thể xuất bảng để xem dễ dàng hơn.
+
+[42] SQL Server Log File Viewer
+------------------------------------------------------------
+[Image]
+Bạn có thể dùng Log File Viewer trong SQL Server Management Studio để truy cập thông tin về các lỗi và sự kiện được ghi lại trong các nhật ký sau:
+- Audit Collection
+- Data Collection
+- Database Mail
+- Job History
+- SQL Server
+- SQL Server Agent
+- Windows Events
+Để khởi chạy Log File Viewer:
+1. Trong Object Explorer, mở rộng nút của phiên bản (instance) mà bạn muốn xem các tệp nhật ký.
+2. Mở rộng nút Management .
+3. Nhấp chuột phải vào một tệp nhật ký trong SQL Server Logs và chọn View SQL Server Log.
+Lưu ý: Từ SQL Server 2012, bạn có thể dùng Registered Servers để xem các tệp nhật ký SQL Server từ các phiên bản SQL Server cục bộ hoặc từ xa.
+Lưu ý: Để truy cập các tệp nhật ký của các phiên bản SQL Server đang trực tuyến, bạn phải là thành viên của vai trò máy chủ cố định securityadmin, từ SQL Server Management Studio.
+
+[43] Thiết lập thông báo cảnh báo SQL Server
+------------------------------------------------------------
+[Image]
+Bạn có thể dùng SQL Server Management Studio để cấu hình thông báo cảnh báo của SQL Server.
+Để cấu hình Database Mail bằng trình hướng dẫn (wizard), hãy thực hiện các bước sau:
+1. Trong Object Explorer, mở rộng nút của phiên bản mà bạn muốn cấu hình Database Mail.
+2. Mở rộng nút Management.
+3. Nhấp chuột phải vào Database Mail, rồi nhấp Configure Database Mail.
+Database Mail Configuration Wizard cho phép bạn thực hiện các tác vụ sau:
+- Tạo hồ sơ email mới và chỉ định các tài khoản SMTP của hồ sơ đó.
+- Chỉ định bảo mật của hồ sơ.
+- Cấu hình các tham số hệ thống.
+Lưu ý: Để cấu hình Database Mail, bạn phải là thành viên của vai trò máy chủ cố định sysadmin. Để gửi Database Mail, bạn phải là thành viên của vai trò cơ sở dữ liệu DatabaseMailUserRole trong cơ sở dữ liệu msdb.
+
+[44] Giám sát cơ sở dữ liệu Oracle
+------------------------------------------------------------
+[Image]
+Các cảnh báo (alert) của Oracle giúp bạn giám sát cơ sở dữ liệu Oracle.
+Hầu hết các cảnh báo thông báo cho bạn khi vượt quá các ngưỡng số liệu (metric threshold) cụ thể. Với mỗi cảnh báo, bạn có thể đặt các giá trị ngưỡng nghiêm trọng (critical) và cảnh báo (warning). Các giá trị ngưỡng này được hiểu là các giá trị biên mà khi bị vượt quá sẽ cho thấy hệ thống đang ở trạng thái không mong muốn. Ví dụ, có thể coi là không mong muốn khi một tablespace đầy đến 97 phần trăm và cơ sở dữ liệu Oracle tạo ra cảnh báo critical.
+Bạn có thể dùng trang chủ cơ sở dữ liệu (database home page) để giám sát trạng thái và khối lượng công việc của cơ sở dữ liệu. Trang này cung cấp một nơi tập trung cho thông tin trạng thái chung của cơ sở dữ liệu và được cập nhật định kỳ. Các cảnh báo Oracle có sẵn trong phần Alerts và Related Alerts.
+
+[45] Thiết lập máy chủ thư cho cảnh báo Oracle
+------------------------------------------------------------
+[Image]
+Nhiều tổ chức CNTT yêu cầu gửi thông báo email (bao gồm thông báo email-đến-pager) cho các quản trị viên thích hợp khi phát hiện cảnh báo Oracle.
+Bước đầu tiên là thiết lập máy chủ thư. Dùng tài khoản super administrator của Enterprise Manager (EM), đăng nhập vào EM Console, nhấp liên kết Setup toàn cục ở trên cùng, rồi nhấp liên kết Notification Methods. Phần Mail Server của trang Notification Methods cho phép bạn xác định các thiết lập sau cho máy chủ thư:
+- Outgoing Mail Server
+- Mail Server Credentials
+- Identify Sender As
+- Sender’s Email Address
+Nếu có sự cố khi gửi, EM sẽ gửi thông tin về các sự cố đó đến địa chỉ email được chỉ định trong trường Sender's Email Address.
+Cuối cùng, để xác minh thiết lập hoạt động đúng, nhấp nút Test Mail Servers và đảm bảo một email từ Enterprise Manager đã được gửi đến địa chỉ được chỉ định trong trường Sender's Email Address.
+
+[46] Thiết lập thông báo cảnh báo Oracle trực tiếp
+------------------------------------------------------------
+[Image]
+Theo mặc định, các cảnh báo ở trạng thái critical, chẳng hạn như DB Down, Generic Alert Log Error Status và Tablespace Space Used, được thiết lập để gửi thông báo.
+Tuy nhiên, bạn phải thiết lập thông tin email của mình để nhận các thông báo này. Mỗi quản trị viên nên có tài khoản người dùng Enterprise Manager (EM) riêng. Sau khi được cấp tài khoản người dùng EM, hãy đăng nhập vào EM Console và tùy chỉnh các thiết lập thông báo của bạn như sau:
+1. Trong khu vực Preferences của console, chỉ định tất cả các địa chỉ email dùng để gửi thông báo cho bạn.
+2. Tiếp theo, bạn cần xác định lịch thông báo, tức lịch trực (on-call) của bạn. EM không gửi thông báo email nếu bạn chưa xác định lịch hoặc nếu có khoảng trống trong lịch.
+3. Bước cuối cùng là thiết lập Notification Rules. Notification Rules hướng dẫn EM gửi những thông báo nào khi phát hiện một số loại cảnh báo nhất định.
+Đăng ký nhận thông báo cho các quy tắc có sẵn (OOTB) phù hợp bằng cách chọn quy tắc và chọn hộp kiểm Subscribe. Nếu không có quy tắc định nghĩa sẵn nào đáp ứng yêu cầu của bạn, bạn có thể tạo quy tắc riêng cho các loại cảnh báo mà bạn quan tâm.
+
+[47] Đặt ngưỡng metric cho cảnh báo Oracle
+------------------------------------------------------------
+[Image]
+Oracle theo dõi các thống kê tích lũy về các segment và dịch vụ.
+Metric được định nghĩa là tốc độ thay đổi của một thống kê tích lũy nào đó. Các metric được tính toán và lưu trữ trong Automatic Workload Repository (AWR) bên trong Oracle và được hiển thị trên trang All Metrics. Bạn có thể xem trang này từ trang chủ Database bằng cách nhấp liên kết All Metrics.
+Cơ sở dữ liệu Oracle cung cấp một tập hợp các metric định nghĩa sẵn, một số trong đó có ngưỡng định nghĩa sẵn. Có thể có lúc bạn muốn đặt ngưỡng cho các metric khác hoặc thay đổi các thiết lập ngưỡng hiện có.
+Để đặt ngưỡng metric, hãy thực hiện các bước sau:
+1. Truy cập trang chủ Database.
+2. Dưới tiêu đề Related Links, nhấp Metric and Policy Settings.
+Trang Metric and Policy Settings xuất hiện. Trang này hiển thị các ngưỡng hiện có cho các metric và mọi hành động phản hồi đã được chỉ định.
+3. Để đặt hoặc sửa đổi ngưỡng cho một metric cụ thể, nhập giá trị vào trường Warning Threshold hoặc Critical Threshold của metric đó. Bạn cũng có thể nhấp biểu tượng Edit (hình bút chì) để truy cập các tùy chọn nâng cao hơn.
+
+[48] Quản lý nhật ký máy chủ web
+------------------------------------------------------------
+[Image]
+Nhật ký lỗi của máy chủ Apache là tệp nhật ký quan trọng nhất. Đây là nơi Apache httpd gửi thông tin chẩn đoán và ghi lại mọi lỗi gặp phải khi xử lý yêu cầu. Đây là nơi đầu tiên cần xem khi có sự cố khi khởi động máy chủ hoặc trong hoạt động của máy chủ, vì nó thường chứa chi tiết về điều gì đã xảy ra sai và cách khắc phục.
+Nhật ký lỗi thường được ghi vào một tệp, thường là error_log trên hệ thống UNIX và error.log trên Windows. Các tệp nhật ký nằm trong thư mục HTTPServer\logs.
+Ngoài nhật ký lỗi, bạn cũng có thể kiểm tra các nhật ký mod_jk để tìm thông báo lỗi liên quan đến các vấn đề về luồng (thread) hoặc các tệp jar bị thiếu hoặc lỗi thời.
+Tệp access.log ghi lại mọi yêu cầu của máy khách – bao gồm các yêu cầu tài nguyên tĩnh (ví dụ .gif, .class) và nội dung động (ví dụ JSP, HTML).
+Lưu ý: Bạn cũng có thể dùng Log File Viewer để xem các nhật ký của máy chủ web.
+
+[49] Thông tin tiến trình Java
+------------------------------------------------------------
+[Image]
+Nhấp liên kết Java Process Information để hiển thị một trang nơi bạn có thể xem thông tin trạng thái đã lưu trữ (persisted) của các tiến trình máy chủ trong lịch sử và đang hoạt động.
+Dùng trang này để tìm kiếm tiến trình. Ví dụ, bạn có thể xác định thông tin về một Method Server vừa ngừng hoạt động bằng cách nhấp OK để hiển thị danh sách các tiến trình gần đây.
+Nếu bạn không nhập khoảng thời gian, khoảng mặc định là ba ngày gần nhất.
+Để giới hạn tìm kiếm ở một máy chủ cụ thể, bạn có thể nhập chuỗi sau vào trường JVM:
+*@<hostname>
+Sau khi xác định một tiến trình từ danh sách hiển thị, nhấp vào liên kết tương ứng để hiển thị thông tin đã lưu trữ về tiến trình, chẳng hạn như các đối số JVM của tiến trình và nhiều biểu đồ chứa thông tin giống như những gì thấy trên trang Server Status đối với các tiến trình đang hoạt động.
+Lưu ý: Liên kết Monitoring Tools hiển thị một trang có các liên kết đến các công cụ giám sát bổ sung.
+
+[50] Báo cáo sử dụng máy khách
+------------------------------------------------------------
+[Image]
+Nhấp liên kết Client User-Agent Usage để hiển thị một bảng liệt kê những người dùng đã truy cập hệ thống trong một khoảng thời gian và tác nhân (agent) tương ứng đã được sử dụng. Các tác nhân bao gồm phiên bản trình duyệt và các plugin Java.
+
+[51] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Các tệp nhật ký của Windchill được lưu ở đâu?
+   ( ) thư mục Windchill/codebase/bin
+   ( ) thư mục Windchill/codebase/WEB-INF
+   ( ) thư mục Windchill/config/PTC_Logs
+   ( ) thư mục logs bên dưới thư mục cài đặt Windchill
+Q2: Bạn là quản trị viên Windchill đang khắc phục một sự cố lặp lại. Bạn muốn điều chỉnh mức ghi nhật ký (logging level) cho một logger cụ thể để thu thập thông tin chi tiết hơn mà không tạo ra quá nhiều dữ liệu không cần thiết trong đầu ra nhật ký.
+
+Cách tốt nhất để điều chỉnh mức ghi nhật ký chỉ cho một logger là gì?
+   ( ) Đặt log4j.rootLogger thành ALL trong tệp thuộc tính
+   ( ) Khởi động lại máy chủ và dùng Log File Viewer
+   ( ) Đổi wt.logs.enabled thành TRUE trong wt.properties
+   ( ) Chỉnh sửa tệp thuộc tính để thêm log4j.logger.[TargetLoggerName]=[DesiredLogLevel]
+Q3: Bạn được giao đảm bảo tuân thủ các thỏa thuận sử dụng phần mềm PTC cho tổ chức của mình. Bạn muốn dùng một công cụ cung cấp dữ liệu sử dụng giấy phép và giúp tối ưu hóa chi phí phần mềm.
+
+Bạn nên dùng tiện ích nào để thu thập và phân tích dữ liệu này?
+   ( ) System Configuration Collector
+   ( ) Windchill Performance Advisor
+   ( ) SQL Server Log File Viewer
+   ( ) Tiện ích Indexing Administration
+
+
+======================================================================
+MODULE: 3: Thiết lập môi trường máy khách
+======================================================================
+
+
+[53] Mục tiêu
+------------------------------------------------------------
+Đến cuối phần này, bạn sẽ có thể:
+- Cấu hình các thiết lập trình duyệt khác nhau
+- Cấu hình bộ nhớ cho Java applet
+- Xác định các yêu cầu của Creo View và tích hợp máy tính để bàn (desktop integration)
+- Chuẩn hóa trang chủ Windchill cho tất cả người dùng
+
+[54] Thiết lập trình duyệt web của bạn
+------------------------------------------------------------
+Phần mềm máy khách | Đi kèm (Bundled) | Windows | macOS 15.5+
+Firefox 142+ | Không | Có | Không
+Google Chrome 140+ | Không | Có | Không
+Microsoft Edge 140+ | Không | Có | Không
+Safari 18.6 | Không | Không | Có
+Để thiết lập đúng trình duyệt web của bạn, hãy đảm bảo sử dụng phiên bản trình duyệt và plug-in Java mà Windchill hỗ trợ. Các trình duyệt và plug-in được hỗ trợ được liệt kê trong PTC Release Advisor. Công cụ này liệt kê các tổ hợp nền tảng, hệ điều hành và sản phẩm của bên thứ ba được chứng nhận sử dụng với một bản phát hành trên hệ điều hành Windows và UNIX.
+Lưu ý: Nếu bạn đã bật Java Web Start bằng tiện ích Preference Management và chạy Windchill trên nền tảng UNIX, bạn có thể được nhắc chọn một ứng dụng trợ giúp (helper application) khi khởi chạy trình khám phá. Nếu vậy, hãy chọn javaws.
+
+[55] Sự can thiệp của trình chặn pop-up
+------------------------------------------------------------
+[Image]
+Nhiều trình duyệt web và ứng dụng của bên thứ ba có khả năng chặn cửa sổ bật lên (pop-up) để ngăn các pop-up không mong muốn mở ra trên máy cục bộ của bạn. Chức năng này có thể gây cản trở một số thao tác Windchill tự động mở cửa sổ mới, khiến bạn không thể hoàn thành một số chức năng, chẳng hạn như tải xuống nội dung đối tượng. Ví dụ, nếu bạn nhận được lỗi khi xem tệp nội dung của một tài liệu Windchill, bạn có thể phải sửa đổi các thiết lập chặn pop-up. Hãy tham khảo tài liệu của trình duyệt web để biết hướng dẫn cụ thể về cách chặn pop-up.
+
+[56] Thiết lập locale của trình duyệt
+------------------------------------------------------------
+Quốc gia | Mô tả ngôn ngữ vùng (Locale) | Ngôn ngữ Windchill | Giá trị Locale của Windchill
+Hoa Kỳ | Tiếng Anh | Tiếng Anh | en_US
+Vương quốc Anh | Tiếng Anh | Tiếng Anh | en_GB
+Nhật Bản | Tiếng Nhật | Tiếng Nhật | ja
+Đài Loan | Tiếng Trung phồn thể | Tiếng Trung | zh_TW
+Trung Quốc (CHND Trung Hoa) | Tiếng Trung giản thể | Tiếng Trung | zh_CN
+Hàn Quốc | Tiếng Hàn giản thể | Tiếng Hàn | ko
+Ý | Tiếng Ý | Tiếng Ý | it
+Pháp | Tiếng Pháp | Tiếng Pháp | fr
+Đức | Tiếng Đức | Tiếng Đức | de
+Tây Ban Nha | Tiếng Tây Ban Nha (Castilian) | Tiếng Tây Ban Nha | es
+Brazil | Tiếng Bồ Đào Nha (Brazil) | Tiếng Bồ Đào Nha (Brazil) | pt_BR
+Quốc gia | Mô tả ngôn ngữ vùng (Locale) | Ngôn ngữ Windchill | Giá trị Locale của Windchill
+Để đặt ngôn ngữ vùng (locale) cho trình duyệt, hãy làm theo hướng dẫn dành cho trình duyệt cụ thể của bạn.
+
+[57] Cấu hình ngôn ngữ người dùng
+------------------------------------------------------------
+[Image]
+Windchill cung cấp một cơ chế cho phép bạn đặt ngôn ngữ giao diện người dùng của hệ thống Windchill theo lựa chọn hoặc yêu cầu nghiệp vụ của bạn, bất kể ngôn ngữ được đặt trên trình duyệt.
+Với chức năng này, cùng một hệ thống có thể cung cấp giao diện người dùng bằng các ngôn ngữ khác nhau cho những người dùng khác nhau theo lựa chọn của họ. Để đặt ngôn ngữ giao diện, bạn có thể duyệt đến Quick Links > My Settings > Language Settings.
+
+[58] Cài đặt PTC Product View
+------------------------------------------------------------
+[Image]
+Windchill Visualization Services (WVS) chuyển đổi dữ liệu CAD, XML, tài liệu và các định dạng dữ liệu khác thành một định dạng tệp trung lập trong một quá trình gọi là xuất bản (publishing). Dữ liệu đã chuyển đổi và xuất bản được lưu dưới dạng một biểu diễn (representation).
+Các biểu diễn có thể được xem dưới dạng ảnh thu nhỏ (thumbnail) hiển thị trên các trang thông tin chi tiết của part và trong các danh sách khắp Windchill. Chọn một ảnh thu nhỏ sẽ khởi chạy PTC Product View, một công cụ xem và trực quan hóa dữ liệu, trong đó bạn có thể xem các tệp và thuộc tính liên quan đến ảnh thu nhỏ đã chọn và tạo chú thích cho dữ liệu. Bạn có thể tạo chú thích và đo khoảng cách giữa các phần tử khác nhau trong khung nhìn.
+Bạn phải tải xuống và cài đặt máy khách PTC Product View từ trang Software Downloads để sử dụng chức năng PTC Product View.
+
+[59] Cài đặt Windchill Desktop Integration (DTI)
+------------------------------------------------------------
+[Image]
+Bạn có thể cài đặt Windchill Desktop Integration (DTI) từ trang Software Downloads. Với Windchill Desktop Integration, bạn có thể truy cập và lưu các tài liệu Microsoft Word, bảng tính Microsoft Excel, bản trình bày Microsoft PowerPoint và các cuộc họp Microsoft Outlook được lưu trong Windchill mà không cần mở Windchill trong trình duyệt web.
+Các menu Windchill được chèn vào các sản phẩm MS Office và Windows File Explorer. Khi Windchill Desktop Integration được cài đặt trên máy tính của bạn, một thư mục hệ thống Windchill Documents mới xuất hiện trong trình duyệt thư mục Windows File Explorer, cho phép bạn duyệt đến các tệp mà bạn muốn truy cập trong Windchill.
+Khi Windchill Desktop Integration đã được cài đặt, bạn có thể truy cập các hành động Windchill bằng cách nhấp chuột phải vào một tệp MS Office từ Windows File Explorer hoặc màn hình nền của bạn.
+
+[60] Đặt site máy chủ tệp ưu tiên của bạn
+------------------------------------------------------------
+[Image]
+Các công ty đã thiết lập máy chủ tệp (file server) Windchill trong môi trường của họ và đã sao chép nội dung đến một hoặc nhiều máy chủ đó sẽ sử dụng nhiều site cho mục đích này.
+Nếu một trong các site được sao chép này thuận tiện nhất cho bạn sử dụng, bạn có thể đặt một site máy chủ tệp ưu tiên để truy cập nội dung đã sao chép và tải nội dung lên máy chủ ưu tiên.
+Nếu site được chỉ định không chứa nội dung, nội dung sẽ được tải xuống từ site chính. Nếu site ưu tiên của bạn là một site bản sao (replica site) cho việc tải lên, nội dung sẽ được tải lên (lưu đệm) vào site đó. Nếu không, nội dung được tải lên site chính và, tùy theo các thiết lập, được lưu trong cơ sở dữ liệu hoặc một cache vault.
+
+[61] Truy cập các tùy chọn Creo View WebGL Viewer
+------------------------------------------------------------
+[Image]
+Các trình duyệt web đang dần ngừng hỗ trợ plug-in. Google Chrome, Firefox và Microsoft Edge không còn hỗ trợ plug-in.
+Một cơ chế mới, WebGL, có thể được triển khai trong doanh nghiệp của bạn để xem các biểu diễn trong các ứng dụng như Thumbnail Navigator, Thumbnail Viewer và tab Visualization.
+Để mở hộp thoại Creo View WebGL Preferences, hãy chuyển đến tab Visualization và nhấn Shift+P trên bàn phím. Quản trị viên có thể cấu hình các thuộc tính bằng tệp wvs.properties. Các tùy chọn trình xem mặc định được áp dụng theo cấu hình wvs.properties ban đầu.
+Creo View WebGL Viewer là một trình xem 3D dựa trên JavaScript mà bạn có thể dùng để tải dữ liệu Creo View trong trình duyệt HTML. Nó dựa trên các API WebGL tiêu chuẩn, hỗ trợ các trình duyệt hiện đại trong ứng dụng máy tính để bàn và thiết bị di động. Creo View WebGL Viewer được dùng trong Embedded Browser UI cho Creo hoặc Windchill Workgroup Manager khi duyệt Windchill.
+Trình xem này được nhúng trong tab Visualization của Part Structure Browser, Manufacturing Associative Part Structure Browser và Operation Plan Browser.
+
+[62] Cấu hình trang chủ Windchill
+------------------------------------------------------------
+[Image]
+Quản trị viên có thể cấu hình một trang chủ Windchill tiêu chuẩn cho tất cả người dùng. Khi bạn đăng nhập với tư cách quản trị viên và truy cập trang chủ của mình, các tab sau có sẵn:
+Tab Private
+Đại diện cho các thiết lập của trang chủ riêng của bạn.
+Tab Public
+Cho phép bạn cấu hình một trang chủ tiêu chuẩn cho tất cả người dùng.
+Các thay đổi bạn thực hiện trên tab Public sẽ được áp dụng cho trang chủ của tất cả người dùng trên site của bạn, ngoại trừ những người dùng đã tự sửa đổi trang chủ của họ.
+Theo mặc định, trang chủ Windchill có ba bảng:
+- Tasks
+- Updates
+- Checked Out Work
+Bạn có thể dùng tab Customize ở góc trên bên phải của trang chủ để thêm các bảng bổ sung hoặc xóa các bảng hiện có. Bạn cũng có thể sắp xếp lại thứ tự hiển thị của các bảng này.
+Người dùng luôn có tùy chọn ghi đè trang chủ được cấu hình ban đầu để phù hợp nhất với môi trường làm việc của họ.
+
+[63] Bài thực hành 8: Cấu hình trang chủ Windchill cho tất cả người dùng
+------------------------------------------------------------
+[Image]
+Trong bài thực hành này, bạn sẽ đảm nhận vai trò quản trị viên hệ thống và chuẩn hóa trang chủ Windchill cho tất cả người dùng tại site của bạn. Cụ thể, bạn sẽ thêm hai bảng vào trang chủ Windchill.
+Nhiệm vụ 1: Thêm các bảng Discussions và Notebook vào trang chủ Windchill
+1. Nếu cần, mở Google Chrome và đăng nhập vào Windchill với tư cách quản trị viên Windchill (wcadmin/wcadmin).
+2. Nếu cần, nhấp Home để chuyển đến trang chủ của Administrator.
+3. Chọn tab Public để xem trang chủ công khai.
+4. Nhấp menu Customize để xem tất cả các bảng có sẵn.
+5. Chọn các hộp kiểm Discussions và Notebook.
+6. Bạn có thể thay đổi thứ tự các bảng bằng cách kéo tên các bảng dưới tab Public, nếu cần.
+7. Đóng trình duyệt để kết thúc phiên trình duyệt.
+Nhiệm vụ 2: Đăng nhập với tư cách người dùng và xác minh các thay đổi
+1. Mở Google Chrome.
+2. Nhấp Sign In.
+3. Đăng nhập với tên người dùng dbrown và mật khẩu ptc.
+4. Nhấp biểu tượng Home để truy cập trang chủ.
+Trang chủ Windchill mở ra. Lưu ý rằng các bảng My Discussions và My Notebook có sẵn theo mặc định.
+Trong bài thực hành này, bạn đã đảm nhận vai trò quản trị viên hệ thống và chuẩn hóa trang chủ Windchill cho tất cả người dùng tại site của bạn. Cụ thể, bạn đã thêm hai bảng vào trang chủ Windchill.
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[64] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Bạn có thể cài đặt Creo View từ trang nào?
+   ( ) Customization
+   ( ) Software Downloads
+   ( ) Home Page
+   ( ) Site Preferences
+Q2: Bạn được giao đảm bảo rằng người dùng trong tổ chức của bạn có thể làm việc với các tài liệu Microsoft Office được lưu trong Windchill trực tiếp từ Windows File Explorer, mà không cần mở Windchill trong trình duyệt. Bạn muốn các menu Windchill xuất hiện trong các sản phẩm MS Office và File Explorer.
+
+Bạn nên cài đặt phần mềm nào để đạt được sự tích hợp này?
+   ( ) PTC Release Advisor
+   ( ) Máy khách Creo View
+   ( ) Windchill Desktop Integration
+   ( ) WebGL Viewer
+
+
+======================================================================
+MODULE: Kết luận
+======================================================================
+
+
+[66] Tóm tắt
+------------------------------------------------------------
+Chúc mừng bạn đã hoàn thành khóa học Windchill: Monitor and Manage Properties!
+Trong khóa học này, bạn đã học các kỹ năng thiết yếu để quản lý các thuộc tính Windchill và các tiện ích quản trị hệ thống. Bạn đã khám phá các công cụ như Windchill Shell, JConsole và xconfmanager, đồng thời học cách quản lý các tệp nhật ký và cảnh báo, cũng như cách cấu hình môi trường máy khách của bạn.
+Xuyên suốt khóa học này, bạn đã có được một số kỹ năng và hiểu biết quan trọng:
+- Sửa đổi và phổ biến các thiết lập thuộc tính Windchill bằng xconfmanager và JConsole
+- Quản lý các tệp nhật ký Windchill và nhật ký máy chủ web
+- Quản trị lập chỉ mục và thiết lập cảnh báo cơ sở dữ liệu
+- Sử dụng các công cụ chẩn đoán như System Configuration Collector và Windchill Performance Advisor để khắc phục sự cố và tối ưu hiệu năng
+- Chuẩn hóa môi trường người dùng bằng cách cấu hình các thiết lập trình duyệt, tùy chọn ngôn ngữ và trang chủ Windchill cho tất cả người dùng
+Cảm ơn sự tận tâm của bạn trong việc làm chủ quản trị hệ thống Windchill! Thành tích của bạn trong khóa học này sẽ nâng cao đáng kể khả năng quản lý và hỗ trợ môi trường Windchill của tổ chức bạn một cách hiệu quả.
+[Image]

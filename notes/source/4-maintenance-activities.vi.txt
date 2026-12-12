@@ -1,0 +1,992 @@
+# Windchill: Hiểu về các hoạt động bảo trì (course 199)
+
+
+======================================================================
+MODULE: Giới thiệu
+======================================================================
+
+
+[1] Windchill: Hiểu về các hoạt động bảo trì
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Tài liệu hướng dẫn đào tạo và tài liệu liên quan của PTC Inc. và các công ty con (gọi chung là “PTC”) tuân theo luật bản quyền của Hoa Kỳ và các quốc gia khác.
+Không được sao chép bất kỳ phần nào của hướng dẫn hoặc tài liệu này dưới bất kỳ hình thức nào nếu không có sự cho phép của PTC.
+Sửa đổi lần cuối: Tháng 10 năm 2026
+
+[2] Về khóa học này
+------------------------------------------------------------
+Tổng quan khóa học Xác định các hoạt động hằng ngày, hằng tuần và hằng tháng thiết yếu cho việc quản trị Windchill thường xuyên. Ngoài ra, xác định các công cụ và phương pháp cần thiết để thực hiện các hoạt động này. Đối tượng học viên Khóa học này dành cho Quản trị viên hệ thống Windchill quan tâm hoặc cần hướng dẫn về điều chỉnh hiệu năng (tuning) và quy trình sao lưu Windchill. | Điều kiện tiên quyết của khóa học Học viên nên có: - Windchill: Overview Năng lực của khóa học - Tổng quan về giám sát hệ thống - Các tác vụ giám sát hệ thống hằng ngày - Các tác vụ giám sát hệ thống hằng tuần - Các tác vụ giám sát hệ thống hằng tháng
+Thông báo về bản dịch
+Các phiên bản dịch của khóa học này được thực hiện bằng trí tuệ nhân tạo. Điều này có thể dẫn đến những sai sót nhỏ trong văn bản dịch, thuật ngữ hoặc cách diễn đạt.
+Video minh họa
+Một video minh họa ngắn có sẵn ở cuối mỗi bài thực hành.
+Hãy hoàn thành từng bài thực hành trước, rồi dùng video để ôn lại hoặc làm rõ các bước.
+
+[3] Thiết lập môi trường đào tạo
+------------------------------------------------------------
+Trước khi bắt đầu: Thiết lập môi trường đào tạo
+Khóa học này yêu cầu bạn làm việc trực tiếp trong Windchill. Hãy bắt đầu bằng cách thiết lập môi trường đào tạo của PTC.
+Nhiệm vụ 1: Khởi chạy máy ảo của khóa học và khởi động Windchill
+1. Mở tab VM lab và làm theo các bước để cấp phát VM của bạn.
+Máy ảo mất khoảng mười phút để được tạo.
+2. Nhấp đúp vào biểu tượng WindchillClient trên màn hình nền để khởi động Windchill. Cửa sổ lệnh Windchill Client sẽ mở ra.
+Vui lòng đợi trong khi Windchill khởi động. Sau khoảng mười phút, Google Chrome sẽ tự động mở một trang đăng nhập dành riêng cho đào tạo của PTC. Bây giờ bạn đã sẵn sàng bắt đầu các bài thực hành của khóa học.
+Thông tin bổ sung
+- Liên kết Windchill trên thanh dấu trang của Chrome dẫn tới một trang đích nơi bạn có thể đăng nhập vào Windchill.
+- Windchill Client không phải là sản phẩm chính thức của PTC. Nó chỉ tồn tại trong các VM của PTC University.
+- Windchill Client là một tập lệnh batch chờ Windchill sẵn sàng cho các kết nối của máy khách, rồi mở Google Chrome.
+- Google Chrome là ứng dụng khách Windchill mà chúng ta sử dụng trong lớp học này; tuy nhiên, Firefox và Edge cũng có sẵn trong máy ảo (VM) và có thể được sử dụng.
+- Nếu bạn muốn đăng nhập với tư cách nhiều người dùng Windchill cùng một lúc, bạn có thể:
+  - Sử dụng một trình duyệt riêng, chẳng hạn như Firefox hoặc Edge. Các trình duyệt khác nhau có thể được đăng nhập với các người dùng khác nhau.
+  - Sử dụng cửa sổ ẩn danh (incognito) trong Chrome hoặc cửa sổ riêng tư (private) trong Firefox hoặc Edge. Cửa sổ ẩn danh hoặc riêng tư có thể được đăng nhập với người dùng khác so với cửa sổ chính.
+
+======================================================================
+MODULE: 1: Tổng quan về giám sát hệ thống
+======================================================================
+
+
+[5] Mục tiêu
+------------------------------------------------------------
+Đến cuối phần này, bạn sẽ có thể:
+- Thảo luận về các thách thức của hệ thống
+- Mô tả các giải pháp cho các thách thức của hệ thống
+- Tìm hiểu tần suất giám sát
+
+[6] Các thách thức của hệ thống
+------------------------------------------------------------
+[Image]
+Hiện nay hầu hết các công ty dựa vào các ứng dụng phần mềm để quản lý các hoạt động hằng ngày và lưu trữ dữ liệu trí tuệ của mình. Quản trị viên có trách nhiệm bảo trì các hệ thống ứng dụng của họ để đạt hiệu suất tối đa.
+Trong bối cảnh ứng dụng Windchill, triển khai Windchill là một hệ thống phức tạp với nhiều thành phần và kho dữ liệu được phân bố trên nhiều vị trí vật lý, vận hành trong các mô hình hỗn hợp kết hợp máy chủ tại chỗ (on-premise) và các giải pháp trên nền đám mây. Cũng như với bất kỳ ứng dụng doanh nghiệp nào khác, điều thiết yếu là phải thực hiện giám sát hệ thống thường xuyên, cấu hình phù hợp, duy trì các báo cáo và cảnh báo, giám sát tình trạng phần cứng và quản lý giấy phép.
+Việc bỏ qua những điều này có thể dẫn đến sự cố ngừng hoạt động hệ thống bất ngờ, mất dữ liệu và giảm năng suất. Tất cả những điều này đều ảnh hưởng tiêu cực đến trải nghiệm người dùng, và nguyên nhân gốc rễ của sự cố có thể khó xác định do lượng dữ liệu phức tạp có sẵn quá nhiều.
+
+[7] Giải pháp: Cấu hình các thiết lập thông báo
+------------------------------------------------------------
+[Image]
+Một bước quan trọng trong mọi triển khai Windchill ở môi trường sản xuất là cấu hình các cảnh báo thông báo cho quản trị viên trong các thành phần hệ thống khác nhau để vượt qua các thách thức của hệ thống này. Điều này giúp quản trị viên dễ dàng giám sát hệ thống một cách thụ động bằng email và từ xa bằng ứng dụng email trên bất kỳ thiết bị di động nào. Thông báo được gửi tự động bất cứ khi nào các thành phần của hệ thống Windchill đang chạy và khi chúng bị tắt vì bất kỳ lý do nào.
+Các thành phần Máy ảo Java (JVM) của Windchill được lập trình sẵn với cả cảnh báo thông báo dựa trên lỗi và cảnh báo ngưỡng dựa trên hiệu năng. Để các cảnh báo này được gửi đến tài khoản email của quản trị viên, hãy điền danh sách email JMX-Administrators. Nếu hệ thống máy chủ Windchill (localhost) không được cấu hình làm máy chủ thư, bạn sẽ cần cấu hình tên máy chủ thư (SMTP) để các thông báo JMX được gửi thành công. Theo mặc định, các thông báo JMX sử dụng giá trị được chỉ định bởi thuộc tính wt.mail.mailhost trong codebase/wt.properties. Để biết thêm thông tin, hãy tìm kiếm "Setting Up Your JMX Environment" trong Windchill Help Center hoặc Windchill Specialized Administration Guide.
+Cả Oracle và Microsoft SQL Server đều có cơ chế thông báo tích hợp sẵn mà quản trị viên cơ sở dữ liệu nên cấu hình. Trong Oracle, thông báo được cấu hình trong tiện ích Oracle Enterprise Manager. Hãy đăng nhập với bất kỳ người dùng cấp "sysdba" nào và xác định máy chủ SMTP cùng địa chỉ email.
+SQL Server Management Studio (SSMS) cũng có các cảnh báo có thể cấu hình để thông báo cho quản trị viên về các sự cố qua email/máy nhắn tin. Bạn phải cấu hình Database Mail và Operators để sử dụng tính năng này.
+Windchill Directory Server không còn được đóng gói cùng Windchill nữa. Hiện nay, cần có một máy chủ LDAP của bên thứ ba tuân thủ V3.
+
+[8] Giải pháp: Các hoạt động giám sát và bảo trì
+------------------------------------------------------------
+[Image]
+- Thực hiện các hoạt động giám sát và bảo trì theo các khoảng thời gian được lên lịch định kỳ.
+- Sử dụng các công cụ và phương pháp khác nhau để giám sát các tham số chính.
+Mặc dù các thành phần ứng dụng Windchill có cơ chế cảnh báo tự động tích hợp để giám sát việc vi phạm ngưỡng, nhưng việc dùng cảnh báo để giám sát không bao quát mọi sự cố có thể xảy ra trong hệ thống Windchill. Ví dụ, một thành phần hệ thống không phản hồi hoặc bị treo có thể không phải lúc nào cũng sinh ra lỗi. Do đó, một số hoạt động giám sát thủ công hoặc chủ động được khuyến nghị để khắc phục sự cố hệ thống.
+PTC khuyến nghị một hướng dẫn thiết yếu cho việc quản trị Windchill. Hướng dẫn này bao gồm nhiều tác vụ và kiểm tra cần được thực hiện theo các khoảng thời gian được lên lịch định kỳ.
+Việc bảo trì hệ thống PLM thường xuyên và giám sát chủ động hệ thống Windchill PLM của bạn có thể góp phần rất lớn vào tình trạng hoạt động, hiệu năng và tính sẵn sàng liên tục của hệ thống Windchill. Do các hoạt động bảo trì bao gồm sao lưu, điều này cũng bảo đảm tính toàn vẹn dữ liệu theo thời gian. Việc bảo trì thường xuyên cũng giúp khắc phục sự cố nhanh hơn khi xảy ra lỗi.
+Bạn có thể sử dụng các công cụ và phương pháp khác nhau để giám sát các tham số chính của từng hoạt động.
+
+[9] Tần suất giám sát
+------------------------------------------------------------
+[Image]
+Đối với quản trị Windchill, các hoạt động giám sát và bảo trì được xem xét hằng ngày, hằng tuần và hằng tháng. Tần suất xem xét phụ thuộc vào tính chất của tổ chức và môi trường mà hệ thống được triển khai.
+Chúng ta hãy cùng thảo luận chi tiết từng loại.
+
+[10] Bài thực hành 1: Đăng nhập vào Windchill trên Máy ảo của bạn
+------------------------------------------------------------
+[Image: image]
+Tác vụ 1: Đăng nhập vào Windchill với tư cách Quản trị viên Site Windchill
+1. Nhấp vào nút Sign In .
+
+Ảnh người dùng được cung cấp để thuận tiện khi đăng nhập với tư cách một trong những người dùng đó. Tuy nhiên, bạn luôn có thể nhấp vào Sign In, rồi đăng nhập thủ công bằng tên người dùng và mật khẩu của người dùng đó. Tên người dùng thường là chữ cái đầu của tên và họ của người dùng, chẳng hạn achen cho Anna Chen. Tất cả người dùng có mật khẩu là ptc, ngoại trừ các người dùng đặc biệt sau:
+  - Quản trị viên site Windchill có tên người dùng là wcadmin và mật khẩu là wcadmin.
+  - Quản trị viên tổ chức của tổ chức PTC Outdoors có tên người dùng là orgadmin và mật khẩu là orgadmin.
+2. Đăng nhập với tên người dùng wcadmin và mật khẩu wcadmin.
+Liên kết hữu ích
+- Nhờ trợ giúp từ Cộng đồng PTC.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+======================================================================
+MODULE: 2: Các tác vụ giám sát hệ thống hằng ngày
+======================================================================
+
+
+[12] Mục tiêu
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Mô tả danh sách kiểm tra các tác vụ quản trị hằng ngày.
+- Thực hiện và xác minh việc sao lưu hệ thống theo lịch.
+- Giám sát tình trạng hệ thống bằng các chỉ số hiệu suất chính.
+- Giám sát tình trạng hệ thống bằng bảng điều khiển (Dashboard).
+- Mô tả trang Server Status.
+- Vận hành các công cụ hệ thống.
+- Thảo luận về Windchill Performance Advisor.
+- Tìm hiểu việc giám sát hàng đợi.
+- Giám sát các kho tệp (file vault).
+- Xem xét các nhật ký (log).
+
+[13] Các tác vụ quản trị hằng ngày
+------------------------------------------------------------
+[Image]
+Danh sách kiểm tra các hoạt động bảo trì sau đây là một phần thiết yếu trong công việc quản trị Windchill hằng ngày của bạn:
+- Thực hiện và xác minh sao lưu hệ thống theo lịch
+- Giám sát tình trạng hệ thống
+- Giám sát tính sẵn sàng của hệ thống
+- Giám sát hàng đợi
+- Giám sát trạng thái kho tệp
+- Giám sát mức sử dụng CPU và bộ nhớ
+- Kiểm tra nhật ký hệ thống
+- Kiểm tra thống kê lược đồ cơ sở dữ liệu
+- Giám sát tình trạng mạng
+- Xem xét các email đăng ký của PTC Technical Support
+
+[14] Thực hiện và xác minh sao lưu hệ thống theo lịch
+------------------------------------------------------------
+[Image]
+Hướng dẫn
+Thực hiện sao lưu toàn bộ hệ thống, đồng thời lên lịch và tự động hóa quy trình sao lưu.
+Xác minh bản sao lưu:
+- Xem xét kích thước tệp.
+- Xác minh dữ liệu sao lưu trên một hệ thống thử nghiệm.
+Oracle:
+- Kiểm tra việc luân phiên redo log có đúng không.
+SQL:
+- Kiểm tra transaction log.
+Đây là hoạt động quản trị hằng ngày quan trọng nhất. Không hệ thống nào được triển khai và phát hành lên môi trường sản xuất cho đến khi các quy trình sao lưu và khôi phục cần thiết được thiết lập và xác nhận.
+Các đích sao lưu chính là máy chủ cơ sở dữ liệu, tất cả các kho tệp chính (master file vault) và máy chủ thư mục (directory server). Các đích khác có thể bao gồm:
+- Các kho bản sao (replica vault) lớn
+- Các chỉ mục tìm kiếm dựa trên văn bản
+- Cơ sở dữ liệu Windchill Business Reporting
+- Các tệp cấu hình phần mềm
+- Codebase của Windchill
+Thường xuyên xác minh các tệp đầu ra do các lần sao lưu theo lịch tạo ra. Quy trình xác minh có thể thay đổi, từ việc kiểm tra đơn giản kích thước tệp sao lưu đến việc khôi phục bằng dữ liệu sao lưu trên một hệ thống thử nghiệm. Xem tài liệu tham khảo Windchill Backup and Recovery Planning Technical Brief để biết thêm thông tin.
+Nếu cơ sở dữ liệu Oracle của bạn ở chế độ archive log, hãy kiểm tra việc luân phiên redo log và chức năng sao lưu có đúng không. Hãy thêm nhiều nhóm redo log hơn nếu cần thiết. Chế độ Archive log trong Oracle đòi hỏi phải giám sát để bảo đảm các redo log được lưu trữ đúng cách và không làm chậm hệ thống trong khi Log Writer (LGWR) đang chờ quá trình lưu trữ hoàn tất.
+Trong SQL Server, nếu việc bảo trì sao lưu bị bỏ qua thì sẽ xảy ra lỗi có nội dung “transaction log is full…” và làm dừng hoạt động của cơ sở dữ liệu.
+Quản trị viên phải sao lưu các log cùng với cơ sở dữ liệu như một phần của các hoạt động bảo trì.
+
+[15] Giám sát tình trạng hệ thống bằng các chỉ số hiệu năng chính (KPI)
+------------------------------------------------------------
+[Image]
+Có rất nhiều chỉ số hiệu suất chính (KPI) để giám sát tình trạng hệ thống, nhưng việc thu hẹp danh sách xuống những chỉ số phổ biến nhất có thể giúp tinh giản các nỗ lực nhằm đạt hiệu suất tối đa của bạn.
+- Tính sẵn sàng (Availability)
+- Thời gian phản hồi
+- Tỷ lệ giao dịch thất bại
+- Thời gian phản hồi tìm kiếm
+- Thời gian phản hồi truy vấn LDAP
+- Các hàng đợi nền (Background queues)
+- Mức sử dụng Java heap
+- Thời gian thu gom rác (Garbage collection)
+- Số luồng (Thread count)
+- Mức sử dụng CPU
+- Dung lượng lưu trữ trống
+- Thống kê I/O
+- Độ trễ (Latency)
+- Băng thông (Bandwidth)
+- Trạng thái kết nối
+- Số lượng kết nối
+
+[16] Giám sát tình trạng hệ thống bằng các bảng điều khiển (Dashboard)
+------------------------------------------------------------
+[Image]
+Có thể sử dụng nhiều tiện ích để giám sát hệ thống:
+- Trang Windchill Server Status
+- Tiện ích trạng thái cơ sở dữ liệu: Oracle Enterprise Manager (OEM) hoặc Microsoft SQL Server Management Studio (SSMS)
+Các tùy chọn giám sát khác:
+- JConsole để giám sát trạng thái JVM
+- Các công cụ giám sát của bên thứ ba như Nagios
+- Các công cụ giám sát của nhà cung cấp phần cứng như IBM, HP, Microsoft và Oracle (trước đây là Sun)
+- Windchill Performance Advisor
+
+[17] Trang Server Status
+------------------------------------------------------------
+[Image]
+Trang Server Status cung cấp tình trạng tổng thể của các tiến trình máy chủ cho giải pháp Windchill của bạn. Trang Server Status hiển thị trạng thái hiện tại của Server Manager, dữ liệu Method Server, Windchill Directory Server và File Server, bao gồm:
+- Bộ nhớ đang sử dụng
+- Bộ nhớ hệ thống khả dụng
+- Số người dùng đang hoạt động hiện tại
+- Các lệnh gọi cơ sở dữ liệu:
+  - Trong các lệnh gọi JDBC
+  - Trong thời gian chờ kết nối JDBC
+  - Trong các lệnh gọi JNDI
+  - Trong các lệnh gọi bộ nhớ đệm từ xa
+- Các yêu cầu servlet:
+  - Phiên đang hoạt động
+  - Yêu cầu đã hoàn thành
+  - Thời gian phản hồi trung bình
+  - Mức đồng thời tối đa
+  - Mức đồng thời trung bình
+- Các thống kê khác:
+  - Thời gian trong Garbage Collection
+  - CPU được tiến trình sử dụng
+Bạn có thể truy cập tiện ích này từ trang Site > Utilities .
+Trên trang Server Status, bất kỳ trường văn bản màu đỏ nào cho biết các giá trị đã vượt quá ngưỡng của chúng. Nếu bạn đang ở trong môi trường cụm (cluster), bạn có thể xem trạng thái của các tiến trình trên tất cả các máy trong cụm.
+Nhiều giá trị đo được hiển thị dưới dạng liên kết hoạt động (baseline) trên trang trạng thái và có thể được vẽ biểu đồ theo thời gian. Các giá trị này là dữ liệu được lưu bền vững trong cơ sở dữ liệu. Điều này cho phép quản trị viên điều tra xem một giá trị đã thay đổi như thế nào trong quá khứ thay vì chỉ xem giá trị hiện tại.
+Liên kết System Configuration Collector kích hoạt một công cụ để thu thập các tệp cấu hình và nhật ký rồi gửi chúng đến Technical Support.
+Liên kết Monitoring Tools mở ra một trang chứa nhiều báo cáo hữu ích để phân tích sự cố. Sau đây là danh sách các công cụ có sẵn:
+- Trang Server Status
+- Performance Feedback Settings
+- Log Levels
+- Log File Viewer
+- Persisted Log Events
+- Method Context and Servlet Request Samples
+- Top SQL Sample Intervals
+- Java Process Information
+
+[18] Bài thực hành 2: Giám sát hiệu năng hệ thống Windchill
+------------------------------------------------------------
+[Image]
+Tác vụ 1: Sử dụng trang Server Status để giám sát hiệu năng Windchill
+1. Xác minh rằng bạn đã đăng nhập với tư cách quản trị viên site Windchill (wcadmin/wcadmin).
+2. Chuyển đến trang Site > Utilities .
+3. Nhấp vào Server Status để xem các thống kê hiệu năng của máy chủ Windchill.
+Dữ liệu hiển thị trên trang máy chủ được sắp xếp theo loại tiến trình.
+4. Giám sát các chi tiết cụ thể của Server Manager như mức sử dụng CPU, mức sử dụng bộ nhớ và bộ nhớ hệ thống khả dụng trong khu vực Main Server Manager.
+5. Tiếp theo, giám sát các chi tiết cụ thể của Method Server như bộ nhớ đang sử dụng, thời gian trong garbage collection, mức sử dụng CPU và các giá trị tham số khác hiển thị trong khu vực Method Server Data. Lưu ý rằng các chi tiết cụ thể của BackgroundMethodServer, nếu có, cũng được hiển thị trên trang. Ngoài ra, lưu ý rằng với nhiều chỉ số hiệu năng, hai giá trị được hiển thị là Recent và Baseline:
+  - Giá trị được lưu dưới tiêu đề cột Recent cung cấp dữ liệu về khoảng thời gian gần đây nhất được ghi lại. Giá trị hiển thị trong cột Recent phản ánh thông tin hệ thống được thu thập từ một khoảng thời gian ngắn trước đó cho đến thời điểm hiện tại.
+  - Giá trị được lưu dưới tiêu đề cột Baseline cung cấp dữ liệu so sánh dựa trên các thống kê có sẵn kể từ lần đặt lại baseline gần nhất được thực hiện từ một máy khách JMX hoặc, nếu chưa đặt lại, kể từ lần khởi động gần nhất của tiến trình. Hãy sử dụng thống kê baseline để có cái nhìn dài hạn về những gì thường xảy ra trong hệ thống kể từ khi khởi động.
+6. Để xem thống kê bộ nhớ heap của Method Server, nhấp vào Heap
+Biểu đồ Heap Memory Usage hiển thị mức sử dụng bộ nhớ theo phần trăm theo thời gian của Method Server kể từ khi khởi động.
+7. Đóng cửa sổ biểu đồ.
+8. Mở lại trang Server Status .
+Trạng thái File Server bao gồm số lượng người dùng đang hoạt động trên hệ thống của bạn ở đầu trang.
+9. Nhấp vào Available bên cạnh trường File Servers để xem các chi tiết cụ thể của nó.
+Thao tác này sẽ cuộn xuống cuối trang nơi có các file server. Nếu hộp thoại của bạn lớn và các file server đã hiển thị sẵn, việc nhấp vào liên kết Available sẽ không có tác dụng gì.
+Khắc phục sự cố: Nếu Windchill Server vừa mới khởi động, file server có thể hiển thị sai là không khả dụng trong một khoảng thời gian ngắn. Nếu điều này xảy ra, hãy đợi một phút, sau đó nhấn F5 để làm mới trang Server Status. Hiện tượng này xảy ra do dữ liệu bộ nhớ đệm đã lỗi thời, như được giải thích trong bài viết PTC Customer Support CS415306. Sự cố có thể được giải quyết bằng cách xóa bộ nhớ đệm, nhưng làm vậy không đáng và sẽ mất nhiều thời gian hơn so với việc chờ dữ liệu được cập nhật.
+10. Nhấp vào Back to top để quay lại đầu trang Server Status.
+11. Nhấp vào Current Active Users để biết số lượng người dùng hoạt động theo thời gian kể từ khi khởi động.
+12. Đóng cửa sổ Server Status .
+Trong bài thực hành này, bạn đã:
+- Giám sát hiệu năng máy chủ Windchill, mức sử dụng tài nguyên và các thống kê hệ thống
+- Phân tích trạng thái máy chủ, xu hướng bộ nhớ, tính khả dụng của file server và hoạt động của người dùng đang hoạt động
+Liên kết hữu ích
+- Nhờ trợ giúp từ Cộng đồng PTC.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[19] Các máy khách JMX
+------------------------------------------------------------
+[Image]
+Java Management Extensions (JMX) là một công nghệ Java cung cấp các công cụ để quản lý và giám sát các ứng dụng Java như Windchill, các đối tượng hệ thống, thiết bị (chẳng hạn như máy in) và các mạng hướng dịch vụ. Các tài nguyên này được biểu diễn bằng các đối tượng gọi là MBean. Windchill có bộ MBean riêng được dùng để quản lý và giám sát ứng dụng. Ngoài ra, các MBean Java tiêu chuẩn khác giám sát các khía cạnh tổng quát hơn của hiệu năng ứng dụng không dành riêng cho Windchill.
+Mỗi MBean bao gồm những thành phần sau:
+- Attributes – Cho phép dữ liệu được hiển thị để đọc và ghi.
+- Operations – Cho phép thực hiện nhiều hành động khác nhau đối với MBean.
+- Notifications – Truyền đạt thông tin về sự thay đổi trạng thái.
+- MBeanInfo – Cung cấp siêu dữ liệu chi tiết về các attribute, operation và notification có sẵn của từng MBean.
+JMX cho phép quản trị viên hệ thống giám sát và quản lý các khía cạnh của ứng dụng Windchill mà chỉ Máy ảo Java (JVM) mới biết. Ví dụ, bạn có thể sử dụng JMX để thực hiện những việc sau:
+- Kiểm soát cách gửi thông báo
+- Chỉnh sửa các thuộc tính (property)
+- Gửi email và xem các tệp nhật ký
+- Khởi động và dừng server manager
+- Quản lý và giám sát các khu vực quan trọng như:
+  - Thu gom rác (Garbage collection)
+  - Mức sử dụng bộ nhớ
+  - Mức sử dụng CPU
+  - Đa luồng (Threading)
+Bạn cũng có thể sử dụng JMX để giám sát hiệu năng Windchill nhằm xem những luồng nào đang hoạt động hoặc hiện đang sử dụng bao nhiêu bộ nhớ. Bạn có thể giám sát các MBean của Windchill bằng bất kỳ máy khách JMX nào.
+Có rất nhiều máy khách JMX để bạn sử dụng. Bạn có thể tìm hiểu thêm thông tin bằng cách tìm kiếm các máy khách JMX trên công cụ tìm kiếm ưa thích của mình.
+Từng máy khách có thể khác nhau về cách bạn thực hiện các tác vụ nhưng cung cấp cùng chức năng. Hãy xem lại tài liệu của các máy khách có sẵn để xác định máy khách nào phù hợp nhất với nhu cầu của bạn.
+
+[20] Bài thực hành 3: Giám sát hiệu năng Windchill bằng Jconsole
+------------------------------------------------------------
+[Image]
+Tác vụ 1: Giám sát hiệu năng Windchill bằng JConsole
+1. Trên Thanh tác vụ Windows, nhấp vào biểu tượng Windchill Shell .
+2. Nhập windchill wt.util.jmx.SMJconsole và nhấn Enter để mở Jconsole.
+3. Nhấp vào Insecure connection. Điều này là cần thiết vì VM của bạn kết nối mà không mã hóa.
+4. Cửa sổ JConsole mở ra, hiển thị các chi tiết cụ thể của method server được tổ chức trong các tab sau:
+  - Overview – Tab Overview cung cấp thông tin chi tiết về mức sử dụng bộ nhớ heap, luồng, lớp và CPU.
+  - Memory – Tab Memory cung cấp thông tin chi tiết về cách bộ nhớ đang được sử dụng.
+  - Threads – Tab Threads liệt kê tất cả các luồng trong JVM.
+  - Classes – Tab Classes hiển thị số lượng lớp đã được gỡ nạp và nạp.
+  - VM Summary – Tab VM Summary cung cấp mọi chi tiết về các tham số Java, dữ liệu hệ điều hành, v.v. Từ tab này, bạn có thể xác minh rằng mọi tham số bạn đã chỉ định thông qua tiện ích xconfmanager đã được áp dụng đúng và máy không bị hết bộ nhớ.
+  - MBeans – Tab MBeans cung cấp giao diện để bạn thực hiện các hoạt động như thiết lập tùy chọn ghi nhật ký, các thuộc tính, tùy chọn email và giám sát các hoạt động của JVM.
+  - Windchill – Tab Windchill hiển thị thông tin về các yêu cầu servlet và method context của method server.
+5. Chọn tab MBeans . Tab MBeans cung cấp một bảng dạng cây để điều hướng và một bảng chi tiết cung cấp thông tin về các attribute, operation, notification và các chi tiết liên quan khác của MBean đang được chọn.
+6. Mở rộng nút com.ptc để xem các MBean dành riêng cho Windchill.
+7. Mở rộng MBean Logging để hiển thị thông tin liên quan đến MBean đó.
+8. Chọn tùy chọn Attributes để xem chi tiết các attribute.
+9. Đóng JConsole và Windchill Shell.
+Thông tin bổ sung
+Từ một kết nối server manager, có thể truy cập các MBean của method server từ nút com.ptc > MethodServers > MethodServer.<id> trong cây.
+Trong bài thực hành này, bạn đã:
+- Giám sát hiệu năng Windchill và hoạt động JVM bằng JConsole
+- Khám phá các MBean và xem xét các số liệu máy chủ, mức sử dụng bộ nhớ, các luồng và các attribute ghi nhật ký
+Liên kết hữu ích
+- Nhờ trợ giúp từ Cộng đồng PTC.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[21] Vận hành các công cụ hệ thống
+------------------------------------------------------------
+[Image]
+Các hệ điều hành được Windchill hỗ trợ chứa nhiều công cụ sẵn có mà quản trị viên có thể sử dụng để kiểm tra hiệu năng hệ thống của mình. Lệnh vmstat cho mức sử dụng CPU và bộ nhớ, và lệnh top (hoặc topaz trên IBM) hiển thị mức sử dụng CPU, đều có sẵn phổ biến trên UNIX.
+Hệ điều hành Windows có nhiều công cụ tích hợp để phân tích mức sử dụng tài nguyên. Công cụ nổi bật nhất có lẽ là Windows Task Manager, vì nó làm nổi bật mức sử dụng tài nguyên của từng tiến trình và cho phép quản trị viên cũng như người dùng chấm dứt bất kỳ tiến trình nào hoạt động bất thường.
+Performance Monitor và Resource Monitor là hai công cụ bổ sung mà quản trị viên và người dùng Windows có kinh nghiệm có thể sử dụng để phân tích các sự cố liên quan đến hiệu năng hoặc tài nguyên.
+Nhiều gói phần mềm của bên thứ ba có thể giám sát CPU và bộ nhớ cho các tiến trình cụ thể hoặc toàn bộ hệ điều hành.
+Nói chung, mức sử dụng CPU nên đạt trung bình khoảng 40-60% công suất, với các đỉnh từ 80% trở xuống trong quá trình hoạt động bình thường, và mức sử dụng bộ nhớ vật lý nên đạt đỉnh dưới 80% tổng dung lượng.
+Khi hệ thống vượt quá các ngưỡng mục tiêu của bạn, hãy điều tra các nguyên nhân có thể:
+- Có các tác vụ tự động đang chạy mà có thể được lên lịch lại không?
+- Có nhiều người dùng đang hoạt động hơn mức hệ thống được định cỡ ban đầu không?
+- Kích thước tối đa của Java Heap có đủ lớn cho các giai đoạn người dùng hoạt động cao điểm không?
+- Có phải tất cả người dùng đều cố gắng check in công việc của mình vào chiều thứ Sáu vì họ đã không check in thường xuyên hơn trong tuần không?
+Việc thường xuyên vượt quá ngưỡng thường là dấu hiệu cho thấy bạn cần tăng tài nguyên hệ điều hành dành cho hệ thống Windchill hoặc thực hiện phân tích hiệu năng toàn diện.
+
+[22] Windchill Performance Advisor
+------------------------------------------------------------
+[Image]
+Windchill Performance Advisor là một bảng điều khiển (dashboard) do ThingWorx cung cấp, mang đến cho khách hàng Windchill một cái nhìn tổng hợp về dữ liệu chẩn đoán từ các ứng dụng Windchill. Bảng điều khiển hỗ trợ việc điều tra các sự cố của người dùng cuối và giám sát các bản cài đặt Windchill phục vụ cho các quy trình bảo trì và nâng cấp liên tục. Bảng điều khiển chứa các tiện ích (gadget) được xây dựng chuyên biệt với khả năng đi sâu (drill-down) vào các trang chi tiết. Mỗi gadget sử dụng dữ liệu chẩn đoán do tiện ích Windchill Performance Advisor thu thập để phân tích hiệu năng. Dữ liệu thu thập gồm thông tin hệ thống và việc sử dụng các ứng dụng Windchill , được gửi đến PTC và dùng để cải tiến các sản phẩm của PTC. Tất cả dữ liệu gửi đến PTC cũng có thể được xem lại bất cứ lúc nào vì một bản sao của dữ liệu được lưu giữ tại <Windchill Loadpoint>\utilities\PerformanceAdvisor\Reports.
+Các gadget sau được hiển thị trên bảng điều khiển:
+- Connected Windchill Servers – Hiển thị số lượng máy chủ Windchill duy nhất được liên kết với Số hợp đồng dịch vụ (SCN) của bạn.
+- Clients – Hiển thị số lượng phiên người dùng được tổng hợp trong 90 ngày, được phân loại theo loại trình duyệt, hệ điều hành và ứng dụng khách CAD được dùng để kết nối với Windchill.
+- Customization Analysis – Hiển thị mức độ tùy biến đã thực hiện dựa trên dữ liệu nhận được từ hệ thống Windchill đã kết nối của bạn.
+- License Usage – Hiển thị các chi tiết sau cho từng loại giấy phép trong 90 ngày qua.
+- Peer Reports – Hiển thị báo cáo về cơ sở dữ liệu và hệ điều hành đang được sử dụng trên tất cả khách hàng đã đăng ký tham gia Windchill Performance Advisor.
+- Primary Business Object Growth Rate – Hiển thị số lượng của các đối tượng nghiệp vụ được sử dụng nhiều nhất như tài liệu CAD và các bộ phận (part).
+- Transmitted Data – Hiển thị số lượng dữ liệu chẩn đoán của performance advisor đã nhận được thành công và thất bại từ các hệ thống Windchill đã kết nối của bạn.
+- Recommendations – Hiển thị tổng số khuyến nghị theo một trạng thái được chỉ định.
+- Sizing Recommendations – Hiển thị các khuyến nghị về định cỡ phần cứng (nhân CPU và bộ nhớ) dựa trên mức sử dụng Windchill trong 30 ngày qua.
+Bạn có thể tùy chỉnh bảng điều khiển của mình bằng cách thêm các gadget bổ sung theo yêu cầu nghiệp vụ bằng tùy chọn Add Gadgets.
+Performance Advisor có thể được cấu hình trong quá trình cài đặt Windchill hoặc sau đó bằng tùy chọn Site > Utilities > Performance Advisor for PTC Windchill. Khi bỏ qua cấu hình Performance Advisor trong PSI, bạn cần thiết lập thủ công thuộc tính sau trong wt.properties để trỏ URL đến Production Data Center.
+wt.jmx.core.transport.SimpleHttpTransport.instance.QUALITYAGENTSIMPLEHTTP.targetURL=https://apps.ptc.com/qualityagent
+Lưu ý: Để xem dữ liệu của bạn trong bảng điều khiển, bạn phải có tài khoản hỗ trợ toàn cầu (global support account) với PTC.
+
+[23] Giám sát tính khả dụng của hệ thống
+------------------------------------------------------------
+[Image]
+Nếu bất kỳ thành phần hệ thống chính nào, như máy chủ web, servlet engine hoặc cơ sở dữ liệu, trở nên không khả dụng, hãy kiểm tra tính khả dụng bằng các tiện ích và lệnh khác.
+- Đối với Windchill – Sử dụng trang kiểm tra kết nối cơ bản.
+http://ServerName:Port/Windchill/wtcore/test.html
+- Đối với Apache – Sử dụng trang kiểm tra Apache cơ bản.
+http://ServerName:Port/
+- Đối với Servlet Engine – Thực thi một Java Server Page (JSP).
+http://ServerName/Windchill/infoengine/jsp/admin/index.jsp
+- Đối với máy chủ LDAP – Sử dụng LDAP Server Control Panel, nếu có, như một công cụ kết nối cơ bản để khắc phục sự cố.
+- Đối với cơ sở dữ liệu – Kiểm tra các kết nối bằng Oracle SQLPlus hoặc SQL Server native client.
+Khi đã xác định được thành phần gặp sự cố, bạn có thể thực hiện các bước tiếp theo để giải quyết vấn đề liên quan đến thành phần cụ thể đó.
+Nhiều tiện ích cho phép quản trị viên hệ thống xác minh tính khả dụng của các thành phần Windchill.
+
+[24] Bài thực hành 4: Xác minh tính khả dụng của các thành phần hệ thống Windchill
+------------------------------------------------------------
+[Image]
+Tác vụ 1: Kiểm tra kết nối đến Oracle Instance
+1. Trên Thanh tác vụ Windows, nhấp vào biểu tượng Windchill Shell .
+2. Nhập sqlplus, rồi nhấn Enter để bắt đầu một phiên SQL Plus.
+3. Kết nối với database instance của Windchill bằng thông tin xác thực installpds / installpds .
+4. Nhập exit và nhấn Enter để thoát khỏi dấu nhắc sqlplus.
+5. Nhập exit và nhấn Enter để đóng cửa sổ Windchill Shell.
+[Image]
+
+Tác vụ 2: Kiểm tra kết nối đến máy chủ LDAP
+1. Tiếp theo, bạn đăng nhập vào máy chủ LDAP. Mở Windows File Explorer.
+2. Nhập D:\ptc\Windchill_13.1\WindchillDS\bat vào thanh địa chỉ rồi nhấp đúp vào control-panel.bat.
+Ổ đĩa D:\ có thể bị ẩn trong VM của bạn. Nếu vậy, bạn có thể nhập ổ đĩa D:\ vào địa chỉ trong Windows File Explorer, nhưng không thể duyệt đến đó.
+3. Trong trường Bind DN, nhập cn=Manager.
+4. Trong trường Password, nhập admin.
+5. Nhấp vào OK để đăng nhập.
+6. Xem thông tin Server Status để bảo đảm máy chủ LDAP đã được khởi động.
+Nội dung này chỉ mang tính minh họa. Mỗi triển khai có trách nhiệm tự bật máy chủ LDAP mà mình ưu tiên, và có thể dùng bất kỳ công cụ nào để truy cập máy chủ LDAP.
+7. Đóng control panel.
+8. Đóng Windows File Explorer.
+[Image]
+
+Tác vụ 3: Kiểm tra kết nối đến máy chủ web Apache
+1. Tiếp theo, kết nối đến máy chủ web Apache. Trong trường địa chỉ của Google Chrome, nhập ptc-training.ptc.com:8181.
+8181 là số cổng của VM này. Nếu Windchill dùng cổng 80 hoặc 443, có thể bỏ qua số cổng.
+2. Xác minh rằng thông báo “It works!” xuất hiện.
+Một số phiên bản Windchill thay đổi trang này hoặc chặn truy cập vào nó.
+[Image]
+
+Tác vụ 4: Kiểm tra kết nối đến Servlet Engine
+1. Bây giờ hãy xác minh kết nối đến servlet engine Tomcat. Nhập ptc-training.ptc.com:8181/Windchill/infoengine/jsp/admin/index.jsp và nhấn Enter.
+2. Nếu cần, nhập wcadmin làm Username và Password để đăng nhập.
+3. Xác minh rằng trang Windchill Info*Engine Property Administration được hiển thị thành công.
+[Image]
+
+Tác vụ 5: Kiểm tra kết nối đến máy chủ Windchill
+1. Nhập ptc-training.ptc.com:8181/Windchill và nhấn Enter.
+2. Xác minh rằng trang chủ Windchill được hiển thị thành công.
+3. Đóng trình duyệt.
+Trong bài thực hành này, bạn đã:
+- Kiểm tra kết nối đến cơ sở dữ liệu Oracle, máy chủ LDAP, máy chủ web Apache và servlet engine
+- Xác minh quyền truy cập vào các dịch vụ Windchill và xác nhận các kết nối hệ thống thành công
+Liên kết hữu ích
+- Nhờ trợ giúp từ Cộng đồng PTC.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[25] Giám sát các hàng đợi bằng Queue Manager
+------------------------------------------------------------
+[Image]
+Hàng đợi (queue) đóng vai trò quan trọng trong việc xử lý các tác vụ Windchill. Quản trị viên hệ thống nên thường xuyên giám sát các hàng đợi để bảo đảm hệ thống hoạt động trơn tru, thường là các hàng đợi được sử dụng nhiều như Indexing, Visualization và Workflow. Tùy theo bản cài đặt và cấu hình của bạn, bạn cũng có thể phải giám sát các hàng đợi khác, chẳng hạn như các hàng đợi sao chép (replication).
+Bạn có thể kiểm tra các hàng đợi thủ công bằng tiện ích Queue Manager hoặc bằng cách kiểm tra email.
+Trong khuôn khổ hoạt động bảo trì của bạn, hãy tìm các hàng đợi đã dừng và mọi mục nhập (entry) bị lỗi trong các hàng đợi. Phân tích các mục nhập bị lỗi và đặt lại (reset) chúng nếu cần thiết.
+
+[26] Giám sát các hàng đợi bằng các máy khách JMX
+------------------------------------------------------------
+[Image]
+JMX được cấu hình sẵn với thông báo khi thực thi mục nhập thất bại và thông báo dựa trên ngưỡng đối với tải hàng đợi cao và các mục nhập mất quá nhiều thời gian để xử lý. Bạn có thể xem các giá trị TotalThreshold, WaitingReadyThreshold và EntryExecutionTimeThresholdSec từ một máy khách JMX, chẳng hạn như JConsole. Bạn có thể điều chỉnh các giá trị ngưỡng cho từng hàng đợi khi cần.
+Danh sách sau định nghĩa các attribute này và cung cấp thêm thông tin về chúng:
+- TotalThreshold – Ngưỡng thông báo cho tổng số mục nhập hàng đợi trong hàng đợi bất kể trạng thái của từng mục nhập. Nếu vượt quá ngưỡng này, hãy kiểm tra trạng thái của các mục nhập.
+- WaitingReadyThreshold – Ngưỡng thông báo cho tổng số mục nhập hàng đợi có trạng thái Ready. Nếu vượt quá ngưỡng này, vấn đề có thể do thời gian thực thi dài của từng mục nhập đang được xử lý, hoặc do hoạt động bất thường đã tạo ra một số lượng lớn mục nhập (ví dụ, một workflow bị lỗi có thể đang tạo ra một chuỗi tác vụ dây chuyền).
+- EntryExecutionTimeThresholdSec – Ngưỡng thông báo cho số giây tối đa mà một mục nhập hàng đợi riêng lẻ cần để thực thi. Nếu vượt quá ngưỡng này, hãy kiểm tra hiệu năng của cơ chế thực thi. Ví dụ, kiểm tra CAD worker đối với hàng đợi Publishing hoặc tiến trình lập chỉ mục đối với hàng đợi Indexing.
+
+[27] Script kiểm tra tình trạng hàng đợi và workflow
+------------------------------------------------------------
+[Image]
+Queue and Workflow Health Check là một tập lệnh SQL được PTC Enterprise Support sử dụng để giúp chẩn đoán các sự cố liên quan đến workflow và các mục nhập hàng đợi liên quan của chúng.
+Queue and Workflow Health Check Script là một tập lệnh SQL nhiều câu lệnh; quản trị viên cơ sở dữ liệu nên chạy nó trên Oracle Instance chứa lược đồ Windchill. Tập lệnh WorkFlowReport.sql nằm tại đây:
+SQL Server: Windchill/db/plugins/workflow_sqlserver_report.sql
+Oracle: Windchill/db/sql/plugins/workflow_report.sql
+Khi chạy tập lệnh này, một tệp có tên workflow_report.txt được tạo ra trong thư mục mà từ đó SQL*Plus được khởi động.
+Để biết thêm thông tin về cách phân tích dữ liệu báo cáo, hãy truy cập trang sau:
+http://ServerName/Windchill/wt/tools/support/WorkflowHealthReport.html
+Lưu ý: Báo cáo workflow cũng có thể được tạo bằng danh mục Workflow and Queues trong System Configuration Collector.
+
+[28] Giám sát các kho tệp (File Vault)
+------------------------------------------------------------
+[Image]
+File vaulting cho phép bạn lưu trữ dữ liệu Windchill trong các vùng chứa logic gọi là vault trên một hệ thống tệp bên ngoài. Quản trị viên cần bảo đảm các vault luôn hoạt động để ứng dụng vận hành trơn tru. Để giám sát trạng thái của các file vault, bạn có thể sử dụng một trong các phương pháp sau:
+- JMX Client – Bộ giám sát JMX MBean trong Windchill dành cho File Servers kiểm tra dung lượng đĩa trong bất kỳ Method Server nào. Thiết lập mặc định của attribute MinDiskFreeSpacePercentage_Threshold là 15%, nhưng giá trị này có thể được thay đổi bằng JConsole hoặc VisualVM để đặt và lưu giá trị.
+- Vault Configuration – Trong File Server Administration, tiện ích Vault Configuration kiểm tra xem các vault có ở trạng thái Enabled, Read Only hoặc Synchronized (chỉ dành cho sao chép) hay không. Khi trạng thái của một file vault thay đổi bất ngờ, bạn nên chạy các kiểm tra xác thực trong tiện ích. Việc phân tích thường đòi hỏi điều tra thêm ở cấp hệ điều hành để tìm các sự cố về dung lượng đĩa, quyền thư mục và thiết bị được gắn (mount).
+- System Configuration Collector – System Configuration Collector có thể thu thập thông tin liên quan đến file vaulting và sao chép nội dung (content replication). Bạn có thể tạo các báo cáo sau, những báo cáo này có thể hữu ích khi khắc phục sự cố hoặc giám sát các vault Windchill:
+  - Folder Configuration – Hiển thị tất cả vault, thư mục, đường dẫn mount và thông tin trạng thái.
+  - Storage Space Used by Location – Hiển thị tổng dung lượng do nội dung chiếm dụng, được nhóm theo vị trí.
+  - Replication Status Report – Hiển thị các lịch sao chép, các job liên quan, số lượng đối tượng đã được sao chép, số lượng đang chờ theo từng job và trạng thái job.
+  - File Server Configuration – Hiển thị cấu hình máy chủ (host) và URL cho các file server chính (master) và từ xa (remote).
+  - Storage Space Used by Object Type – Hiển thị dung lượng do nội dung chiếm dụng trong các file vault và cơ sở dữ liệu, được nhóm theo loại đối tượng nghiệp vụ. Đồng thời cung cấp số lượng đối tượng theo từng loại dữ liệu lưu trữ.
+  - Sync History – Hiển thị lịch sử các lần chạy đồng bộ hóa tệp.
+  - Items Pending For Sync – Liệt kê các đối tượng trong các replica vault cần được đồng bộ hóa.
+  - Vault Configuration – Hiển thị các chi tiết cấu hình của tất cả vault và trạng thái xác thực của chúng.
+  - Vaulting Rules – Hiển thị báo cáo về tất cả quy tắc vaulting được liệt kê theo ngữ cảnh (context).
+
+[29] Bài thực hành 5: Cập nhật dung lượng lưu trữ của kho tệp
+------------------------------------------------------------
+[Image]
+Tác vụ 1: Cập nhật ngưỡng dung lượng đĩa trống tối thiểu cho các vault
+1. Mở một Windchill Shell.
+2. Nhập windchill wt.util.jmx.SMJconsole và nhấn Enter để mở Jconsole.
+3. Nhấp vào Insecure connection. Điều này là cần thiết vì VM của bạn kết nối mà không mã hóa.
+4. Chọn tab MBeans để truy cập các managed bean của Windchill.
+5. Duyệt đến com.ptc > MethodServers > MethodServer.[xxxx] > com.ptc > Monitors > File Servers > Attributes.
+6. Xác minh rằng Attributes đang được chọn trong bảng bên trái.
+7. Quan sát giá trị của attribute MinDiskFreeSpacePercentage_Threshold. Hiện tại nó được đặt là 15%.
+8. Trong ngăn bên phải, chọn giá trị hiện có trong trường MinDiskFreeSpacePercentage_Threshold.
+9. Đặt giá trị là 20, rồi nhấn Enter.
+10. Tiếp theo, xem lại các cảnh báo thông báo mặc định cho các file vault. Bên dưới nút File Servers, nhấp vào biểu tượng Expand ở bên trái nút Notifications .
+11. Chọn nút javax.management.Notification để xem các quy tắc thông báo mặc định.
+Đường dẫn đầy đủ là com.ptc > MethodServers > MethodServer.[xxxx] > com.ptc > Monitors > File Servers > Notifications > javax.management.Notification.
+12. Tiếp theo, nhấp vào Expand ở bên trái nút Main để xem tất cả các main vault.
+13. Hãy xem các thiết lập của nút defaultuploadvault, là cache vault mặc định. Nhấp vào biểu tượng Expand ở bên trái nút defaultuploadvault.
+14. Chọn nút Attributes của defaultuploadvault.
+Đường dẫn đầy đủ là com.ptc > MethodServers > MethodServer.[xxxx] > com.ptc > Monitors > File Servers > main > defaultuploadvault > Attributes.
+[Image]
+
+Tác vụ 2: Lưu các thiết lập
+1. Lưu các thay đổi đã thực hiện bằng cách truy cập Loader Mbean. Nhấp vào biểu tượng Expand ở bên trái nút Loader.
+2. Chọn Operations để xem thông tin trong ngăn bên phải.
+Đường dẫn đầy đủ là com.ptc > MethodServers > MethodServer.[xxxx] > com.ptc > Loader > Operations.
+3. Nhấp vào Save để làm cho các thay đổi có hiệu lực vĩnh viễn.
+Bạn có thể cần cuộn xuống để thấy thao tác Save.
+4. Nhấp vào OK trong hộp thoại xác nhận.
+5. Đóng JConsole.
+Trong bài thực hành này, bạn đã:
+- Sửa đổi các thiết lập giám sát file vault bằng các MBean của JConsole
+- Xem xét các thông báo của vault và lưu vĩnh viễn các thay đổi cấu hình
+Liên kết hữu ích
+- Nhờ trợ giúp từ Cộng đồng PTC.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[30] Điều tra và phản hồi các thông báo và cảnh báo
+------------------------------------------------------------
+[Image]
+Windchill được trang bị công cụ đo lường bằng JMX để thông báo cho quản trị viên trong nhiều trường hợp khác nhau. Các cảnh báo này bao quát nhiều lĩnh vực. Chúng có thể bao gồm, nhưng không giới hạn ở:
+- Người dùng đang hoạt động (Active Users)
+- Ghi nhật ký (Logging)
+- Ngưỡng bộ nhớ (Memory Thresholds)
+- Thời gian CPU của tiến trình (Process CPU Time)
+- Tóm tắt (Summaries)
+Thông tin cụ thể có trong chủ đề Windchill Help Center về MBean.
+Khi hệ thống được cấu hình đúng, các email thông báo sẽ tự động cho quản trị viên biết về nhiều sự cố. Các email này nên được lọc và xem xét thường xuyên.
+
+[31] Xem xét nhật ký của máy chủ ứng dụng (Application Server)
+------------------------------------------------------------
+[Image]
+Các tệp nhật ký (log) được dùng để ghi lại các traceback ngoại lệ/lỗi và các thông điệp theo dõi gỡ lỗi. Việc ghi nhật ký có ảnh hưởng đến hiệu năng, vì vậy nên tắt chế độ chi tiết (verbose) nếu bạn không đang gỡ lỗi. Bạn có thể sử dụng bất kỳ trình soạn thảo văn bản đầy đủ chức năng nào như TextPad để phân tích các log (bạn cũng có thể dùng một ứng dụng tương thích Log4j như Chainsaw). Chainsaw có thể được dùng để lọc qua các tệp log.
+Mỗi ứng dụng máy chủ (server manager và method server) có một log riêng. Việc ghi nhật ký servlet và JSP được ghi trong các tệp log của method server. Các tệp log sau nằm trong thư mục <Windchill_Install_Directory>/logs:
+- ServerManager-<pid>-log4j.log
+- MethodServer-<pid>-log4j.log
+- MethodServer-<pid>-GC.log
+
+[32] Xem xét nhật ký cơ sở dữ liệu
+------------------------------------------------------------
+[Image]
+Các cảnh báo Oracle (Oracle alerts) và nhật ký lỗi SQL Server (SQL Server Error logs) phải được giám sát hằng ngày.
+Xem xét Oracle Alert log (kiểm tra các lỗi ORA-#####) hoặc SQL Server Error log. Cấu hình thông báo qua email cho các cảnh báo và lỗi bất cứ khi nào có thể.
+Oracle Enterprise Manager (OEM) có phần Alerts trên trang chủ.
+SQL Server Management Studio (SSMS) có tiện ích Log File Viewer có thể được dùng để lọc và đi sâu vào các thông báo lỗi.
+SSMS cũng có các cảnh báo có thể cấu hình để thông báo cho quản trị viên về các sự cố qua email/máy nhắn tin. Để sử dụng khả năng này, trước tiên bạn phải cấu hình database mail và operators với máy chủ SMTP và các địa chỉ email chính xác sẽ được dùng cho các quản trị viên.
+
+[33] Xem xét nhật ký LDAP
+------------------------------------------------------------
+[Image]
+Các log của máy chủ LDAP nằm trong thư mục <WindchillDS_installation>/logs. Trong thư mục này, access log có thể giúp xử lý các vấn đề về hiệu năng và error log dành cho các vấn đề về tình trạng hệ thống.
+Lưu ý: Nội dung này chỉ mang tính minh họa. Mỗi triển khai có thể có máy chủ LDAP và cấu hình riêng.
+
+[34] Kiểm tra thống kê lược đồ cơ sở dữ liệu
+------------------------------------------------------------
+[Image]
+Cả cơ sở dữ liệu Oracle và SQL Server đều sử dụng thống kê lược đồ (schema statistics) để giúp tối ưu hóa các truy vấn SQL. Ứng dụng Windchill tạo ra rất nhiều truy vấn SQL mỗi ngày, được dùng để xử lý các yêu cầu thông tin của người dùng từ các bảng cơ sở dữ liệu. Việc bảo đảm cơ sở dữ liệu của bạn cập nhật thành công các thống kê lược đồ là rất quan trọng đối với hiệu năng tổng thể của hệ thống.
+Chạy tập lệnh sau để bảo đảm tính năng tự động cập nhật thống kê được bật:
+select client_name, status, attributes from dba_autotask_client;
+Oracle bao gồm ba tác vụ bảo trì cơ sở dữ liệu tự động:
+- Optimizer Statistics – Thu thập các thống kê đã cũ hoặc bị thiếu cho tất cả các đối tượng lược đồ
+- Segment Advisor – Xác định các segment có thể được tổ chức lại để tiết kiệm dung lượng
+- SQL Tuning Advisor – Xác định và cố gắng tinh chỉnh các câu SQL tải cao
+Các tác vụ này chạy trong các cửa sổ bảo trì (maintenance window) được lên lịch mở vào ban đêm. Việc thu thập thống kê tối ưu hóa tự động loại bỏ nhiều tác vụ thủ công liên quan đến việc quản lý bộ tối ưu hóa truy vấn (query optimizer); đồng thời cũng giảm đáng kể nguy cơ tạo ra các kế hoạch thực thi kém do thiếu hoặc lỗi thời thống kê.
+Với vai trò quản trị viên hệ thống, bạn phải đảm bảo tất cả các công việc thu thập thống kê chạy thành công. Nếu công việc thống kê của Oracle thất bại, bạn có thể điều tra thêm các thông báo lỗi liên quan thông qua My Oracle Support
+(https://support.oracle.com/CSP/ui/flash.html) bằng tài khoản Oracle đã đăng ký của bạn.
+SQL Server sử dụng một cách tiếp cận khác để duy trì thống kê. Nó tự động cập nhật thống kê cho bất kỳ bảng nào và các chỉ mục của bảng đó dựa trên kích thước của bảng và số lượng thay đổi đã thực hiện. Tuy nhiên, nếu hiệu năng của một truy vấn cụ thể chưa tối ưu, bạn cũng có thể cập nhật thống kê thủ công bằng cách thực thi một câu lệnh cho từng bảng tham gia trong truy vấn. Chỉ định các câu lệnh như sau, trong đó TableName là tên của bảng mà bạn muốn cập nhật thống kê: update statistics TableName.
+
+[35] Giám sát tình trạng mạng
+------------------------------------------------------------
+[Image]
+Quy mô và tình trạng của mạng có thể ảnh hưởng lớn đến hiệu năng tương tác máy khách-máy chủ của Windchill. Độ trễ mạng và băng thông có các giới hạn lý thuyết do cấu hình phần cứng quy định; tuy nhiên, các giá trị thực tế thay đổi trong những giai đoạn sử dụng nhiều. Thời gian phản hồi bị ảnh hưởng bởi tình trạng nghẽn mạng và mất gói tin gia tăng.
+Trong hầu hết các trường hợp, các quản trị viên mạng của bộ phận CNTT nên giám sát mạng; tuy nhiên, vì mục đích khắc phục sự cố, các quản trị viên Windchill nên có quyền truy cập vào trang trạng thái hoặc bảng điều khiển của mạng được hệ thống Windchill sử dụng. Ngoài ra, nếu bộ phận CNTT tạo các báo cáo mạng định kỳ, hãy yêu cầu thêm các quản trị viên Windchill vào danh sách người nhận.
+Rất hữu ích khi có một đường cơ sở (baseline) về “mức sử dụng bình thường” của các giá trị kỳ vọng (độ trễ, băng thông, mức sử dụng, mất gói tin) để so sánh khi giám sát mạng. Việc thảo luận chi tiết về tinh chỉnh mạng nằm ngoài phạm vi của tài liệu này. Tuy nhiên, một số hướng dẫn chung bao gồm:
+- Mức sử dụng (nghẽn mạng) trung bình nên dưới 50%, với các đỉnh dưới 80%.
+- Mất gói tin nên dưới 0,1% đối với mạng cục bộ (Local Area Network - LAN) và dưới 0,2% đối với mạng diện rộng (Wide Area Network - WAN).
+Nếu không có các công cụ phức tạp hơn, lệnh “ping <hostname>” cũng là một công cụ khắc phục sự cố hữu ích cho các nút quan trọng.
+
+[36] Xem xét các email Technical Support Subscription của PTC
+------------------------------------------------------------
+[Image]
+Hãy đăng ký nhận email của Technical Support Subscription cho tất cả các sản phẩm PTC mà bạn đã cài đặt. Bạn có thể truy cập URL sau để đăng ký nhận email:
+https://www.ptc.com/appserver/cs/subscriptions/subscriptions.jsp
+Mặc dù có tùy chọn gửi Hằng ngày/Hằng tuần, khối lượng cảnh báo khiến việc xem xét hằng ngày dễ quản lý hơn. Sau khi xem xét các vấn đề hiện tại, cũng nên lưu các email có vấn đề liên quan đến hệ thống triển khai của bạn vào một chương trình email có khả năng tìm kiếm theo chỉ mục. Việc lưu trữ email theo cách này giúp bạn tạo một kho lưu trữ có thể tìm kiếm chứa các thông tin khắc phục sự cố mới nhất.
+
+[37] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Công cụ nào có thể được sử dụng để cập nhật các giá trị ngưỡng cho các hàng đợi tải cao?
+   ( ) JConsole
+   ( ) Server Status Page
+   ( ) Công cụ của hệ điều hành (OS tools)
+   ( ) File Server
+
+
+======================================================================
+MODULE: 3: Các tác vụ giám sát hệ thống hằng tuần
+======================================================================
+
+
+[39] Mục tiêu
+------------------------------------------------------------
+Đến cuối phần này, bạn sẽ có thể:
+- Mô tả danh sách kiểm tra các tác vụ quản trị hằng tuần.
+- Xóa các tệp không được tham chiếu khỏi các kho tệp (file vault).
+- Thiết lập việc dọn dẹp tự động cho các kho bản sao (replica vault).
+- Tạo báo cáo tệp không được tham chiếu.
+- Kiểm tra hiệu năng bằng các công cụ giám sát.
+- Thực hiện bảo trì cơ sở dữ liệu.
+
+[40] Các tác vụ quản trị hằng tuần
+------------------------------------------------------------
+[Image]
+Danh sách kiểm tra các hoạt động bảo trì Windchill sau đây nên được xem là một phần thiết yếu trong công tác quản trị Windchill hằng tuần của bạn:
+- Xác định các BLOB chưa được đưa vào kho (vault)
+- Xóa các tệp không được tham chiếu trong các kho tệp sau mỗi lần sao lưu
+- Chống phân mảnh (defragment) các đĩa Windows để có hiệu năng đĩa tối ưu
+- Sử dụng các công cụ giám sát để thực hiện kiểm tra hệ thống
+- Thực hiện bảo trì cơ sở dữ liệu và hành động theo các khuyến nghị của công cụ cơ sở dữ liệu
+
+[41] Xác định các BLOB chưa được đưa vào kho (vault)
+------------------------------------------------------------
+[Image]
+Nếu bạn đã triển khai việc lưu trữ vào kho tệp (file vaulting) và tất cả các tệp nội dung đều được lưu bên ngoài trong kho, bạn sẽ không tìm thấy tệp nội dung nào trong cơ sở dữ liệu. Hãy thực thi truy vấn SQL sau để tìm xem hiện có những đối tượng nào được lưu trong bảng StreamData dưới dạng BLOB trong cơ sở dữ liệu
+Lệnh:
+1. col CLASSNAMEKEYROLEAOBJECTREF for a30
+2. col "size" for 999,999,999,999
+3. col rol for a40
+4. compute sum of size on report
+5. select ad.rol ,count(ad.a5) number_of_objects,sum(dbms_lob.getlength(lobloc))"size" from StreamData sd,(select distinct b.ida3a5 a5,c.CLASSNAMEKEYROLEAOBJECTREF rol from applicationdata b,holdertocontent c where b.ida2a2=c.ida3b5) ad where ad.a5=sd.ida2a2 group by ad.rol order by 3;
+Nếu các tệp nội dung không nằm trong kho tệp, bạn phải điều tra nguyên nhân của vấn đề này bằng cách kiểm tra các quy tắc lưu trữ vào kho (vaulting rule) của bạn. Sau đó, bạn có thể chạy Revaulting Scheduler để chuyển lại toàn bộ các tệp nội dung từ cơ sở dữ liệu vào kho.
+Lưu ý: Ngay cả sau khi chuyển tất cả các tệp vào kho, cơ sở dữ liệu cũng không tự động thu nhỏ lại. Bạn phải sử dụng nhiều câu lệnh SQL khác nhau để thu hồi dung lượng.
+
+[42] Xóa các tệp không được tham chiếu khỏi các kho tệp
+------------------------------------------------------------
+[Image]
+Khi các đối tượng bị xóa trong Windchill thông qua giao diện người dùng (UI), các tệp kho liên quan hiện có sẽ không tự động bị xóa vào thời điểm đó. Revaulting, có thể chạy tự động hoặc theo lịch, sao chép các tệp từ kho này sang kho khác nhưng không xóa tệp. Các chức năng này để lại trong kho những tệp không còn được tham chiếu trong cơ sở dữ liệu. Tất cả các kho trên tất cả các site đều tích lũy các tệp không được tham chiếu theo thời gian. Quản trị viên nên thỉnh thoảng dọn dẹp các tệp không được tham chiếu này để giải phóng rất nhiều dung lượng lưu trữ.
+Bạn có thể xóa các tệp không được tham chiếu theo một trong các cách sau.
+Tùy chọn 1
+Từ cửa sổ Vault Configuration, nhấp Object > Remove unreferenced files để thực hiện thao tác dọn dẹp này. Một cửa sổ thông báo xuất hiện cho phép bạn di chuyển các tệp thay vì xóa chúng. Nếu bạn chọn tùy chọn này, các tệp sẽ được di chuyển vào một thư mục con có tên .unreferenced (nơi nội dung đang lưu trữ). Nếu bạn không chọn tùy chọn này, các tệp sẽ bị xóa vĩnh viễn. Việc thực thi lệnh này thường xuyên cho phép bạn kiểm soát mức tăng dung lượng đĩa trong các kho tệp trên máy chủ chính (master server) và các máy chủ tệp từ xa.
+Tùy chọn 2
+Công cụ RemoveUnreferencedFiles cho phép bạn dọn dẹp các tệp không được tham chiếu từ giao diện dòng lệnh. Chỉ quản trị viên mới có thể chạy công cụ này. Công cụ này cung cấp một cách khác để thực hiện các chức năng giống như tùy chọn Remove unreferenced files có trong cửa sổ Vault Configuration. Việc xóa các tệp không được tham chiếu như một phần của công việc cron hoặc tập lệnh batch sẽ rất hữu ích. Bạn chạy công cụ RemoveUnreferencedFiles từ Windchill Shell bằng lệnh sau: Windchill wt.fv.tools.RemoveUnreferencedFiles
+- Sử dụng công cụ này với một trong các tùy chọn sau:
+  - -move – Di chuyển các tệp không được tham chiếu vào một thư mục con có tên .unreferenced trong thư mục chứa tệp nội dung.
+  - -delete – Xóa vĩnh viễn các tệp không được tham chiếu.
+  - Bạn cũng phải bao gồm một trong các tham số sau:
+  - -folder= <FolderName> của một thư mục kho chính (master) hoặc kho bản sao (replica). Bạn có thể bao gồm nhiều tên thư mục bằng cách phân tách các tên bằng dấu phẩy (-folder=folder1,folder2).
+  - -vault=<VaultName> của một kho chính (master) hoặc kho bản sao (replica). Bạn có thể bao gồm nhiều tên kho bằng cách phân tách các tên bằng dấu phẩy (-vault=vault1,vault2).
+Việc chạy công cụ này tạo ra một tệp nhật ký trong thư mục con có tên RemoveUnreferencedFiles trong thư mục nhật ký của Windchill. Nhật ký bao gồm các thông tin sau: người dùng đã chạy công cụ, các tham số đầu vào, thời gian bắt đầu, thời gian hoàn thành và mọi lỗi đã xảy ra.
+Tần suất của thao tác này có thể khác nhau tùy thuộc vào cách bạn sử dụng hệ thống.
+Lưu ý: Khi bạn xóa các tệp không được tham chiếu, các tệp đó sẽ bị xóa vĩnh viễn khỏi hệ thống máy chủ. Vì lý do đó, bạn nên sao lưu cơ sở dữ liệu và sau đó sao lưu tất cả các tệp trong kho hoặc thư mục đã chọn trước khi xóa các tệp không được tham chiếu.
+
+[43] Dọn dẹp tự động các kho bản sao (Replica Vault)
+------------------------------------------------------------
+[Image]
+Bạn có thể thiết lập các tùy chọn dọn dẹp tự động cho từng site để tự động hủy tham chiếu các tệp và tùy chọn xóa các tệp không được tham chiếu này theo lịch mà bạn chỉ định. Các tùy chọn bạn chỉ định áp dụng cho tất cả các kho bản sao của một site.
+Để thiết lập các tùy chọn dọn dẹp tự động, hãy thực hiện như sau:
+- Trong cửa sổ Vault Configuration, chọn một site ở ngăn bên trái và nhấp Object > Define Content Cleanup Rules.
+- Chọn hộp kiểm Restrict vault size để kiểm soát kích thước kho tối đa. Nếu bạn chọn tùy chọn này, hãy nhập một giá trị và chọn MB hoặc GB.
+- Chọn hộp kiểm Dereference content not accessed in the last để tự động hủy tham chiếu nội dung không được truy cập trong một số ngày, tuần hoặc tháng nhất định. Đối với thao tác này, mỗi tháng được tính là 30 ngày.
+- Chọn hộp kiểm Cleanup Schedule để bật dọn dẹp tự động hoặc bỏ chọn hộp kiểm để tắt. Trong trường thời gian, giá trị giờ phải nằm trong khoảng từ 0 đến 23. Giờ 0 biểu thị nửa đêm.
+Theo mặc định, thao tác dọn dẹp kho tự động chỉ hủy tham chiếu các tệp kho bản sao khớp với tiêu chí dọn dẹp. Các tệp này không bị xóa cho đến khi bạn thực hiện thao tác Remove unreferenced files. Để tự động hóa quy trình này sao cho các tệp bị hủy tham chiếu bởi thao tác dọn dẹp được tự động xóa, hãy đặt thuộc tính sau thành true trong tệp wt.properties:
+wt.fv.master.deleteUnreferencedFilesOnAutoVaultCleanup
+Trong quá trình sao chép (replication) tiếp theo, các tệp nội dung đã được dọn dẹp sẽ được sao chép lại. Nếu bạn muốn ngăn các tệp đã dọn dẹp bị sao chép, hãy sửa thuộc tính sau trong tệp wt.properties:
+wt.fv.master.replicatePrevCleanedObjects
+
+[44] Tạo báo cáo tệp không được tham chiếu
+------------------------------------------------------------
+[Image]
+Trong một số trường hợp, quản trị viên hệ thống có thể quyết định sử dụng tùy chọn Remove Unreferenced Files để xác định các tệp cần xóa mà không thực sự xóa chúng. Báo cáo Unreferenced Files Report trong WinDU có thể được dùng để xem trước số lượng và kích thước của các tệp không được tham chiếu.
+Tiện ích WinDU nằm trong thư mục bin trong thư mục cài đặt Windchill. Hãy dùng Windchill shell để khởi chạy WinDU.
+
+[45] Bài thực hành 6: Xóa các tệp không được tham chiếu khỏi các kho tệp
+------------------------------------------------------------
+[Image]
+Tác vụ 1: Xóa các tệp không được tham chiếu
+1. Đăng nhập vào Windchill với tư cách quản trị viên hệ thống (wcadmin/wcadmin).
+2. Duyệt đến trang Site > Utilities .
+3. Nhấp File Server Administration.
+4. Nhấp Vault Configuration để truy cập các kho tệp.
+5. Nhấp biểu tượng Expand ở bên trái nút Sites để xem các thành phần con của nó.
+6. Nhấp biểu tượng Expand ở bên trái nút main để xem các thành phần con của nó.
+7. Nhấp biểu tượng Expand ở bên trái nút Main Vaults để xem tất cả các kho tệp dưới nút master.
+8. Chọn vault002.
+9. Nhấp menu Object và chọn tùy chọn Remove unreferenced files .
+10. Nhấp OK để tiếp tục xóa các tệp.
+11. Đóng tất cả các cửa sổ đang mở.
+Trong bài thực hành này, bạn đã:
+- Điều hướng quản trị kho tệp và xem lại các thiết lập cấu hình kho
+- Xóa các tệp không được tham chiếu khỏi một kho tệp Windchill
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[46] Kiểm tra hiệu năng bằng các công cụ giám sát
+------------------------------------------------------------
+[Image]
+Có sẵn các công cụ giám sát cho các thành phần máy chủ khác nhau:
+- Web Server – Apache có thể được thiết lập để giám sát bằng các mô-đun mod_status và mod_info. Microsoft Internet Information Server (IIS) có các công cụ tích hợp tương tự ở cấp phần mềm và hệ điều hành, chẳng hạn như System Monitor.
+- Application Server và Servlet Engine – Các tiến trình Java có thể được giám sát nhanh bằng tiện ích Server Status mới trong Windchill. Các tùy chọn khác bao gồm sử dụng các máy khách JMX như JConsole hoặc VisualVM. Thời gian dành cho việc thu gom rác (garbage collection) nên dưới 5%. Số luồng đang hoạt động (active thread) nên duy trì dưới giá trị ngưỡng.
+- LDAP Server – Hiệu năng của OpenDJ LDAP Server có thể được giám sát bằng máy khách JMX.
+- Database – Sử dụng các báo cáo Oracle Enterprise Manager Automatic Diagnostic Monitor (ADDM) hoặc Microsoft SQL Server Database Engine Tuning Advisor để kiểm tra mức hiệu năng.
+Nhìn chung, hãy so sánh các chỉ số hiển thị của từng thành phần với các giá trị xuất hiện khi hệ thống hoạt động tốt.
+Lưu ý: Đối với các hệ thống lớn, hãy cân nhắc thực hiện hoạt động này hằng ngày thay vì hằng tuần.
+
+[47] Thực hiện bảo trì cơ sở dữ liệu
+------------------------------------------------------------
+[Image]
+Bảo trì cơ sở dữ liệu có vai trò then chốt đối với hiệu năng tổng thể của hệ thống. Ngoài việc cập nhật thống kê lược đồ (schema), thường cần thực hiện các tác vụ khác. Các tác vụ này bao gồm xây dựng lại chỉ mục và bổ sung dung lượng đĩa.
+Theo thời gian, khi các chỉ mục chịu các thay đổi dữ liệu, hiện tượng phân mảnh chỉ mục có thể xảy ra dưới dạng:
+- Khoảng trống trong các trang dữ liệu – Tạo ra không gian trống bị lãng phí.
+- Phân mảnh logic – Thứ tự logic của dữ liệu không còn khớp với thứ tự vật lý của dữ liệu.
+Khoảng trống trong các trang dữ liệu có thể làm giảm số hàng được lưu trong bộ nhớ đệm dữ liệu của Server, dẫn đến tăng I/O đĩa. Phân mảnh logic có thể gây thêm hoạt động đĩa vì hệ thống con đĩa phải làm việc vất vả hơn để tìm dữ liệu trên đĩa và chuyển nó vào bộ nhớ đệm dữ liệu. Cách duy nhất để loại bỏ không gian lãng phí và phân mảnh logic là xây dựng lại hoặc tổ chức lại các chỉ mục một cách thường xuyên. Đây là một trong những tác vụ bảo trì hữu ích và mạnh mẽ nhất bạn có thể thực hiện trên cơ sở dữ liệu vì các bước của nó có thể tăng hiệu năng đáng kể.
+Oracle Enterprise Manager có trang Advisor Central với các khuyến nghị bảo trì.
+Microsoft SQL Server Management Studio có các khả năng tương tự như một phần của trình hướng dẫn Maintenance Plan.
+Khi bạn đã có phương pháp bảo trì chỉ mục tự động, bạn cần quyết định tần suất muốn chạy nó. Nhiều tổ chức thực hiện vào cuối tuần, nhưng một số thấy cần làm việc này hằng ngày. Bạn sẽ cần tự xác định cách nào phù hợp nhất với mình.
+
+[48] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Tùy chọn dọn dẹp tự động hủy tham chiếu tệp kho nào sau đây?
+   ( ) Cache Vault
+   ( ) Main Vault
+   ( ) Replica Vault
+
+
+======================================================================
+MODULE: 4: Các tác vụ giám sát hệ thống hằng tháng
+======================================================================
+
+
+[50] Mục tiêu
+------------------------------------------------------------
+Đến cuối phần này, bạn sẽ có thể:
+- Thực thi các bài kiểm tra chuẩn hiệu năng (benchmark).
+- Thực hiện chẩn đoán cơ sở dữ liệu.
+- Khắc phục sự cố WinDu.
+- Giải quyết các principal bị ngắt kết nối (disconnected principal).
+- Dọn dẹp dữ liệu của người dùng đã bị xóa.
+- Đánh giá các thiết lập hệ thống bằng Windchill Configuration Assistance.
+- Tạo các báo cáo thông lượng và kiểm toán bảo mật.
+- Thực hiện các tác vụ bảo trì Workgroup Manager.
+- Xóa dữ liệu lỗi thời hoặc không sử dụng.
+- Áp dụng các bản vá và cập nhật bảo trì.
+- Duy trì nhiều môi trường Windchill.
+- Giám sát việc sử dụng giấy phép.
+
+[51] Các tác vụ quản trị hằng tháng
+------------------------------------------------------------
+[Image]
+Danh sách kiểm tra các hoạt động bảo trì Windchill sau đây là một phần thiết yếu trong công tác quản trị Windchill hằng tháng của bạn:
+- Sử dụng xác thực hệ thống và quy trình benchmark để thực hiện các bài kiểm tra hiệu năng nhằm đảm bảo tình trạng hệ thống.
+- Giải quyết các principal bị ngắt kết nối, chẳng hạn như người dùng, bằng cách sửa chữa hoặc xóa chúng.
+- Nếu sử dụng các máy chủ tệp để sao chép, hãy thực hiện kiểm tra sao chép.
+- Chạy các tiện ích chẩn đoán cơ sở dữ liệu để chẩn đoán và khắc phục các vấn đề về tính toàn vẹn của cơ sở dữ liệu.
+- Dọn dẹp dữ liệu còn sót lại trong các không gian làm việc cá nhân khi một người dùng bị xóa khỏi Windchill.
+- Chạy Windchill Configuration Assistant để tối ưu hóa các thiết lập thuộc tính khác nhau.
+- Tạo các báo cáo thông lượng và kiểm toán để nắm được tình hình hệ thống.
+- Xem xét các thiết lập Windchill và CAD phía máy khách, chẳng hạn như cho Creo Parametric và Workgroup Manager.
+- Xóa dữ liệu lỗi thời và không sử dụng để giải phóng dung lượng.
+- Áp dụng các bản vá bảo trì để khắc phục các sự cố nghiêm trọng.
+- Nhân bản (clone) hoặc chuyển (rehost) máy chủ sản xuất sang một máy chủ kiểm thử.
+- Giám sát việc sử dụng giấy phép.
+
+[52] Thực thi các benchmark hiệu năng
+------------------------------------------------------------
+[Image]
+Việc giám sát hằng ngày một số thuộc tính hiệu năng như mức sử dụng CPU và thu gom rác (garbage collection) của Java góp phần đảm bảo hiệu năng. Tuy nhiên, để thực sự đo lường hiệu năng và bảo đảm sự hài lòng của người dùng, bạn phải kiểm thử hệ thống thường xuyên theo các chuẩn hiệu năng (performance benchmark) đã được chấp nhận. Mục tiêu là giữ các số đo hiệu năng trong một biên độ hợp lý khi cơ sở dữ liệu tăng dần theo thời gian.
+Có nhiều phương pháp có thể được sử dụng để đánh giá chuẩn (benchmark) hệ thống. Các phương pháp này được mô tả bên dưới:
+- Windchill Multiuser Load Generator – Các chuyên gia tư vấn của PTC Global Services có thể giúp triển khai một công cụ tạo tải dựa trên JMeter có tên là Windchill Multiuser Load Generator. Công cụ này có thể tự động tạo tải trên hệ thống và đo thời gian phản hồi của các thao tác bằng dữ liệu của riêng bạn hoặc bộ dữ liệu lắp ráp World Car của PTC.
+- Các công cụ kiểm thử tự động khác – Còn có các công cụ kiểm thử tự động khác. Các gói phần mềm đã được sử dụng để kiểm thử tự động tại PTC và tại các địa điểm của khách hàng bao gồm:
+  - Apache JMeter (http://jakarta.apache.org/jmeter/)
+  - Silk Performer (https://www.microfocus.com/en-us/products/silk-performer/overview)
+  - HP LoadRunner (https://www.microfocus.com/en-us/products/loadrunner-professional/overview)
+- Quy trình kiểm thử thủ công – Quy trình kiểm thử thủ công dễ triển khai nhất nhưng đòi hỏi nhiều công sức hơn để thực hiện thường xuyên theo thời gian. Hãy tạo một quy trình có thể lặp lại, được ghi chép đầy đủ, sử dụng các bước có bấm giờ được mô phỏng theo các thao tác phổ biến nhất của công ty bạn. Vẽ biểu đồ cả kết quả thời gian phản hồi lẫn lượng dữ liệu trong hệ thống cho từng tháng.
+
+[53] Thực hiện chẩn đoán cơ sở dữ liệu
+------------------------------------------------------------
+[Image]
+Việc duy trì tính toàn vẹn dữ liệu là quan trọng vì nhiều lý do. Tính toàn vẹn dữ liệu đảm bảo khả năng khôi phục, khả năng tìm kiếm, khả năng truy vết (đến nguồn gốc) và khả năng kết nối. Việc bảo vệ tính hợp lệ và chính xác của dữ liệu cũng làm tăng tính ổn định và hiệu năng đồng thời cải thiện khả năng tái sử dụng và khả năng bảo trì.
+Nhiều tác vụ chẩn đoán kiểm tra tính toàn vẹn của cơ sở dữ liệu được tích hợp trong Windchill Diagnostic Utility (WinDU). Windchill Diagnostic Utility (WinDU) là một tiện ích chỉ đọc, báo cáo về nhiều khía cạnh của trạng thái hiện tại của một hệ thống Windchill đang chạy. Tập hợp các báo cáo được tạo ra phụ thuộc vào tập hợp các Tác vụ chẩn đoán (Diagnostic Task - DT) của WinDU hiện được cài đặt trên hệ thống.
+Mỗi tác vụ chẩn đoán báo cáo về một phần khác nhau của hệ thống và tạo báo cáo đầu ra riêng (một số tác vụ không tạo đầu ra nếu không tìm thấy dữ liệu đáng quan tâm).
+Tham khảo Windchill Diagnostic Utility Guide để biết thêm chi tiết về chức năng và cách sử dụng tiện ích này.
+https://www.ptc.com/support/-/media/support/refdocs/Windchill_PDMLink/13,-d-,1/WindchillDiagnosticUtilityGuide_13_1_0_0.pdf?sc_lang=en
+Windchill Repair Utility (WinRU) là một công cụ khác sửa nhiều vấn đề về tính toàn vẹn dữ liệu trong hệ thống Windchill. Khung WinRU cung cấp khả năng thực thi các tác vụ sửa chữa (Repair Task - RT) được thiết kế để khắc phục một vấn đề toàn vẹn dữ liệu cụ thể. Mỗi lần một tác vụ sửa chữa được chạy, một báo cáo đầu ra sẽ được tạo ra để cung cấp kết quả. Các tác vụ sửa chữa khả dụng được xác định bởi bản phát hành và bản vá tạm WinRU đã được cài đặt. Các tác vụ sửa chữa được phát hành cùng các bản phát hành chính của các sản phẩm Windchill. Chúng cũng được phát hành cùng các bản phát hành bảo trì, và một số có sẵn để tải xuống từ trang web Hỗ trợ kỹ thuật của PTC.
+Tham khảo Windchill Repair Utility Guide để biết thêm chi tiết về chức năng và cách sử dụng tiện ích này.
+Bạn có thể truy cập http://www.ptc.com/support/ để xem thêm thông tin về các tiện ích và bản vá này. Nên chạy WinDU trước rồi sau đó chạy WinRU để khắc phục các vấn đề do WinDU báo cáo.
+
+[54] Khắc phục sự cố WINDU
+------------------------------------------------------------
+[Image]
+Mọi cảnh báo mà WinDU báo cáo đều nên được điều tra, nhưng không phải tất cả đều cần được giải quyết.
+Để điều tra và giải quyết các vấn đề của WinDU, trước tiên hãy xem xét các tệp nhật ký do WinDU cung cấp. Nhiều tệp và báo cáo trong số này sẽ chứa đề xuất giải pháp, chẳng hạn như chạy WinRU để giải quyết vấn đề.
+Nếu nhật ký vấn đề không chứa đề xuất giải pháp, hãy tìm kiếm trên trang web hỗ trợ của PTC các bài viết liên quan đến vấn đề. Nhiều vấn đề của WinDU có các bài viết hỗ trợ khách hàng liên quan chứa giải thích bổ sung và các kỹ thuật giải quyết.
+Nếu bạn không tìm thấy vấn đề trên trang web hỗ trợ của PTC, hãy tạo một yêu cầu hỗ trợ với bộ phận hỗ trợ khách hàng của PTC. Vấn đề sẽ được điều tra và nếu cần thiết, sẽ được cung cấp giải pháp.
+
+[55] Bài thực hành 7: Phát hiện và phân tích các vấn đề về tình trạng hệ thống
+------------------------------------------------------------
+[Image]
+Tác vụ 1: Chạy tác vụ chẩn đoán System Health Check
+1. Khởi chạy Windchill Shell.
+2. Nhập windu.bat, sau đó nhấn Enter.
+3. Chọn tác vụ chẩn đoán System Health Check để chạy.
+Một số kiểm tra chỉ cần thiết vào những thời điểm cụ thể, chẳng hạn như các chẩn đoán Mandatory Before Upgrading.
+4. Nhấp Run.
+5. Cung cấp thông tin xác thực wcadmin/wcadmin.
+6. Chờ quá trình chẩn đoán hoàn tất. Việc này sẽ mất vài phút.
+Bạn có thể mở rộng cửa sổ để xem tiến trình.
+[Image]
+
+Tác vụ 2: Phân tích báo cáo của tiện ích chẩn đoán
+1. Nhấp liên kết Results để mở báo cáo. Lưu ý URL trong Chrome là một URL tệp. Đây là một tệp cục bộ trên máy chủ Windchill, không phải địa chỉ internet.
+2. Lưu ý có hai tác vụ WinDU Failed. Các tác vụ WinDU Failed là các lỗi nghiêm trọng cần được giải quyết.
+Trong bài thực hành này, bạn bỏ qua các tác vụ đã hoàn thành thành công mà không có vấn đề, nhưng bạn sẽ xem xét một số tác vụ báo cáo các vấn đề tiềm ẩn. Vì mục đích đào tạo, chúng ta bỏ qua các tác vụ failed.
+3. Nhấp WinDU Tasks Reporting Potential Problems.
+4. Nhấp liên kết VerifyPrincipalDomain_Org.txt của tác vụ VerifyPrincipalDomain.
+Thông thường, tệp .txt đầu tiên được liệt kê cùng một tác vụ có thông tin liên quan nhất.
+5. Không phải mọi vấn đề do WinDU liệt kê đều cần hành động. Vấn đề này thì không. Nó báo cáo một số tổ chức nằm trong các miền người dùng (user domain), điều này không bình thường đối với các tổ chức Windchill. Tuy nhiên, bạn đã cài đặt mô-đun Supplier Management, và đây là các tổ chức nhà cung cấp. Việc chúng sử dụng các miền người dùng là chấp nhận được.
+6. Cuộn xuống cuối tệp văn bản, nơi có phần FIX INSTRUCTIONS. Bạn có thể làm theo các hướng dẫn này nếu đây không phải là các tổ chức quản lý nhà cung cấp.
+7. Trong Google Chrome, nhấp quay lại để trở về danh sách vấn đề.
+8. Nhấp liên kết SeriesSortIdDiagnosticTask.log . Nhật ký này cho thấy năm tài liệu có ID sắp xếp (sort ID) không nhất quán. Nó không cung cấp thêm giải thích hay giải pháp, vì vậy bạn nên tra cứu vấn đề trên trang web hỗ trợ của PTC.
+9. Trong một tab trình duyệt riêng bên ngoài VM, truy cập https://ptc.com/support.
+10. Nhấp Accept All Cookies.
+11. Đăng nhập bằng cùng tên người dùng và mật khẩu PTC mà bạn đã dùng để truy cập khóa đào tạo PTCUniversity này.
+Tài khoản PTC miễn phí có thể truy cập các bài viết hỗ trợ khách hàng. Bạn không cần phải mua sản phẩm phần mềm PTC.
+12. Trong trường Search The Knowledge Base, nhập SeriesSortIdDiagnosticTask WinDU inconsistent sort ids, sau đó nhấn Enter.
+Văn bản tìm kiếm của bạn nên chứa tên của chẩn đoán, WinDU và cảnh báo.
+13. Nhấp CS52067 – WinDU task ‘Series Sort Id Diagnostic Task reports objects with inconsistent Sort ID’s in Windchill.
+14. Phần mô tả chứa một lỗi giống như lỗi bạn gặp. Nó cũng cho thấy các triệu chứng tiềm ẩn khác của vấn đề này. Cuộn đến phần Resolution.
+15. Giải pháp khuyến nghị dừng Windchill và thực hiện các lệnh SQL trực tiếp trên cơ sở dữ liệu. Làm vậy trên một phiên bản sản xuất đang hoạt động là thiếu khôn ngoan, vì vậy bạn sẽ không thực hiện việc đó bây giờ. Một hành động phù hợp là nghiên cứu thêm về vấn đề và có thể triển khai bản sửa trong chu kỳ bảo trì tiếp theo hoặc thời gian ngừng hoạt động đã lên lịch. Quay lại tab Chrome có nhật ký.
+16. Nhấp Back.
+17. Nhấp liên kết PrincipalValidator.log của tác vụ PrincipalValidator. Báo cáo này cho thấy các principal tồn tại trong Windchill nhưng không có trong bộ nhớ đệm người dùng hoặc trong LDAP.
+Không phải mọi cảnh báo đều cần giải quyết. Một số chỉ mang tính thông tin.
+18. (Tùy chọn) Nếu muốn, hãy điều tra các cảnh báo khác, bao gồm các mẫu vùng chứa (container template) không hợp lệ, các hoạt động có thời lượng sai và các dự án không có kế hoạch.
+19. Đóng tất cả các cửa sổ đang mở.
+Trong bài thực hành này, bạn đã:
+- Chạy Windchill Diagnostic Utility để đánh giá tình trạng hệ thống
+- Phân tích kết quả chẩn đoán và xem xét các vấn đề được báo cáo cùng các giải pháp được khuyến nghị
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[56] Giải quyết các principal bị ngắt kết nối
+------------------------------------------------------------
+[Image]
+Nếu bạn đã thiết lập phiên bản máy chủ Windchill để xác thực người dùng với Active Directory (AD), bạn sẽ cần theo dõi các principal bị ngắt kết nối (Site – Utilities – Principal Administrator – Maintenance). Các principal bị ngắt kết nối là các tài khoản AD đã bị xóa hoặc vô hiệu hóa, và Windchill đang thông báo cho bạn rằng nó không thể liên kết các bản ghi trong bảng WTUser với một tài khoản AD đang hoạt động.
+Bạn có thể tìm kiếm các participant bị ngắt kết nối từ tiện ích Participant Administration và thực hiện một trong các hành động sau:
+- Kết nối lại các participant bị ngắt kết nối, hoặc
+- Xóa các participant bị ngắt kết nối khỏi Windchill
+Windchill có thể tự động kết nối lại các người dùng bị ngắt kết nối. Đặt tùy chọn User Automatic Reconnect thành Enable automatic reconnection. Đặt tùy chọn thành Immediate để chỉ tự động kết nối lại ngay sau khi phát hiện ngắt kết nối.
+Nếu hàng đợi này bị bỏ mặc, nó có thể khiến hệ thống của bạn hoạt động bất thường. Nên kiểm tra hàng đợi này ít nhất mỗi tháng một lần.
+Các bước
+Thủ công
+1. Khởi chạy Participant Administration.
+2. Nhấp Actions > Search Disconnected Participants.
+3. Chọn Repair hoặc Delete.
+Tự động
+1. Đặt tùy chọn User Automatic Reconnect thành Enable.
+
+[57] Bài thực hành 8: Quản lý người dùng bị ngắt kết nối
+------------------------------------------------------------
+[Image]
+Tác vụ 1: Tìm kiếm các participant bị ngắt kết nối
+1. Đăng nhập vào Windchill với tư cách quản trị viên hệ thống (wcadmin/wcadmin).
+2. Duyệt đến trang Site > Utilities .
+3. Nhấp Participant Administration.
+Participant Administration được liệt kê trong Business Administration.
+4. Nhấp menu Actions và chọn tùy chọn Search Disconnected Participants .
+5. Chọn User trong danh sách Search for.
+6. Nhấp Search.
+7. Chọn Adams Sam (sadams: Site).
+8. Nhấp Add >>.
+9. Nhấp OK để thêm kết quả tìm kiếm vào danh sách Participant.
+[Image]
+
+Tác vụ 2: Xóa participant bị ngắt kết nối khỏi Windchill
+1. Nhấp chuột phải vào người dùng trong danh sách Participant.
+2. Nhấp tùy chọn Delete from Windchill .
+3. Nhấp OK.
+Trong bài thực hành này, bạn đã:
+- Xác định các participant bị ngắt kết nối trong Windchill
+- Xóa một participant bị ngắt kết nối khỏi hệ thống Windchill
+Liên kết hữu ích
+- Nhờ trợ giúp từ PTC Community.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[58] Dọn dẹp dữ liệu của người dùng đã bị xóa
+------------------------------------------------------------
+[Image]
+Mỗi người dùng có một Personal Cabinet riêng gắn với họ. Personal Cabinet là nơi lưu trữ logic chứa các đối tượng đã check-out và đã sửa đổi của người dùng. Sau khi một người dùng bị xóa khỏi Windchill, Personal Cabinet của người dùng đó không tự động bị xóa.
+Bạn nên thực hiện các việc sau để quản trị một personal cabinet sau khi một người dùng đã bị xóa.
+- Gán lại hoặc xóa bất kỳ mục nào trong danh sách công việc (worklist) của người dùng.
+- Check-in mọi đối tượng mà người dùng đã check-out khỏi cơ sở dữ liệu Windchill .
+- Xóa Personal Cabinet của người dùng và mọi thư mục hoặc đối tượng bên trong nó.
+Thực hành tốt nhất là thực hiện hoạt động này mỗi tháng một lần.
+
+[59] Đánh giá các thiết lập hệ thống bằng Windchill Configuration Assistance
+------------------------------------------------------------
+[Image]
+Windchill Configuration Assistant là một tiện ích có thể tối ưu hóa một số thuộc tính cấu hình dựa trên số lượng tài nguyên hệ thống và lượng dữ liệu trong cơ sở dữ liệu. Hãy dùng Windchill Configuration Assistant để kiểm tra và xác thực các thuộc tính có thể cấu hình như số lượng máy chủ phương thức (Method Server), kích thước heap tối đa và các thiết lập kích thước bộ nhớ đệm (WTPrincipalCache, ACLCache, v.v.). Kích thước của các bộ nhớ đệm dữ liệu được định nghĩa trong các tiến trình JVM của Windchill có thể được kiểm tra định kỳ so với kích thước của các bảng cơ sở dữ liệu. Các điều chỉnh đối với thuộc tính Windchill cũng nên đi kèm với các thay đổi hệ thống vật lý hoặc ảo như tăng tài nguyên bộ nhớ hoặc CPU.
+Để thực thi tiện ích và xem các tùy chọn có sẵn, hãy mở một Windchill shell và thực thi lệnh sau:
+ant -f WindchillConfigAssistant.xml –projecthelp
+Để biết thêm thông tin, hãy tìm kiếm "Windchill Configuration Assistant" trong Windchill Help Center hoặc trong Windchill Administration – Configuring Your Windchill Environment Guide.
+
+[60] Tạo báo cáo thông lượng và kiểm toán bảo mật
+------------------------------------------------------------
+[Image]
+Tính năng kiểm toán bảo mật (security auditing) của Windchill cung cấp bản ghi lịch sử về việc ai đã làm gì gây ra các thay đổi trong cơ sở dữ liệu Windchill . Tính năng kiểm toán bảo mật cũng cung cấp cơ chế lưu giữ các bản ghi lịch sử của các sự kiện liên quan đến bảo mật, chẳng hạn như thay đổi đặc quyền, thay đổi nhóm và từ chối truy cập.
+Các báo cáo có thể hiển thị nhiều số liệu từ hệ thống, ví dụ:
+- Số lượng được tạo: Dự án, Yêu cầu thay đổi, Thông báo thay đổi, Hoạt động thay đổi, Quy trình làm việc (workflow), Bản vẽ, Tài liệu CAD, Bảng kê vật tư (BOM), v.v.
+- Số lượng tác vụ workflow đã hoàn thành
+- Số lượng bản vẽ và đối tượng đã phát hành
+- Số lượng người dùng đăng nhập trong một khoảng thời gian cụ thể
+- Thời gian hoàn thành Báo cáo sự cố trung bình
+- Quyền truy cập bảo mật vào các đối tượng của người dùng
+Có sẵn một số tiện ích ngay khi cài đặt: Report Management, Usage and License Reporting và Security Audit Reporting. Chúng bao gồm nhiều báo cáo nêu trên. Các tùy chọn báo cáo khác nằm trong mô-đun Windchill Business Reporting.
+
+[61] Thực hiện các tác vụ bảo trì Workgroup Manager
+------------------------------------------------------------
+[Image]
+Windchill Workgroup Manager là một khung chung tích hợp Windchill với nhiều ứng dụng CAD khác nhau. Khả năng cốt lõi của Windchill Workgroup Manager cho phép bạn quản lý dữ liệu CAD trong cơ sở dữ liệu Windchill. Windchill Workgroup Manager cũng cung cấp một khu vực được quản lý, gọi là Workspace, nơi bạn phát triển các thiết kế trước khi check-in vào Windchill.
+
+Mỗi workspace đã đăng ký cần dung lượng trên đĩa cục bộ của bạn để lưu trữ các đối tượng bạn check-out, tải xuống hoặc tạo. Không gian này được gọi là bộ nhớ đệm (cache). Windchill Workgroup Manager cho phép bạn:
+- Xem vị trí của thư mục .cache
+- Xem kích thước cache, dung lượng cache đã dùng và dung lượng đĩa khả dụng
+- Xóa tất cả các đối tượng đã lưu đệm khỏi một máy chủ
+- Xóa tất cả các đối tượng đã lưu đệm của một workspace cụ thể
+Bạn có thể xem thông tin cache trong máy khách Workgroup Manager, nhấp Tools > Server Management.
+Để tránh các vấn đề về hiệu năng hệ thống và ứng dụng, quản trị viên hệ thống phải hướng dẫn người dùng thực hiện các tác vụ liên quan đến Workgroup Manager sau:
+- Xóa các workspace không sử dụng và khởi tạo lại cache của máy khách.
+- Khởi tạo lại cache của máy khách.
+- Nâng cấp Creo (thường xuyên nhất có thể). Xem lại ma trận tương thích phần mềm để đảm bảo tổ hợp phiên bản máy tính để bàn và máy chủ đã được chứng nhận.
+- Luôn cập nhật các thiết lập hiệu năng và khuyến nghị của máy khách Workgroup Manager.
+- Tham khảo các TAN/TPI/Case Solution từ cơ sở tri thức hỗ trợ kỹ thuật và tài liệu sản phẩm đã cập nhật. Cơ sở tri thức được truy cập từ trang web hỗ trợ kỹ thuật: http://www.ptc.com/support/.
+
+[62] Dọn dẹp dữ liệu lỗi thời hoặc không sử dụng
+------------------------------------------------------------
+[Image]
+Tiện ích Purge Management có sẵn từ trang Utilities ở cấp Site. Tiện ích này có thể được dùng để xóa vĩnh viễn các phiên bản cũ hoặc lỗi thời của đối tượng khỏi Windchill. Khi xóa dữ liệu (purge), bạn phải tạo các công việc purge và thiết lập lịch.
+Thao tác purge chỉ có thể được dùng để xóa các tài liệu EPM, tài liệu và đối tượng chi tiết (part). Và nếu một đối tượng đáp ứng tiêu chí purge nhưng đang được một đối tượng khác sử dụng, thì hệ thống không cho phép bạn purge đối tượng đó để giữ tính toàn vẹn dữ liệu. Ví dụ:
+- Các đối tượng mà bạn không có quyền xóa
+- Các đối tượng nằm trong một baseline
+- Các đối tượng được phát hành sang ERP (ESI)
+- Các đối tượng đang được check-out vào một dự án
+- Các đối tượng nằm trong một cấu hình sản phẩm cuối (end item configuration)
+- Các đối tượng nằm trong một bảng họ (family table)
+- Các đối tượng được liên kết với một thông báo thăng cấp (promotion notice)
+- Các đối tượng là điểm rẽ nhánh (branch point) của một phiên bản mới
+- Các đối tượng có một số quan hệ tham chiếu nhất định, chẳng hạn như các phụ thuộc tham số CAD
+- Một đối tượng là một lần lặp (iteration) Checkin trong PDM cho một phiên bản sandbox
+- Lần lặp (iteration) mới nhất của một đối tượng
+- Các lần lặp được tham chiếu từ một đối tượng thay đổi
+Để biết thêm thông tin về cách các thao tác purge được kiểm soát và các tiêu chí lựa chọn sẵn có cho các đối tượng purge, hãy xem Windchill Help Center.
+Lưu ý: Nếu bạn dự định purge một số lượng lớn đối tượng, bạn nên thực hiện trong những giai đoạn người dùng tương tác Windchill có hoạt động thấp.
+
+[63] Áp dụng các bản vá và cập nhật bảo trì
+------------------------------------------------------------
+[Image]
+Các bản vá và bản cập nhật thường chứa các bản sửa lỗi quan trọng cho mọi loại vấn đề: Bảo mật, Hiệu năng, Chức năng, Độ ổn định, Cải tiến
+Các bản vá và bản phát hành điểm (point release) mới được tạo ra thường xuyên cho mọi cấp của hệ thống, bao gồm:
+- Windchill
+- Web Server
+- Java
+- Cơ sở dữ liệu:
+  - Oracle
+  - SQL Server
+- Hệ điều hành máy chủ (bao gồm cả lớp ảo hóa)
+- Các thành phần máy chủ:
+  - Network Adaptor
+  - Phần cứng mạng
+Các hệ thống máy chủ Windchill và quản trị viên CNTT cần thường xuyên đánh giá tính áp dụng của các bản vá và bản cập nhật sẵn có. Các bản vá và bản cập nhật này thường chứa các bản sửa lỗi quan trọng cho mọi loại vấn đề, bao gồm bảo mật, hiệu năng, chức năng, độ ổn định và các cải tiến. Mọi bản cập nhật phiên bản của thành phần đều cần được đối chiếu với ma trận phần mềm PTC Windchill để đảm bảo rằng đó hiện là phiên bản được hỗ trợ để chạy Windchill. Ví dụ, bạn không bao giờ nên tự động cập nhật JAVA.
+Sau đó, các bản vá phù hợp cần được xác thực trên các môi trường kiểm thử trước khi áp dụng vào môi trường sản xuất trong các cửa sổ bảo trì.
+Khi áp dụng được, luôn sao lưu phần mềm trước khi áp dụng bản vá hoặc bản cập nhật. Nhiều bản vá và bản cập nhật chứa hướng dẫn cách khôi phục về trạng thái trước (rollback) nếu cần.
+
+[64] Duy trì nhiều môi trường Windchill
+------------------------------------------------------------
+[Image]
+Trong nhiều hệ thống triển khai Windchill quy mô vừa và lớn, ngoài hệ thống sản xuất còn có nhiều môi trường Windchill khác. Các hệ thống khác này rất cần thiết để hỗ trợ các hoạt động bảo trì và đào tạo, chẳng hạn như sau:
+- Khắc phục các sự cố chỉ tái hiện được khi dùng dữ liệu sản xuất
+- Đào tạo nhân sự mới trên một hệ thống kiểm thử giống với môi trường sản xuất
+- Thực hành các kịch bản sao lưu, chuyển đổi dự phòng (failover) và khôi phục
+- Thực hành và xác thực việc khôi phục sau thảm họa sang một máy chủ mới
+- Kiểm thử, xác thực và triển khai các thiết lập và tùy biến mới
+- Kiểm thử và thực hành các bản nâng cấp bảo trì
+Việc nhân bản (hoặc chuyển - rehost) máy chủ sản xuất sang một máy khác là một hoạt động tùy chọn theo nghĩa nó không ảnh hưởng trực tiếp đến hoạt động của máy chủ sản xuất. Bạn có thể dùng tiện ích Windchill Rehosting để thực hiện hoạt động này. Để biết chi tiết, xem Windchill Rehosting Guide.
+Nếu lượng dữ liệu trên máy chủ sản xuất khiến không thể nhân bản hằng tháng do hạn chế về thời gian hoặc tài nguyên, hãy cân nhắc thực hiện tác vụ này theo quý hoặc khi cần.
+
+[65] Giám sát việc sử dụng giấy phép
+------------------------------------------------------------
+[Image]
+
+Tiện ích License Management giám sát việc sử dụng giấy phép của hệ thống. Bạn có thể truy cập trang License Information từ Site > Utilities > License Management.
+Quản trị viên hệ thống được yêu cầu:
+- Đảm bảo rằng người dùng được cấp quyền vào các nhóm giấy phép tương ứng.
+- Giám sát số lượng giấy phép của tính năng được cấp phép.
+  - Đối với Named User, giám sát số lượng thành viên của nhóm.
+  - Đối với Active Daily User, giám sát mức tiêu thụ thực tế của số lượng giấy phép trong khoảng thời gian 24 giờ.
+- Giám sát ngày hết hạn để tuân thủ các giấy phép Windchill.
+
+======================================================================
+MODULE: Kết luận
+======================================================================
+
+
+[67] Tóm tắt
+------------------------------------------------------------
+Chúc mừng bạn đã hoàn thành khóa học Windchill: Understand Maintenance Activities!
+Bạn đã xác định thành công các tác vụ hằng ngày, hằng tuần và hằng tháng quan trọng cần thiết cho việc quản trị Windchill hiệu quả. Khóa học này đã trang bị cho bạn kiến thức và công cụ để đảm bảo hiệu năng và độ tin cậy tối ưu cho hệ thống Windchill của bạn.
+Trong suốt khóa học này, bạn đã có được một số kỹ năng và hiểu biết then chốt:
+- Thực hiện giám sát hệ thống hằng ngày để duy trì hiệu năng tối ưu và ngăn ngừa gián đoạn.
+- Thực hiện các tác vụ bảo trì hằng tuần như dọn dẹp các tệp không được tham chiếu và chẩn đoán cơ sở dữ liệu.
+- Thực hiện các đánh giá hằng tháng để đảm bảo tính toàn vẹn dữ liệu và tình trạng hệ thống thông qua các benchmark hiệu năng và kiểm toán.
+- Sử dụng JMX và các công cụ giám sát để chủ động quản lý các cảnh báo hệ thống và chỉ số hiệu năng.
+Cảm ơn sự tận tâm của bạn trong việc làm chủ quản trị Windchill! Cam kết học các hoạt động bảo trì thiết yếu này sẽ nâng cao đáng kể hiệu quả và độ tin cậy của môi trường Windchill của bạn.
+[Image]

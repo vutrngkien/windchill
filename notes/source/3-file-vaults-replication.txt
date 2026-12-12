@@ -1,0 +1,972 @@
+# Windchill: Configure File Vaults and Replication (course 142)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Configure File Vaults and Replication
+------------------------------------------------------------
+[Image]
+
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively "PTC") are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview This course is designed for technical professionals who want to learn about Windchill's file vaulting and content replication architecture. You will configure the external file storage and distributed data replication environment. You will also explore the Windchill file storage options. This course is not valid for Windchill+. Course audience System Administrators | Course prerequisites Participants should have: - Windchill: Install, Deploy, and Configure Windchill Course competencies - Explore external file storage architecture - Identify file vaulting strategies - Configure file vaults - Create a vaulting rule - Explore a distributed data replication architecture - Identify predictive and ad hoc replication - Describe the file server installation process - Create replication rules - Create replication schedules
+Resources
+- Product lifecycle management (PLM) article on Wikipedia (https://en.wikipedia.org/wiki/Product_lifecycle)
+- Windchill Help Center home page (https://www.ptc.com/en/support/help/Windchill)
+- PTC Community forum for this course (https://community.ptc.com/ptc-university-learn-questions-426/windchill-configure-file-vaults-and-replication-175585)
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+
+[3] Course scenario
+------------------------------------------------------------
+[Image: image]
+You are the Windchill system administrator for your company. You want to increase the accessibility of Windchill data through the use of file vaulting and replication.
+In the process, you need to configure the external file storage and distributed data replication environment, as well as the Windchill file storage options.
+If you need assistance as you work through the exercises, ask for help from the PTC Community.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+[4] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab tab and follow the steps to provision your VM.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient desktop icon to start Windchill. The Windchill Client command window will open.
+Please wait while Windchill starts. After around ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+
+======================================================================
+MODULE: 1: File vaulting overview
+======================================================================
+
+
+[6] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Identify file storage options
+- Explore file vaulting architecture
+- Identify file storage elements
+- Identify types of file vaults
+- Describe multi- and single-vault configurations
+
+[7] What is file vaulting?
+------------------------------------------------------------
+[Image]
+File vaulting stores Windchill files in logical containers called vaults in an external file system instead of as binary large objects (BLOBs) in the Windchill database.
+Vaults manage files on an external file system in folders and subfolders.
+You can establish the vault on the Windchill server or on any independent server on the network. Although files are stored outside of the Windchill database, object metadata remains inside the database. The metadata is linked with the corresponding file outside of the database.
+Note: A cache vault (defaultuploadvault) is created on the local system during the startup of a new or migrated Windchill system. The default cache vault enables files to be uploaded faster for certain applications if you have not set up a custom cache vault. The defaultuploadvault vault is the replica vault designated as the out-of-the-box cache and is where default main uploads will occur (with certain exceptions). You can also designate it as the default target for the site, which is primarily used for predictive and ad hoc replication (for example, in the absence of replication rules).
+
+[8] Storage options
+------------------------------------------------------------
+[Image]
+You can store Windchill files in two ways:
+- within the Windchill database
+- external file storage (vaults)
+By default, all Windchill content, such as Microsoft Word files or Creo Parametric models, are stored in vaults (external file storage). File vaulting manages data on an external file system in folders and subfolders, reducing the amount of time it takes to upload and download data.
+You can also store Windchill files in the relational database as BLOBs. However, such an implementation will suffer performance degradation. When uploading large files (greater than 100 megabytes) to Windchill, it takes a significant amount of time (up to several hours for files greater than 0.5 gigabytes) due to the database speed limit of writing to BLOBs. The upload may seem to pause.
+
+[9] File vaulting architecture
+------------------------------------------------------------
+[Image]
+Let's explore the relationships between the entities that comprise a local file vaulting architecture. Here is an example of the process:
+1. Client 1 creates an object in the Windchill system and identifies content files.
+2. The Windchill system persists the object in question and uploads content files to the vault.
+3. Through the standard Windchill user interface, for example, the Object Properties page or Checkout, Client 2 selects the content to view.
+4. The content is streamed from the file vault to the client through the Windchill server.
+
+[10] File storage elements
+------------------------------------------------------------
+[Image]
+To implement file vaulting, use the Vault Configuration window to define these objects:
+Site (also known as cluster)
+A group of hosts with one URL that can be accessed independently and as a single unit.
+You will work with the automatically generated main site for file vaulting, which has the default name "main".
+Host
+A system on your network that can be used to store content files.
+Creating a new host associates a site with a machine on the network.
+Vault
+A logical container for folders.
+Folder
+A representation of a physical storage location on a host system.
+Mount
+The association between a logical folder on the Windchill host and the storage location (host).
+The storage may be on the Windchill server, on a network share, or in cloud storage, such as Amazon S3.
+
+[11] Types of file vaults
+------------------------------------------------------------
+[Image]
+Windchill has three different types of content file vaults.
+The cache vault is a temporary local storage space for new content files. It is created by default during the Windchill installation. The system initially stores the content in the cache vault.
+The cache vault functions as a waiting room within the Windchill system. When a content file is first added to the Windchill system, it is uploaded to a cache vault until it is revaulted into a main vault using the vaulting rules.
+A main vault is the permanent storage location for the main copy of a content file. It segregates content files.
+A replica vault is a permanent storage location for a replicated copy of a content file, providing quick downloads from a local content server.
+
+[12] File vaulting strategies
+------------------------------------------------------------
+[Image]
+Windchill supports single and multiple vault strategies:
+- Use a single vault configuration and set the property wt.fv.forceContentToVault to true. By default, this property is set to false on on-premises installations of Windchill.
+- Use a multiple vault configuration and write rules to upload the content to the appropriate vaults.
+Note: Vaulting rules are not required when forcing content to a single vault.
+
+[13] Multiple vault configuration
+------------------------------------------------------------
+[Image]
+You can use multi-vault configuration to organize content based on the type of object and specific life cycle state.
+This architecture requires more configuration and maintenance burden, but provides extra flexibility.
+The multiple vault configuration is chosen for three use cases:
+Some organizations have different storage costs for different content. This situation is typical in aerospace and defense, where classified storage may be more expensive than unclassified storage.
+Vaulting can separate content between storage types, saving money. The alternative is to store everything in classified storage, which could be expensive.
+A multiple vault configuration is required if you implement replication. Without multiple vaults, you cannot configure a replica vault.
+Some organizations internally bill departments based on the amount of storage they use. Vaulting content in different vaults can help determine how much storage each department is using, if each department has its content in separate vaults. Simply check the size of the folder at the operating system level, or vault to a location that the department owns.
+Each Windchill vault contains folders, which correspond to physical storage locations, such as directories on the file system or locations on a cloud storage service like Amazon S3 or Microsoft Azure Blob Storage.
+Based on the vaulting rules you have defined, an uploaded file is stored in the file system location and is represented by the vault and folder to which it is assigned.
+If your content does not need to be separated, then PTC recommends that you configure your Windchill system to store content in one vault (the cache vault) on the Windchill server at the main site. A single vault configuration simplifies the configuration and maintenance of a Windchill system and can often provide better performance for content transactions.
+
+[14] Implications of forcing contents into a single vault
+------------------------------------------------------------
+[Image]
+A single vault is the recommended approach for organizations that do not need to separate content. This approach simplifies vault management and maintenance.
+If wt.fv.forceContentToVault is set to true, the property forces vaulting to be accomplished through a single vault in these ways:
+- If administrators attempt to create more than one vault, they receive an error message stating that they cannot create more than one vault.
+- The Method Server does not start if more than one vault is present in the system. Therefore, you must remove all vaults but one before enabling the wt.fv.forceContentToVault property.
+- If revaulting is scheduled on the existing vault, all content files are moved to the vault.
+- When uploading content, all content files are uploaded to the existing vault. Therefore, this vault must be marked as Designated for Cache.
+- File vaulting policy rules are ignored.
+Another property, wt.fv.useVaultsForAllContent, is set to true by default. It enables the use of multiple vaults and vaulting of content files at the organization and site levels. This setting prevents any content from being uploaded to BLOB storage:
+- If true, content that does not have a vaulting rule is vaulted to the default system vault.
+- If false, content that does not have a vaulting rule is vaulted to database storage BLOBs.
+
+[15] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: True or false? You can configure Windchill to store its files on an external file system.
+   ( ) True
+   ( ) False
+Q2: You are tasked with setting up file vaulting for a new Windchill deployment. You notice that a cache vault called 'defaultuploadvault' is already present on the system. You want to understand its purpose and how it is used during file uploads.
+
+What is the primary function of the defaultuploadvault in Windchill?
+   ( ) It encrypts files before storage.
+   ( ) It stores all metadata for uploaded files.
+   ( ) It manages user authentication for uploads.
+   ( ) It is where default main uploads will occur.
+Q3: Which vault type provides quick downloads from a local content server in Windchill?
+   ( ) Cache vault
+   ( ) Replica vault
+   ( ) Archive vault
+   ( ) Main vault
+
+
+======================================================================
+MODULE: 2: Implement file vaults
+======================================================================
+
+
+[17] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Set up external storage
+- Describe the default system target vault
+- Create vaulting rules
+- Describe revaulting
+- Explore vault maintenance
+- Change the location of files in vaults
+
+[18] Set up external storage
+------------------------------------------------------------
+[Image]
+1. Identify a physical folder or cloud storage location to hold the contents.
+2. Create the vaults. To do this, access the File Server Administration > Vault Configuration utility in Windchill and configure vaults.
+3. Create the folders in the same vault configuration utility. These are logical folders in Windchill, not physical folders on the operating system.
+4. Mount the Windchill folders to physical folders. Mounting is a process used to link a Windchill folder to a physical location. When you create or update a mount, you specify how a method server that is running on the host accesses a file storage location.
+5. Create vaulting rules. In a multi-vault configuration, use the Vaulting Rules tool to create vaulting rules. A vaulting rule selects an appropriate vault based on the object type and its life cycle state. In a single vault configuration, set the Windchill property to wt.fv.forceContentToVault=true.
+6. Test the external storage by uploading the content and verify that it is stored outside the database.
+
+[19] Exercise 1: Configure file vaults for external storage
+------------------------------------------------------------
+In this exercise, you will configure file vaults to store Windchill data outside of the Windchill database. You will first create a vault. Then you will create a root folder and mount the folder.
+[Image]
+Task 1: Create a vault
+1. On the desktop of the VM, double-click the WindchillClient shortcut.
+2. Wait about 8-12 minutes for Windchill to start.
+A Google Chrome browser will open with several sign-in options.
+3. Click Sign In, then type the following credentials:
+Username: wcadmin
+Password: wcadmin
+4. Go to the Utilities page of the Site context.
+5. Click File Server Administration.
+6. Click Vault Configuration.
+7. Expand the Sites node to view all sites.
+
+During Windchill installation, one site is created for the local Windchill server.
+8. Expand the main node to view the components of the main server.
+
+The main server can contain a cache vault, main vaults, and replica vaults.
+9. In this demonstration, you will create a main vault. Click the File menu and select New.
+10. Select Vault to create a new vault.
+11. Type vault001 in the Name field.
+
+Ensure that the Automatic folder creation checkbox is selected to automatically create folders under the root folder when needed.
+12. Click OK to create the vault.
+Task 2: Create a root folder
+1. Next, you will create a root folder for the vault in the main site. Select the main node to activate the node (if necessary).
+2. Click the File menu.
+3. Select New.
+4. Select Folder to create a new folder.
+5. Type folder001 in the Name field.
+6. Ensure that the vault001 is selected as the associated vault, and then click OK to create the folder.
+7. View the newly created folder by expanding the Root Folders node (you may need to reload the page in Google Chrome).
+Task 3: Mount the folder
+1. Open Windows File Explorer.
+2. Type D:\ in the folder window, then press Enter.
+3. Create a folder named D:\VaultData.
+4. Browse to D:\VaultData. This folder should be empty.
+5. In the Vault Configuration window, select Sites > main > Root Folders > folder001 to activate the folder.
+
+You will mount the root folder to a physical directory on the operating system. In this case, you will mount the Windchill root folder to a folder on the D drive of the same machine. However, it can be any directory on the network.
+6. Click the Object menu.
+7. Select Mount to mount the folder to a physical folder.
+8. In the Root Path field, type D:\VaultData.
+9. Click OK.
+10. A warning message appears, indicating that the mount will affect all cluster nodes. Click OK to complete the mount.
+
+Because you selected the vault with automatic folder creation, the mount is automatically validated. Additionally, the folder is automatically enabled.
+11. Click Close to exit the Vault Configuration window.
+12. In Windows File Explorer, notice that at least one folder for the vault has been created in the D:\VaultData directory. It will have a name like folder001_Folder_1. The folder is mostly empty except for some validation data because no vaulting rule has moved content to the vault yet.
+In this exercise, you configured file vaults to store Windchill data outside of the Windchill database. You first created a vault. Then created a root folder and mounted the folder.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[20] Automatic folder creation
+------------------------------------------------------------
+[Image]
+During the vault configuration, the Automatic Folder Creation option can automatically create folders in Windchill and on the operating system when the number of files within a folder reaches a certain threshold.
+You should set this property to "true" if the operating system or file system suffers from performance degradation when too many files are placed in a single folder.
+The system administrator creates vaults that manage their folders based on the "number of files" threshold.
+
+[21] Specify file threshold value for vaults
+------------------------------------------------------------
+[Image]
+In some operating systems, the file system performance of the directory access degrades when the number of files in the directory grows beyond a certain threshold. This situation affects both reading the directory contents and adding files to the directory.
+To improve Windchill performance, you can limit the number of files per vault folder. You can enable or disable this setting by modifying these two Windchill properties in wt.properties:
+- wt.fv.useFvFileThreshold=true
+- If the limit enforcement is enabled (true), then the actual file limit is set by this property:
+  - wt.fv.fvFileThreshold=N
+  - where N is the maximum number of files permitted per directory
+In a new Windchill installation, the limit on application files per folder is set to a default value of 50,000 files.
+When this limit is set and a current writable folder reaches the limit of files it can hold, Windchill automatically converts the folder to read-only and selects the next available folder to be writable.
+Note: A folder may also be made read-only if there is no storage space left in the folder's underlying file system directory.
+For performance reasons, the limit on the number of files per folder has a plus or minus 10% band. For example, if the limit is set to 10,000, then the folder becomes read-only between 9,000 and 11,000 files.
+If the file limit is enforced, the processing time is added to all file upload operations, degrading Windchill performance. Therefore, when Windchill is installed, the Windchill administrator should consult the specific operating system documentation to determine if this limit is advisable for their Windchill system. If the limit is advisable, set it to an appropriate value for the operating system. However, if it is determined that enforcement of the limit is not advisable for the particular operating system, then the Windchill limit can be disabled. Administrators must then manually manage the folder size.
+
+[22] The default system target vault
+------------------------------------------------------------
+[Image]
+The content that does not have applicable vaulting rules can be stored in the default system target vault. The wt.fv.useVaultsForAllContent property sets the system to send all content to the vaults. By default, this property is false. If this property is defined as true, all content, whether or not it is domain administered, is uploaded to the default system target vault, even if there is no vaulting rule.
+If the property is set to false, content without applicable vaulting rules is stored in the database as BLOBs. While you have the option of creating and designating particular vaults for the uploading and revaulting of content according to scheduled revaulting (or a file synchronization process), the system is ready out of the box to handle content uploads with the cache vault. It is also ready once wt.fv.useVaultsForAllContent is set to true for revaulting to the default system vault.
+When a main vault is designated as the default system target for the site, and when the wt.fv.useVaultsForAllContent property is true, the vault becomes the destination for revaulting operations for content not covered by revaulting rules.
+You can update an existing vault and select the Default system target checkbox if it is not selected, but you cannot directly clear it if it is selected. Because there must always be a default target for the site (replica or cache vault) or default system target (main vault), the checkbox is automatically cleared when you designate another vault as the default target.
+
+[23] Every Windchill object belongs to a domain
+------------------------------------------------------------
+[Image]
+Windchill domains are sets of rules applied to Windchill objects. They are different than internet domains or Windows domains.
+Windchill domains are usually set up and configured by the Windchill business administrator, because they have a profound impact on access control.
+However, these domains also determine which vaults store content files in a multiple vault configuration.
+There are a few domain types commonly used for vaulting.
+User domains, such as the /User/Unaffiliated domain and the /User domain for each organization, contain rules for objects located in a user's personal workspace or notebook. You can set vaulting rules on user domains, placing content files for different users into different vaults.
+Default domains for a project or product contain rules for most user objects in the context's folders, including documents, parts, and CAD documents. Vaulting rules on default domains specify where the content files are stored. Default domains are context-specific, so one product may have content files in a different vault than other products.
+Default domains may also have sub-domains, or folder domains. These folder domains do not exist by default and are created by your business administrator. Vaulting rules for these folder domains may store the files in a specific folder in another location, or vault.
+System domains manage administrative objects, such as life cycles and workflows. These domains typically have fewer content files than the user objects managed by the default domain, but content files still exist. For example, Windchill workflows may have attached content files.
+There are also many domains that should not be edited and are not usually relevant to file vaulting, such as the root domain and the SessionIterationDomain. You can vault these domains, but doing so will probably not have much impact. You also should not need to set file vaulting for the SessionIterationDomain or any root-level domains.
+
+[24] Vaulting rules
+------------------------------------------------------------
+[Image]
+Vaulting rules identify the vault and folder to which content files will be uploaded. You can establish these rules based on the domain, class, and life cycle state of the object they are associated with.
+Creating a new rule requires this information:
+Object class
+Example: WTDocument
+Represents a content file type. This component controls what is stored in the vault.
+Life cycle state
+Represents a stage of development, such as In Work or Released.
+This information controls when the content is stored externally.
+File vault
+Corresponds to the physical directories where the files, such as Word or Excel documents, are stored in Windchill objects.
+Note: You must explicitly define vaulting rules for each domain. Vaulting rules are domain-specific.
+
+[25] Exercise 2: Create vaulting rules
+------------------------------------------------------------
+In this exercise, you will create vaulting rules in the Default and System domains. These rules will apply to the WTObject class.
+[Image]
+Task 1: Create vaulting rules
+1. Verify you are signed in as wcadmin, the site administrator.
+2. On the File Server Administration utility page, click Vaulting Rules to create vaulting rules.
+3. Click the Open Domain Picker icon beside the Domain field to select a domain and its corresponding context.
+
+The site context and its domain are selected by default. You want to create a vaulting rule for the Drill - 750 Series product context.
+4. Click the Find icon to the right of the context field to choose a context.
+5. Click the Type list to expand it and select Product.
+6. Click Search.
+7. Select the Drill - 750 Series context option.
+8. Click OK to select the context.
+9. Select the Default domain option and click OK to select the domain.
+Note: This default domain manages most objects that contain content in the Drill - 750 product.
+10. Click New to create a new vaulting rule.
+11. In the Classes section, select the WTObject class.
+
+WTObject is the parent of all object classes, so this rule will affect all object types in the domain.
+12. From the Main Vaults list, select vault001 to designate the vault for external storage.
+
+All states and sites are selected, so the objects will be vaulted without regard to life cycle state. All sites is a little redundant, as only objects managed by the Drill - 750 default domain are affected, which is only one site.
+13. Click OK to save the vaulting rule.
+14. Click the Open Domain Picker icon to select a domain.
+15. Select the System domain option.
+16. Click OK to save the domain option.
+17. Click New to create a new vaulting rule.
+18. In the Classes section, select the WTObject class.
+19. Ensure that the All states option is selected, and select vault001 to designate the vault for external storage.
+20. Click OK to save the vaulting rule.
+21. In the Administrative Domains window, click Close to exit.
+In this exercise, you created vaulting rules in the Default and System domains. These rules apply to the WTObject class.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[26] The cache vault
+------------------------------------------------------------
+[Image]
+A default cache vault is created on the local system during the startup of a new or migrated Windchill system.
+The cache vault is initially located in the temporary directory: vaults\defaultuploadrootfolder under the Windchill installation location. The system administrator may create a custom cache vault, storing files in a different directory.
+A write-enabled cache vault is required to create a document or CAD document in Windchill.
+The CacheVaultSynchronizer MBean controls how frequently the files uploaded to the central cache vault are revaulted to their designated storage location. The default is three hours. You can use this MBean to force immediate synchronization of the cache vault.
+Use these steps to access the CacheVaultSynchronizer MBean:
+1. Use JConsole to connect to the MethodServerMain process.
+2. Select the MBeans tab.
+3. Navigate to com.ptc > MethodServers > MethodServer.<PID>.
+4. In the MethodServer process group, expand the com.ptc > Monitors > CacheVaultSynchronizer node.
+5. Select Operations and then use the following attributes:
+- sysForceSync – Forces vault synchronization immediately.
+- sysGetSyncHistory – Displays synchronization history.
+- sysCheckSyncInterval_Hours() – Displays synchronization interval. The default is three hours.
+Regular file cleanup is necessary because a cache vault accumulates unreferenced files faster than other vaults on a site. Define content cleanup rules to manage unreferenced files.
+
+[27] Exercise 3: Verify the file vault configuration
+------------------------------------------------------------
+In this exercise, you will verify the vault configuration. First you will create a new document. Then you will force a vault synchronization. Lastly, you will verify the vaulted file.
+[Image]
+Task 1: Create a new document
+1. Click Windchill in the Chrome bookmarks bar, and then click Close (if necessary).
+2. Click Anna Chen.
+
+If you want to sign in as Anna using a username and password, her username is achen and her password is ptc.
+Warning: Do not sign in as two different users in different Chrome tabs. This action is not supported and can yield unexpected results.
+3. Click Browse > Recent Products > View All.
+4. Browse to the Folders page of the Drill - 750 Series product context.
+5. Click the New Document icon to create a document object in Windchill.
+6. Click the Type menu to select a document type and select Document.
+7. Click Browse next to the File Name field to select a local file.
+8. Browse to the W:\WCSA-FVAR-Lab-Files\Documents folder and select the Painting Procedures.doc file.
+9. Click Open to set the file path and return to the New Document window.
+10. Click Finish to create the document and upload the file.
+11. Close the browser.
+Task 2: Force vault synchronization
+1. In Windows File Explorer, navigate to D:\VaultData\folder001_Folder_1. This folder should only contain a mount validation folder.
+2. Open a Windchill Shell.
+3. Type windchill wt.util.jmx.SMJconsole.
+4. If a failed connection message appears, click Insecure connection to proceed.
+5. Select the MBeans tab to access all Java-managed beans.
+6. In the MBeans tree, expand com.ptc > MethodServers > MethodServer.<PID>.
+7. In the MethodServer.<PID> process group, expand the com.ptc > Monitors > CacheVaultSynchronizer.
+8. Select the Operations node to display the related attributes and operations.
+9. In the right pane, click sysCheckSyncInterval_Hours to view the default synchronization schedule.
+
+The default synchronization interval is three hours. For faster upload, all content files are first vaulted to the default cache vault. The system synchronizes the vaults every three hours and moves those content files to their destination vault. However, you will force a vault synchronization immediately to test the file vaulting.
+10. Click OK to close the dialog.
+11. Click sysForceSync to schedule immediate system sync.
+12. Click OK to close the dialog.
+13. Click sysGetSyncHistory to view the system synchronization history.
+14. Click OK to close the dialog.
+15. Close the JConsole window and Windows Shell.
+Task 3: Verify the vaulted file
+1. In Windows Explorer, examine the contents of the D:\VaultData\folder001_Folder_1 folder again.
+2. The content file resides in the folder. Notice that the file name is also encrypted. It will have a name like 0000000003f995.
+3. From the Windows Start menu, click All > OpenOffice 4.1.16 > OpenOffice Writer.
+Note: OpenOffice can open Microsoft Word files. Your virtual machine does not have Microsoft Word installed.
+4. Drag the file in D:\VaultData\folder001_Folder_1 into OpenOffice Writer.
+
+This is for demonstration and education purposes only to show how vaults work. It is a very poor practice for any Windchill user to access content files directly from the file vault.
+5. Click Insert, and then click Yes to update links.
+6. Observe that the Painting Procedures document is viewable, and then close the document in OpenOffice Writer. Discard any changes.
+In this exercise, you verified the vault configuration. First you created a new document. Then you forced a vault synchronization. Lastly, you verified the vaulted file.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[28] Revaulting
+------------------------------------------------------------
+[Image]
+When a vaulting rule is created, modified, or deleted, it is necessary to relocate the files to their new home. This process is called revaulting.
+Revaulting is necessary when a vaulting rule is modified to use another file vault or when a vaulting rule is deleted, which is equivalent to designating the object storage in a BLOB. Revaulting may also be needed when a change occurs in an object's domain or life cycle state that stores content files.
+The revaulting process for such object changes can be done in the background, which is administered by the property wt.fv.revaultOnChange (default=true).
+Revaulting can be a resource-intensive activity, and it therefore needs to be managed. To designate a vault for revaulting, you must create a schedule to specify when it will occur.
+At the scheduled time, the revaulting process launches, and the contents of the vault are automatically relocated to another vault, moved from a vault to BLOB storage, or moved from a BLOB to a vault.
+You can set revaulting schedules in four modes of operations:
+Immediate/Once
+The revaulting begins immediately and runs only once.
+Immediate/Periodic
+The revaulting occurs at the period specified by the spin boxes. The base time is when the screen is dismissed.
+On Schedule/Once
+The revaulting begins when scheduled and runs only once.
+On Schedule/Periodic
+The revaulting regularly runs on the selected vault.
+The wt.fv.revaultQuerySize property sets the maximum size of the bucket to be used during revaulting processing. Increasing this parameter decreases the revaulting time but increases memory use on the method server. Decreasing this parameter decreases the memory use on the method server but increases the revaulting time. The default is 1000.
+
+[29] Maintain vaults
+------------------------------------------------------------
+[Image]
+To create free disk space, you can perform periodic maintenance on vaults and folders to remove unreferenced files. An unreferenced file is one that no longer has a valid association with a Windchill object.
+When you request that files be removed, those files are permanently deleted from the host system. Therefore, the system issues a message suggesting that you request backup information before continuing with the clean-up operation.
+You cannot delete a vault that contains folders. You also cannot delete a folder that contains content files. However, when a folder is deleted, all of its mount connections are also removed.
+PTC recommends purging unreferenced files for the cache vault at the end of all backup procedures.
+
+[30] Change the location of files in vaults
+------------------------------------------------------------
+[Image]
+You can change the file location from one external vault to another.
+This procedure describes how to move files from one vaulted folder to a folder in a different vault without affecting Windchill:
+1. In the External Storage Scheduling window, either verify that no revaulting is currently underway or cancel all revaulting in progress or about to be in progress.
+2. Set the current folder as read-only.
+3. Copy all files from the current folder to the new folder.
+4. Update the mount information.
+5. To test, rename the old folder and try to access the contents of the Windchill objects stored in the external vault.
+6. Update the new folder and remove the read-only status.
+7. Finally, restore any rescheduling operations you cancelled in the first step.
+
+[31] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: True or false? In Windchill, you cannot change the file location from one external vault to another.
+   ( ) True
+   ( ) False
+Q2: You are a Windchill administrator configuring a new installation. You notice that directory access is slowing down as more files are added to a vault folder. You want to prevent performance issues as the number of files grows.
+
+What property should you enable (set to true) to enforce a file limit per vault folder?
+   ( ) wt.fv.defaultVaultLimit
+   ( ) wt.fv.fvFileThreshold
+   ( ) wt.fv.useFvFileThreshold
+   ( ) wt.fv.useVaultsForAllContent
+
+
+======================================================================
+MODULE: 3: Content replication overview
+======================================================================
+
+
+[33] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Describe content replication
+- Describe Windchill file servers
+- Distinguish between centrally and remotely vaulted content
+- Describe server-to-server replication
+- Synchronize and replicate content
+- Perform ad hoc replication
+- Describe local replication for file servers
+- Describe user-initiated replication
+
+[34] Windchill file servers
+------------------------------------------------------------
+[Image]
+A Windchill deployment supporting remote users may have a Windchill main server and one or more Windchill file servers. A Windchill file server is a functional and architectural subset of a regular Windchill installation.
+The key difference between a Windchill file server and the main Windchill installation is that there is no need for a database or an LDAP server when using a Windchill file server. The file server is only used to manage content. No metadata is stored or managed on a Windchill file server. This robust strategy maximizes performance, maintains data integrity, and facilitates quick backup and recovery while still permitting techniques such as mirroring and failover for reliability.
+Note: Windchill file servers require an LDAP server to install and support Info*Engine. They do not use the LDAP server beyond installation.
+
+[35] Content replication
+------------------------------------------------------------
+[Image]
+Content replication duplicates primary and secondary content associated with the objects to another Windchill system, known as the file server, while maintaining the metadata in a single database. The file server may also contain a CAD worker, responsible for converting CAD files into lightweight representations that can be accessed with Creo View.
+This technique differs from file vaulting, as it enables users to select the Windchill site that is physically closer to the user, thus reducing the content downloading time.
+Similar to file vaults, replicated data is always stored on the remote machine's file system.
+Content replication is beneficial only to remote users. It is estimated that downloading content causes 80% of user performance problems. Network infrastructure can reduce this delay by locating large content files closer to the user, which improves system-wide performance.
+
+[36] Content replication architecture
+------------------------------------------------------------
+[Image]
+Content is streamed from the replica site to the client through the Windchill server. The figure illustrates the relationships between the entities that comprise the content replication architecture. Let's examine in detail how content is streamed to a client when using content replication.
+First, Client 1 creates an object and identifies the primary or secondary content. The main Windchill site persists the object metadata and uploads the content to an external file system. The content is compressed and published to the replica site at a scheduled time.
+When Client 2 selects the content to view, the metadata is retrieved from the main site. However, if the user's preferred site is the replica site, the replica site attempts to stream the content directly from its vault. If it is not available, the client pulls the content from the main site.
+
+[37] What are the differences between file vaulting and content replication?
+------------------------------------------------------------
+[Image]
+- File vaulting stores the Windchill files in logical containers called vaults on an external file system instead of as BLOBs in the Windchill database.
+- The vault can be established either on the Windchill main server or on any independent server on the network.
+- It improves overall system performance by reducing the time it takes to upload and download data.
+- Content replication replicates primary and secondary content associated with the objects to another Windchill system, known as the file server, while maintaining the metadata in a single database.
+- The replicated data is always stored in the remote machine's file system.
+- It improves uploading and downloading times for remote users.
+
+[38] Centrally vaulted content
+------------------------------------------------------------
+[Image]
+In this architecture, the Windchill main server stores the main copies of all content. All content on the file servers is replica copies except for newly uploaded content, which may not have yet been copied back to the main server. In this type of implementation, the CAD worker runs only at the main location, which provides lightweight Creo View representations of CAD files.
+This architecture has been proven to provide improved performance for content transactions for remote users and requires moderate administrative planning and effort to maintain and back up. For most customers, centrally vaulting content on the main server is the recommended architecture.
+
+[39] Remotely and centrally vaulted content
+------------------------------------------------------------
+[Image]
+Windchill provides an option to vault main content on file servers and the main server, for situations where some main content on file servers is needed.
+In this case, the file servers also have CAD workers, creating representations for Creo View. Windchill still provides the means to replicate main content on file servers to the main server.
+In this implementation, the main content can be primed on any site, main or remote, and replicated to any site. This configuration can obtain higher performance, but it complicates backup and recovery procedures.
+
+[40] Proximity list
+------------------------------------------------------------
+[Image]
+When a user's preferred file server is unavailable, or the requested content is not on the preferred server (step 1), Windchill delivers the content from a server in the closest proximity.
+The content is delivered directly to the user's preferred file server from the source file server and is cached on the user's preferred file server (step 2). Next, the content is delivered to the user from the preferred file server (step 3).
+The system uses proximity to find the closest Windchill site to deliver requested content for replication jobs and end user requests. The intent is to fulfill user requests in the minimum possible amount of time.
+The File Server Administrator defines the proximity list for each file server based on network capacity and speed considerations. The proximity list is determined using the network bandwidth and latency (distance). The advantage of this approach is that the users do not need to understand network topology. They only need to know which server is the closest server.
+
+[41] Set preferred file server
+------------------------------------------------------------
+[Image]
+Users must set their Preferred File Server preference to the replica site, including the local replication vault. Because this is a personal preference that can easily be changed, it is advisable to explain the benefits and location of the local cache vault to users. Users can use the Quick Links menu on their Windchill homepage to set the preferred replica server.
+
+[42] Exercise 4: Set a preferred file server
+------------------------------------------------------------
+In this exercise, you will set a preferred file server site for uploading and downloading Windchill content. You will access the related preference from the Preference Management table.
+[Image]
+Task 1: Set a preferred file server
+1. Sign in to Windchill as the system administrator (wcadmin/wcadmin).
+2. Click the Quick Links menu in the upper-right corner of the page.
+3. Select My Settings.
+4. Select Preferences.
+5. Scroll to view more preferences.
+6. Expand the Vaulting and Replication preference.
+7. Right-click the Preferred File Server preference.
+8. Select Set Preference.
+
+The main site is set as the default preferred server.
+9. Click the Value menu.
+
+This system currently has no replica servers, only a single main server, so there are no other options for selection at this time.
+10. Click Cancel to keep main as the preferred file server site.
+In this exercise, you set a preferred file server site for uploading and downloading Windchill content. You accessed the related preference from the Preference Management table.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[43] Server-to-server replication
+------------------------------------------------------------
+[Image]
+This architecture changes the nature of the replication process. Instead of automatically uploading all content to the main site and then distributing it back to the remote file servers during replication, replication is scheduled for each remote site.
+In Windchill, updating content across a Windchill deployment is controlled by two mechanisms:
+- Synchronization or Synch (Pull)
+- Replication Schedules (Push)
+The Synch process is similar to revaulting, except that the main content file can be sent to the main vault of any server using vaulting rules. That server then contains the main content file for that business object.
+The second operation is called Replication. Instead of replicating data primed in the main vault at the main Windchill site, replication is scheduled for each remote site. It is copied using the proximity list to locate the nearest server. During replication for a particular site, the proximity list is checked to determine whether the particular site has an up-to-date copy of the content file. If it does not, the next server in the list is used until the nearest up-to-date file is replicated.
+
+[44] Content synchronization and replication: example
+------------------------------------------------------------
+[Image]
+In the diagram, there are three sites:
+- the Main Site
+- Remote Site A
+- Remote Site B
+Each site contains a:
+- cache vault
+- main vault
+- replica vault
+The new content is initially uploaded by a user whose preferred file server is Remote Site B. The new content is initially stored in the cache vault on Remote Site B. In this case, the new content is a new iteration of existing content. Assume that vaulting rules define the main vault as being on Remote Site A. After a new iteration is created, the new content is copied directly from Remote Site B to Remote Site A by the Windchill synchronization action (step 1). The synchronization action pulls the new content to the designated main vault.
+When the Windchill synchronization occurs, the action collects all objects uploaded to the cache vaults across the system of file servers and the main server. This move could potentially be from one site to another site. The minimum frequency for synchronization is once per hour. By default, synchronization is a system-wide event specified by an administrator and defined as the system-wide synchronization frequency. The out-of-the-box system-wide synchronization frequency is every three hours.
+When the replication rule at Remote Site A executes, the default behavior is for the content on Remote Site A to be copied from Remote Site A to the Replica Vault on the main site. But the system can be configured to deliver content more quickly and efficiently. The Windchill system administrator defines each site in a proximity list, from the closest and most preferred site to the farthest and least preferred site.
+In this case, when the replication rule executes, the new content is copied from Remote Site B to the main site instead of copying the content from Remote site A to the main site.
+
+[45] Ad hoc replication
+------------------------------------------------------------
+[Image]
+When remote users request an object that is not on their preferred file server and is not included in an existing replication rule, the content is delivered to the user's preferred file server and cached there (step 1). This capability is called ad hoc replication because the content is replicated without an administrator defining a replication rule or scheduled replication job.
+Next, the content is delivered to the user from the preferred file server (step 2).
+Finally, Windchill automatically replicates new iterations of the requested content for a defined time period (step 3). When Predictive Replication is initiated, a lightweight temporary replication rule is created that replicates new iterations of any of the objects included in the initial request. This capability is referred to as Predictive Replication. The rule remains in effect for a defined time period, which is three months by default.
+Ad hoc caching is controlled by the wt.fv.master.adhocCaching.flag property, as indicated below:
+If the value is 0...
+No ad hoc caching is performed.
+If the value is 1...
+Ad hoc caching is performed only if a replication rule is already defined, and the ad hoc downloaded content is stored according to the rule.
+If the value is 2...
+Ad hoc caching is always performed.
+The content is stored according to the rule, if a rule is defined.
+If a rule is not defined, the content is stored in the vault, which is the site's default target.
+
+[46] Local replication for file server
+------------------------------------------------------------
+[Image]
+Another feature of the new file server architecture is performing local replication, which is a scheduled or immediate replication process that copies content files from the main vault to a local replica vault.
+This local replication aims to provide a mechanism to replicate content locally using the local file system. Once the replica vault has been populated, you manually move the replica vault to a target site where the replica vault is local to a specific content server.
+Finally, you update the database to define the replica vault location under the target file server. This feature avoids long replication cycles across a distributed wide area network (WAN). You can use this feature to populate a replica vault with large amounts of content files before deploying a file server.
+
+[47] User-initiated replication
+------------------------------------------------------------
+[Image]
+User-initiated replication enables a Replication Manager, who anticipates the need for content by a remote team using a specific file server, to manually replicate selected content on demand (ad hoc replication) and have new iterations of that content replicated for a fixed time.
+Perform these steps to initiate replication:
+1. Access the information page of the object that you want to replicate.
+2. Click the Actions menu and then select Replicate. You can also access the Actions menu from the Search Results or Folder Contents tables.
+3. Select the target file server site.
+4. Optionally, select All Dependents or Required Dependents to determine the dependency settings for CAD documents. This action applies only to CAD Document objects that were selected.
+5. Click OK to start the replication.
+The results of the job (success, failure, errors, and so on) are available in the Event Console window. The replicated objects are replicated to the vault, the site's default target.
+Note: If Replicate does not appear in the Actions menu, your user account is not a member of the Replication Managers group.
+
+[48] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: True or false? The system uses proximity to find the closest Windchill site to deliver the requested content.
+   ( ) True
+   ( ) False
+Q2: Which process pulls the cached content to its designated main vault?
+[Image]
+   ( ) Synchronization
+   ( ) Replication
+   ( ) Revaulting
+   ( ) None of the above
+Q3: You are configuring a new Windchill file server to support a growing branch office. The IT manager asks about the requirements for this file server, especially regarding databases and LDAP servers. You want to ensure the setup is efficient and meets Windchill's architectural guidelines.
+
+Which statement accurately describes the role of databases and LDAP servers in a Windchill file server?
+   ( ) A Windchill file server must have its own database and LDAP server for daily operations.
+   ( ) A Windchill file server stores all metadata in its local database for redundancy.
+   ( ) A Windchill file server requires LDAP for both installation and ongoing content management.
+   ( ) A Windchill file server does not require a database and only requires an LDAP server to install and support Info*Engine.
+
+
+======================================================================
+MODULE: 4: Implement content replication
+======================================================================
+
+
+[50] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Identify how to install and register the file server
+- Configure the replica vault
+- Create replication rules
+- Create replication schedules
+- Set the preferred file server
+- Identify replication performance considerations
+
+[51] File server installation
+------------------------------------------------------------
+[Image]
+Installation of a file server replica site consists of four major steps:
+Step 1
+Ensure that you have used Product Solution Installer (PSI) to install the main site and have enabled its ability to link to a file server replica site.
+
+Step 2
+Before installing the file server, you must generate a security key at the main server, export the key, and copy it to the replica site file system. You must also make the key known to the replica site during the file server installation. By using the main site's public key, the replica service verifies that all URLs originate from the main site. The same verification is used during the replication process to ensure that the replicated items came from a registered main site.
+Step 3
+From the remote location, sign in to the main server and use the File Server Manager utility to download the software and key. These files include:
+- File Server Installer Bundle:
+  - Web Server
+  - Servlet Engine
+  - Windchill Info*Engine
+  - Windchill Services
+  - PTC Solution Installer
+- Security Key
+Additionally, the list may include PTC service pack updates.
+Step 4
+The file server must be registered with the main site, so that the main site is aware of the replica site.
+
+[52] Register the file server
+------------------------------------------------------------
+[Image]
+Both the Site Administration and File Server Management utilities can register new file servers.
+The file server site name must be unique. The string is not case sensitive and cannot include a space. A file server site must be known by the same name to all main sites.
+The file server URL that you provide during the registration is the value of the wt.httpgw.url.anonymous property in the wt.properties file on the file server.
+You must also select the File Server checkbox when creating a replication site using the Site Administration window.
+When registering the file server, you can list other file servers or the main server in the order of proximity to the current file server. The first listed site indicates the site closest to the file server.
+
+[53] Exercise 5: Register the file server with the main server
+------------------------------------------------------------
+In this exercise, you will register a new replica site with the main server in your Windchill environment
+[Image]
+Task 1: Register the file server with the main server
+1. Verify that you are still signed in to Windchill as the site administrator, wcadmin.
+2. Access the Site > Utilities page.
+3. Click File Server Administration > Site Administration.
+4. Click the New icon to register a new site.
+5. In the Site Name field, type replica.
+6. In the URL field, type http://ptc-replica.ptc.com/Windchill/servlet/WindchillGW to add the URL of the anonymous gateway for the Windchill file server site.
+
+This URL is invalid. The file server does not exist because you do not have the capability to provide two servers in your VM. This will cause errors in later exercises.
+7. In the Site Type list, select File Server.
+8. In the Context field, select the PTC Power Equipment organization context.
+9. In the Principal field, search for and select the Administrator, Organization user for the PTC Power Equipment context.
+10. Define the proximity list for the replica site. Select main in the Site Proximity field.
+
+Site proximity definition is not required for deployment with one main and one single replica configured. But, for demonstration purposes, you will define it to understand the process.
+11. Click Add (>>) to add the main site as the closest site to the replica site.
+12. Click OK to save the information. Observe the success message.
+13. Close the Site Management window.
+In this exercise, you registered a new replica site with the main server in your Windchill environment.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[54] Configure the replica vault
+------------------------------------------------------------
+[Image]
+To configure a replica vault:
+1. Create a replica host under the replica site with the fully qualified DNS name. You can also use an IP address.
+2. Create vaults under the replica site. You can also designate the vault as a cache vault. You can select the automatic folder creation option to manage the folders automatically under that vault.
+3. Create folders (or the Root folder, if you selected the automatic folder creation option for the vault).
+4. Mount the folders to a physical directory on the file server. The path to the folder is relative to the file server.
+Note: All replication vaults must be mounted to physical directories on the file server.
+
+[55] Exercise 6: Configure the replica vault
+------------------------------------------------------------
+In this exercise, you will configure the replica vault in your Windchill environment. You will first create a replication host and a replication vault. Then you will create and mount a replication folder
+[Image]
+Task 1: Create a replication host
+1. Verify you are signed in as the site administrator, wcadmin.
+2. Click Vault Configuration.
+3. Click the Expand icon to the left of the Sites node to expand the node.
+4. Click the Expand icon to the left of the replica node to expand the node.
+5. Click File from the main menu.
+6. Select New.
+7. Select Host to create a new host for replication. The New Host window appears.
+8. In the Host Name field, type ptc-replica.ptc.com.
+9. Click the Site menu and select replica to associate the host with the replica site.
+10. Click OK to create the host.
+Task 2: Create a replication vault
+1. If necessary, select the replica node.
+2. Select File from the main menu.
+3. Select New.
+4. Select Vault to create a new vault for replication.
+5. Click the Site menu and select replica to associate the vault with the replica site.
+6. In the Name field, type replicavault001.
+7. Click the Vault type menu.
+8. Select Replica Vault.
+9. Select the Default target for site checkbox to indicate that all system replicated objects are assigned to this vault.
+10. Ensure that the Automatic folder creation checkbox is selected, and then click OK to create the vault.
+Task 3: Create a replication folder
+1. If necessary, select the replica node.
+2. Click File from the main menu.
+3. Select New.
+4. Select Folder to create a new root folder for replication.
+5. In the Name field, type replicafolder001.
+6. Click the Vault menu.
+7. Select replicavault001.
+8. Click OK to create the root folder.
+Task 4: Create a replication host
+1. Click the Expand icon to the left of the Hosts node (below the replica node) to view the new host.
+2. Click the Expand icon to the left of the Replica Vaults node to view the new vault.
+3. Click the Expand icon to the left of the Root Folders node to view the new root folder.
+4. Select replicafolder001.
+5. Click Object from the main menu.
+6. Select Mount to mount the root folder to a physical folder on the file server. The New Mount window appears.
+7. In the Root Path field, type W:\replicated_contents.
+8. Click OK to save the information.
+
+You will receive an error that the mount status cannot be determined. This error is expected because the replica server is invalid. You cannot create this mount.
+9. Click OK to dismiss the error message.
+10. Click Cancel.
+11. Close the Vault Configuration window.
+12. Click File Server Management to view the newly created file server and the replication folder.
+13. (Optional) Repeat Exercise 4: "Set a preferred file server". Notice that a user can now set the replica server as their preferred file server.
+In this exercise, you configured the replica vault in your Windchill environment. You first created a replication host and a replication vault. Then you created and mounted a replication folder.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[56] Cross-origin resource sharing (CORS)
+------------------------------------------------------------
+[Image]
+For security reasons, Windchill restricts http requests and file transfers from third-party websites.
+However, this is exactly what a Windchill file server does, so you must configure Windchill to allow file transfer from the replica servers.
+This configuration is done in the <Windchill_Home>/codebase/WEB-INF/web.xml file.
+A template for the text that you need to add to web.xml is available in the Windchill Help Center (search for "Cross-Origin Resource Sharing").
+Add the remote URLs and ports to the cors.allowed.origins and antiClickJackingUri parameters, and then restart Windchill.
+You will not do this in an exercise because if you misconfigure web.xml, Windchill may become unusable, and you may be unable to complete later exercises.
+
+[57] Create replication rules
+------------------------------------------------------------
+[Image]
+You can establish replication rules that identify the replica vault to which content files will be replicated based on the object type, context, iteration, and life cycle state of the object.
+You can manage replication rules by accessing File Server Administration > Content Replication Rules:
+1. Name the replication rule and (optionally) provide a description.
+2. Select a context, such as products, libraries, or even the Site, for which the rule is applicable.
+3. Select the data type to be vaulted and a target replication vault to which the contents are replicated.
+You can trigger replication based on other criteria, such as object iterations, life cycle states, or object creators.
+
+[58] Exercise 7: Create replication rules
+------------------------------------------------------------
+In this exercise, you will create a replication rule for the Drill product context. You will create this rule while logged in as the Windchill site administrator.
+[Image]
+Task 1: Create a replication rule for the Drill product context
+1. Verify you are signed in as the site administrator, wcadmin.
+2. Browse to the Site > Utilities page (if necessary).
+3. Click File Server Administration > Content Replication Rules.
+4. Click the New icon to create a new replication rule.
+5. Type Drill Replication in the Name field.
+6. Type Replicate all drill objects in the Description field.
+7. Click Next to proceed to the Context Criteria step.
+8. Select Products in the Context list.
+9. Select the Drill - 650 Series checkbox.
+
+You could also select specific folders.
+10. Click Next to proceed to the Selection Criteria step.
+11. Click Add to the right of the Criteria field to add an object type.
+12. In the Search Criteria table, click Find to the right of the Object Type field.
+13. In the Object Type window, select the Content Holder radio button to select all object types that contain content.
+14. Click OK.
+15. Click the Criteria menu to view available options.
+16. Select Target Replica Vault*.
+17. Click Add to the right of the Criteria field to add a target vault.
+18. Click Find to the right of the Target Replica Vault field to locate a replica vault.
+19. Select the replicavault001 radio button.
+20. Click OK to return to the New Rule window.
+21. Click Finish to create the replication rule.
+
+According to this rule, all Drill - 650 Series contents are replicated to replicavault001 in the replica site. However, the replica site is invalid and has no mounts, so this replication will not work.
+In this exercise, you created a replication rule for the Drill product context. You created this rule while logged in as the Windchill site administrator.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[59] Create replication schedules
+------------------------------------------------------------
+[Image]
+You can perform content replication immediately, or schedule it by creating a schedule object for a replica vault. A schedule object describes an operation, for example, "Replicate to vault B at 4:00 PM".
+Each schedule object is independent, so you must create an object for each replica vault. By creating a schedule object, you can ensure that synchronization occurs regularly.
+You can manage replication schedules by accessing the Replication Scheduler:
+1. Name the replication schedule object and (optionally) provide a description.
+2. Select a target replication vault to which the contents are replicated.
+3. Set the replication time and frequency.
+
+[60] Exercise 8: Create replication schedules
+------------------------------------------------------------
+In this exercise, you will create a replication schedule for the drill replication job. You will configure this job to run on a daily basis.
+[Image]
+Task 1: Create a replication schedule
+1. Verify that you are signed in as the site administrator, wcadmin.
+2. Access the Site > Utilities page.
+3. Click File Server Administration.
+4. Click Replication Scheduler.
+5. Click the New Replication Schedule icon to create a new schedule.
+6. Type Drill Replication Job in the Name field.
+7. In the Description field, type Daily Replication Schedule.
+8. Click Next to proceed to the Gathering Rules step.
+9. Click the Find icon to the right of the Target Replica Vault field to locate the replica vault.
+10. In the Vault window, select the replicavault001 radio button.
+11. Click OK to set the replica vault value.
+12. Click Next to proceed to the Scheduling Options step.
+13. Select the Scheduled option to set the replication on a schedule.
+14. Click the Calendar icon to the right of the Start At field to select a replication startup date.
+15. Select tomorrow's date.
+16. Select the Daily (1 day) radio button in the Frequency section.
+17. Click Finish to create the schedule.
+In this exercise, you created a replication schedule for the drill replication job. You configured this job to run on a daily basis.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[61] Replication Performance​
+------------------------------------------------------------
+[Image]
+Windchill supports both parallel and multi-threaded replication. These features provide the ability to replicate content to multiple Windchill file servers simultaneously through multiple queues and multiple threads per replication operation.
+Windchill uses the wt.fv.master.replication.NumOfQueues property to support multiple replication queues on multiple method servers on multiple physical servers. The default value is 3.
+In addition, you can use the wt.fv.master.replicationThreadCount property to designate multiple threads per replication to help with large data sets. The default value is 1.
+The wt.fv.master.replicationThreadCount property controls the number of threads in the thread pool and the entries that can be submitted to the thread pool. The maximum entries in the thread pool can be twice the threads in the thread pool. The thread pool is designed to process the batch and not an individual item. If the items to be replicated are more than wt.fv.revaultQuerySize (default value 1000), then you can see improvement after increasing the number of threads.
+In PTC’s scalability testing, Windchill’s multi-threaded replication has demonstrated the ability to replicate a 75 GB replication job to 15 file servers simultaneously.
+
+[62] Replication and visualization service
+------------------------------------------------------------
+[Image]
+You can set the minimum file size to be processed by content replication to include small viewables. You configure properties and specify rules for the content replication function with the Windchill Visualization Service.
+Content replication for viewables requires you to set this property: wt.fv.replicationFileSizeThreshold=0
+The wt.fv.replicationFileSizeThreshold property in the wt.properties file sets the minimum size of a file to be processed by content replication. The value of this property sets the number of bytes. The property's default value is 10,000, which can exclude very small files.
+To specify that the viewables are replicated, you can select the DerivedImage class or the WTMarkUp class in the Content Replication Rules dialog while specifying the content replication rules. You can set up separate rules for each class, and the viewables are replicated.
+
+[63] Replication properties
+------------------------------------------------------------
+Property | Main Site | Remote Site | Description
+wt.fv.master.verboseProperties | X | | Prints main service properties when the method server starts.
+wt.fv.purgeNotReplicatedItemOlderThan | X | | Specifies the time period for which files that did not replicate properly become unreferenced. The default value is 2 days. Values less than 2 days will be ignored.
+wt.fv.master.replicatePrevCleanedObjects | X | | If set to false, prevents files that were cleaned up by using the automated cleanup options from being replicated. The default setting is true.
+wt.fv.revaultQuerySize | X | | Specifies the maximum number of objects to be replicated and retrieved in one query to the database.
+wt.fv.replicationFileSizeThreshold | X | | Specifies the minimum file size to be eligible for replication.
+wt.fv.master.moveItemsBetweenReplicaVaults | X | X | Specifies one copy of content on the remote site.
+wt.fv.master.millisecsToWait | X | | Specifies the duration of the delay before the main site resends replica configuration information.
+wt.fv.master.siteConfigDeliveryAttempts | X | | Specifies the number of times the main site attempts to resend the replica configuration information.
+wt.fv.master.replicationThreadCount | X | | Specifies the number of threads for replication. You can use this property to optimize replication performance for very large data sets. The default value is 1. The wt.fv.master.replicationThreadCount property controls the number of threads in the thread pool and the entries that can be submitted to the thread pool. The maximum number of entries in the thread pool can be twice the number of threads in the thread pool. The thread pool is designed to process the batch and not an individual item. If the items to be replicated are more than wt.fv.revaultQuerySize (default value: 1,000), then improvement can be seen after increasing the number of threads.
+Editing properties is an essential activity in configuring content replication. If you are not setting properties through a graphical user interface or in a mapping file, you must add or edit properties with the xconfmanager utility.
+The table describes the properties that are most relevant to replication. All of these properties are present in all wt.properties files on main and remote sites, but many of the properties are relevant only to main site or remote site servers. The wt.fv.replicationFileSizeThreshold property may not appear in the file, but it nonetheless exists and is effective. Some of the properties control the placement or behavior of log files, which can be important in troubleshooting.
+If you have not planned the details of the content replication sites, you may not be able to provide correct values for some properties until you have completed the setup process.
+
+[64] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: The security key for the replica server is generated on which server?
+   ( ) Main
+   ( ) Replica
+   ( ) PTC License
+Q2: When configuring a replica vault, which step must you complete first?
+   ( ) Create vaults
+   ( ) Mount folders
+   ( ) Create a host
+   ( ) Create folders
+
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[66] Glossary
+------------------------------------------------------------
+Bean: A Java object with methods you can execute and properties with property values.
+Cache: A performance boosting computing technique. By temporarily storing data in a faster and more expensive media, that data can be retrieved faster.
+Cloud: A service available on the internet or local network.
+Core: A processor inside a processor, capable of executing a single thread.
+Daemon: A Java or Unix process that runs continuously in the background. In Windows, this same concept is a called a service.
+Design Time: The set of features that the programmer builds into the application.
+Directory Server: A hierarchical database designed for quick retrieval of data rather than quick storage. It is generally used for storing users, user groups, and passwords, but may be used for other purposes.
+Garbage Collection: A Java process that runs periodically to remove items that are no longer being used from memory, reducing the current heap size.
+Heap: The amount of memory that a process uses.
+LDAP: The standard protocol used to communicate with directory servers, such as Windchill Directory Server or Microsoft Active Directory. Although the language is very different from SQL, it performs the same concept, providing a standard way to communicate with the database.
+Method: An operation that runs in a process, such as getting a property, setting a property, or performing a task.
+Process: A process is an executable program on a computer.
+Queue: A queue protects a process from sudden bursts in traffic. It does this by keeping all requests in memory before executing them. The queue rules permit the queue to only execute one request at a time.
+Replication: Copies data in more than one place. This can cause the two sources of data to become out of sync, where one has more current data than the other. When they are out of sync, the true copy must be determined. It also uses system resources to copy data and maintain synchronization.
+Run Time: Refers to information or data that is not known until the application is already running.
+Service: A Windows process that runs continuously in the background.
+Thread: A thread is the ability of a process to perform a single task at a time. A multi-threaded process can perform more than one task at a time.
+
+[67] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Configure File Vaults and Replication course!
+You have successfully learned to configure external file storage and set up a distributed data replication environment. This course has equipped you with essential skills to manage Windchill's file vaulting architecture and optimize content accessibility.
+Throughout this course, you have gained several key skills and insights:
+- Configure external file storage for efficient data management.
+- Identify and implement file vaulting strategies to enhance data accessibility.
+- Create and manage vaulting rules to dictate how content is stored.
+- Set up and maintain replication schedules for seamless data synchronization.
+Thank you for your dedication to learning! Your achievement in mastering these skills will greatly enhance your capabilities as a Windchill system administrator.
+[Image]

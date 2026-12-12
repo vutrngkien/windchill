@@ -1,0 +1,969 @@
+# Windchill: Create Backups and Tuning (course 208)
+
+
+======================================================================
+MODULE: Giới thiệu
+======================================================================
+
+
+[1] Windchill: Create Backups and Tuning
+------------------------------------------------------------
+[Image]
+Bản quyền © 2026 PTC Inc. và/hoặc các công ty con. Bảo lưu mọi quyền.
+Các tài liệu hướng dẫn đào tạo và tài liệu liên quan của PTC Inc. và các công ty con (gọi chung là “PTC”) chịu sự điều chỉnh của luật bản quyền của Hoa Kỳ và các quốc gia khác.
+Không được sao chép bất kỳ phần nào của hướng dẫn hoặc tài liệu này dưới bất kỳ hình thức nào nếu không có sự cho phép của PTC.
+Sửa đổi lần cuối: Tháng 10 năm 2026
+
+[2] Giới thiệu về khóa học
+------------------------------------------------------------
+Tổng quan khóa học Xác định và tinh chỉnh các tham số hiệu năng của hệ thống Windchill. Tìm hiểu các chiến lược sao lưu và khôi phục hệ thống Windchill cho nhiều thành phần máy chủ khác nhau. Đối tượng học viên Khóa học này dành cho Quản trị viên hệ thống Windchill quan tâm hoặc cần hướng dẫn về tinh chỉnh (tuning) Windchill và các quy trình sao lưu. | Điều kiện tiên quyết của khóa học Học viên cần có: - Windchill: Install, Deploy, and Configure Windchill - Windchill: Understand Maintenance Activities Năng lực đạt được sau khóa học - Tinh chỉnh máy chủ Windchill - Tổng quan về sao lưu và khôi phục - Sao lưu và khôi phục cơ sở dữ liệu - Sao lưu và khôi phục Vault - Sao lưu và khôi phục dữ liệu LDAP
+Lưu ý về bản dịch
+Các phiên bản dịch của khóa học này được thực hiện bằng trí tuệ nhân tạo. Điều này có thể dẫn đến một số sai sót nhỏ trong văn bản dịch, thuật ngữ hoặc cách diễn đạt.
+Video minh họa
+Cuối mỗi bài thực hành có một video minh họa ngắn.
+Hãy hoàn thành bài thực hành trước, sau đó dùng video để ôn tập hoặc làm rõ các bước.
+
+[3] Thiết lập môi trường đào tạo
+------------------------------------------------------------
+Trước khi bắt đầu: Thiết lập môi trường đào tạo
+Khóa học này yêu cầu bạn làm việc trực tiếp trong Windchill. Hãy bắt đầu bằng việc thiết lập môi trường đào tạo của PTC.
+Tác vụ 1: Khởi chạy máy ảo của khóa học và khởi động Windchill
+1. Mở tab VM lab và làm theo các bước để cấp phát máy ảo của bạn.
+Máy ảo mất khoảng mười phút để được tạo.
+2. Nhấp đúp vào biểu tượng WindchillClient trên màn hình nền để khởi động Windchill. Cửa sổ lệnh Windchill Client sẽ mở ra.
+Vui lòng chờ trong khi Windchill khởi động. Sau khoảng mười phút, Google Chrome sẽ tự động mở một trang đăng nhập dành riêng cho đào tạo của PTC. Bây giờ bạn đã sẵn sàng bắt đầu các bài thực hành của khóa học.
+
+======================================================================
+MODULE: 1: Tinh chỉnh máy chủ Windchill
+======================================================================
+
+
+[5] Mục tiêu
+------------------------------------------------------------
+Hiệu năng của các hệ thống được thiết kế tốt vẫn có thể suy giảm theo quá trình sử dụng. Từ góc độ của quản trị viên hệ thống, việc giám sát định kỳ tình trạng hoạt động của hệ thống và xử lý các vấn đề hiệu năng được phát hiện là rất quan trọng để bảo trì hệ thống đúng cách. Ngay cả khi hệ thống của bạn hoạt động tốt, bạn vẫn có thể phải tinh chỉnh ứng dụng hoặc bổ sung tài nguyên cho ứng dụng để đạt thêm hiệu năng.
+Kết thúc phần này, bạn sẽ có thể:
+- Xác định các mục tiêu tinh chỉnh máy chủ Windchill
+- Khảo sát cấu hình Windchill
+- Quản lý kích thước bộ nhớ heap của Windchill
+- Thu thập Java thread dump
+- Thiết lập kích thước bộ nhớ đệm (cache) của Windchill
+- Tinh chỉnh thu gom rác (garbage collection) của Java
+- Tối ưu hóa hiệu năng mạng diện rộng (Wide Area Network)
+
+[6] Bài thực hành 1: Đăng nhập Windchill trên máy ảo của bạn
+------------------------------------------------------------
+[Image: image]
+Tác vụ 1: Đăng nhập vào Windchill với tư cách Quản trị viên trang Windchill
+1. Nhấp vào nút Sign In .
+Ảnh người dùng được cung cấp để thuận tiện khi đăng nhập bằng một trong các người dùng đó. Tuy nhiên, bạn luôn có thể nhấp Sign In, rồi đăng nhập thủ công bằng tên người dùng và mật khẩu của người dùng đó. Tên người dùng thường là chữ cái đầu của tên cộng với họ của người dùng, chẳng hạn achen cho Anna Chen. Tất cả người dùng đều có mật khẩu là ptc, ngoại trừ các người dùng đặc biệt sau:
+  - Quản trị viên trang Windchill có tên người dùng là wcadmin và mật khẩu là wcadmin.
+  - Quản trị viên tổ chức của tổ chức PTC Outdoors có tên người dùng là orgadmin và mật khẩu là orgadmin.
+2. Đăng nhập với tên người dùng wcadmin và mật khẩu wcadmin.
+Không đăng nhập vào Windchill bằng nhiều người dùng Windchill trong cùng một phiên trình duyệt. Hãy đóng tất cả các tab và cửa sổ Chrome trước khi đăng nhập bằng người dùng Windchill khác.
+3. Thu nhỏ trình duyệt.
+Liên kết hữu ích
+- Nhờ trợ giúp từ Cộng đồng PTC.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[7] Tinh chỉnh máy chủ Windchill
+------------------------------------------------------------
+[Image]
+Trước khi bắt đầu tinh chỉnh máy chủ Windchill, bạn phải quyết định cần đạt những mục tiêu nào. Nếu không đặt ra mục tiêu rõ ràng, sẽ khó đo lường được sự thành công hay thất bại của nỗ lực này.
+Nếu bạn tinh chỉnh để tối đa hóa thông lượng giao dịch, trước tiên bạn cần tối ưu hóa toàn bộ cấu hình hệ thống. Điều này bao gồm điều chỉnh số lượng Method Server, thay đổi kích thước heap và kích thước cache, và tăng số kết nối cơ sở dữ liệu.
+Nếu mục tiêu của bạn là cải thiện thời gian phản hồi cho một giao dịch cụ thể, hãy cân nhắc tinh chỉnh máy chủ cho các truy vấn tìm kiếm có ký tự đại diện (wildcard).
+Tuy nhiên, nếu bạn đang khắc phục sự cố hiệu năng chung, hãy tập trung vào mức sử dụng đĩa, bộ nhớ, CPU và mạng.
+
+[8] Cấu hình Windchill
+------------------------------------------------------------
+[Image]
+Khi triển khai kiến trúc ba tầng của Windchill, bạn có thể chọn giữa các mô hình cấu hình nguyên khối (monolithic) và đa tầng (multi-tiered).
+Trong cấu hình nguyên khối, bạn chạy Windchill và tất cả các tiến trình liên quan, chẳng hạn như máy chủ web và máy chủ cơ sở dữ liệu, trên cùng một máy chủ vật lý. Cách tiếp cận này đơn giản hóa việc quản trị máy chủ và giảm chi phí phần cứng hệ thống. Tuy nhiên, cấu hình nguyên khối không được khuyến nghị cho các triển khai sản xuất quy mô lớn.
+Trong cấu hình đa tầng, các thành phần khác nhau như cơ sở dữ liệu và ứng dụng web được triển khai trên các hệ thống máy chủ khác nhau. Cách tiếp cận phần cứng phân tán này mang lại sự linh hoạt và độ tin cậy cao hơn khi tinh chỉnh tài nguyên hệ thống để đạt hiệu năng nhanh hơn.
+Các khối lượng công việc đa người dùng mẫu cho thấy hiệu năng tăng 30% khi cơ sở dữ liệu được chuyển sang một máy chủ thứ hai. Mức cải thiện tương đối rõ rệt nhất khi một máy chủ đơn lẻ không đủ tài nguyên xử lý để chạy cả Windchill và cơ sở dữ liệu.
+Bạn cũng có thể cân nhắc cấu hình môi trường Windchill theo mô hình cụm (clustering).
+
+[9] Cấu hình cụm (Cluster)
+------------------------------------------------------------
+[Image]
+Cụm (cluster) là một tập hợp các máy tính có thể được truy cập độc lập hoặc như một đơn vị duy nhất. Cụm có thể nhận một đơn vị công việc, được định nghĩa là một yêu cầu HTTP hoặc một lệnh gọi phương thức RMI, và phân phối nó đến một trong nhiều máy chủ Windchill.
+Ưu điểm chính của cụm so với máy chủ đơn lẻ là hiệu năng, khả năng mở rộng và độ tin cậy cao hơn. Hiệu năng tăng vì các tiến trình máy chủ Windchill ít phải cạnh tranh tài nguyên hơn trên một nút nhất định. Hệ thống có khả năng mở rộng. Khi tải tăng lên, có thể bổ sung thêm máy chủ Windchill. Khả năng mở rộng này cũng tạo ra một hệ thống đáng tin cậy hơn. Khi một máy chủ Windchill gặp sự cố, các yêu cầu có thể được chuyển hướng đến các máy chủ còn lại.
+Thông tin thêm về cấu hình môi trường Windchill theo mô hình cụm được trình bày chi tiết trong tài liệu tham khảo “Advanced Deployment Guide.pdf” trên trang web của PTC.
+
+[10] Cấu hình kích thước heap của máy chủ
+------------------------------------------------------------
+[Image]
+Java heap là vùng bộ nhớ dùng để lưu trữ các đối tượng được khởi tạo bởi các ứng dụng chạy trên Máy ảo Java (Java Virtual Machine - JVM). Khi một chương trình Java khởi động, JVM nhận một phần bộ nhớ từ Hệ điều hành. JVM sử dụng bộ nhớ này cho mọi nhu cầu của nó. Một phần của bộ nhớ này được gọi là bộ nhớ Java heap.
+Điều quan trọng là phải cấu hình kích thước Java heap cho tất cả các VM dựa trên bộ nhớ khả dụng của máy chủ. Kích thước heap tối đa điều tiết tổng lượng bộ nhớ được một VM sử dụng, chẳng hạn như method server. Hãy tăng kích thước heap tối đa để cân bằng bộ nhớ khả dụng trên toàn hệ thống. Kích thước heap tối thiểu và tối đa của method server được thiết lập bằng các thuộc tính wt.method.minHeap và wt.method.maxHeap.
+Khi cấu hình nhiều method server, tổng lượng bộ nhớ tiêu thụ là n*mx (n là số method server và mx là kích thước heap tối đa). Đối với server manager, kích thước heap tối thiểu và tối đa được thiết lập bằng các thuộc tính wt.manager.minHeap và wt.manager.maxHeap.
+Có thể thay đổi kích thước heap của method server nền (background) bằng cách cập nhật các thuộc tính sau:
+- wt.method.bg.minHeap
+- wt.method.bg.maxHeap
+Lưu ý: Theo mặc định, kích thước heap của method server nền được đặt bằng kích thước heap của method server. Chỉ nên thay đổi các thuộc tính của method server nền khi đặt kích thước heap khác với method server.
+Thuộc tính wt.manager.monitor.start chỉ định số lượng method server cần khởi động; bạn không nên cấp phát tổng bộ nhớ nhiều hơn mức máy có sẵn.
+Lưu ý: PTC khuyến nghị sử dụng Windchill Configuration Assistant để thiết lập kích thước heap.
+Servlet engine, Tomcat, chạy dưới dạng các luồng (thread) bên trong Method Server. Heap chỉ có thể được chỉ định chung cho method server và Tomcat. Các thiết lập như kích thước heap được chia sẻ động giữa method server và Tomcat.
+
+[11] Thu thập Java Thread Dump cho Windchill
+------------------------------------------------------------
+[Image]
+Java thread dump, còn được gọi là thread stack trace, là bản chụp nhanh về hoạt động của mọi luồng trong JVM tại một thời điểm cụ thể. Mỗi luồng trong JVM được liệt kê cùng tên và ID, trạng thái hiện tại, và ngăn xếp lời gọi Java cho biết nó đang khóa monitor nào hoặc đang chờ monitor nào. Điều này đặc biệt hữu ích nếu ứng dụng Windchill của bạn đôi khi có vẻ bị treo hoặc chậm đi khi chạy dưới tải; phân tích bản dump sẽ cho thấy các luồng bị kẹt ở đâu, do deadlock, vấn đề bộ nhớ hoặc tranh chấp luồng khác.
+Có nhiều cách để thu thập Java thread dump.
+- Từ trang Windchill Server Status
+  - Monitoring Tools > Cluster-wide Stack Traces Generate stack traces for all server managers and all method servers on every node in a Windchill cluster
+  - Liên kết Method Server
+- Sử dụng tiện ích ClusterStacks và chuyển hướng đầu ra vào một tệp văn bản
+- windchill wt.util.jmx.GetClusterStacks > cluster_stacks.txt
+- Sử dụng các ứng dụng khách JMX, chẳng hạn như JConsole hoặc VisualVM
+- Sử dụng các lệnh Java tiêu chuẩn
+- Sử dụng các lệnh của hệ điều hành
+
+[12] Bài thực hành 2: Tạo Java Thread Dump cho Windchill
+------------------------------------------------------------
+Người dùng trong công ty bạn đang gặp tình trạng hiệu năng Windchill chậm hơn nhiều so với mong đợi.
+Trong bài thực hành này, bạn đảm nhận vai trò quản trị viên hệ thống và thu thập Java thread dump của Windchill để phân tích và xác định các luồng bị chặn.
+[Image]
+Tác vụ 1: Thu thập toàn bộ thread stack của Windchill Method Server và Server Manager
+1. Trên Thanh tác vụ Windows, nhấp vào biểu tượng Windchill Shell .
+2. Nhập windchill wt.util.jmx.SMJconsole, rồi nhấn Enter để mở cửa sổ JConsole kết nối với Windchill Server Manager.
+3. Nhấp Insecure connection. Việc này là cần thiết vì VM Windchill của bạn kết nối không mã hóa.
+4. Chọn tab MBeans để truy cập các managed bean của Windchill.
+5. Trong cây thư mục bên trái, chọn com.ptc > Dumper > Operations.
+Đây là dumper của Windchill Server Manager.
+6. Kết xuất toàn bộ stack trace của tất cả các luồng ra tệp. Ở ngăn bên phải, nhấp dumpFullStackTraceToFile.
+Theo mặc định, thread dump được lưu trong tệp [WindchillHome]/logs/ServerManager-stack.log.
+7. Trong hộp thoại thông tin, nhấp OK.
+8. Ở ngăn bên trái, chọn com.ptc > MethodServers > MethodServer.[processID] > com.ptc > Dumper > Operations.
+Đây là dumper của Windchill Method Server tiền cảnh (foreground).
+9. Ở ngăn bên phải, nhấp dumpFullStackTraceToFile.
+Theo mặc định, thread dump được lưu trong tệp [Windchill Home]/logs/MethodServer-stack.log.
+10. Nhấp OK.
+11. Đóng JConsole và cửa sổ Windchill Shell.
+[Image]
+Tác vụ 2: Xem lại các tệp stack trace
+1. Trong Windows File Explorer, nhập D:\ptc\Windchill_13.1\Windchill\logs vào thanh vị trí.
+2. Nhấp vào tiêu đề cột Date Modified để sắp xếp các nhật ký theo ngày sửa đổi, nếu cần. Hai tệp stack log sẽ xuất hiện ở đầu danh sách.
+3. Mở các tệp MethodServer-XXX-stack-1.log và ServerManager-XXX-stack-1.log trong Notepad++, một trình soạn thảo văn bản.
+4. Xem lướt trạng thái các luồng. Lưu ý rằng Server Manager có các tiến trình MethodServerMonitor và WTPropertiesWatcher, rất quan trọng để khởi động Windchill và Method Server.
+5. Đóng Notepad++.
+Thông tin bổ sung
+- Ngoài ra, bạn có thể phân tích thread dump từ trang Server Status.
+- Trong Windchill, vào trang Site > Utilities > Server Status.
+- Nhấp vào siêu liên kết method server; ví dụ, MethodServer.###.
+- Cuộn xuống phần Table of Contents và nhấp vào liên kết Dumper.
+- Kiểm tra xem có luồng Deadlock nào không.
+Trong bài thực hành này, bạn đã:
+- Tạo và xem lại các thread stack trace của Windchill Method Server và Server Manager
+- Phân tích các nhật ký stack trace để khảo sát các tiến trình máy chủ và hoạt động của luồng
+Liên kết hữu ích
+- Nhờ trợ giúp từ Cộng đồng PTC.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[13] Thiết lập kích thước bộ nhớ đệm Windchill
+------------------------------------------------------------
+[Image]
+Cache là một thành phần phần cứng hoặc phần mềm lưu trữ dữ liệu để các yêu cầu dữ liệu đó trong tương lai được phục vụ nhanh hơn; dữ liệu lưu trong cache có thể là kết quả của một phép tính trước đó hoặc là bản sao của dữ liệu được lưu ở nơi khác. Do đó, càng nhiều yêu cầu được phục vụ từ cache thì hệ thống càng chạy nhanh.
+Các cache dữ liệu khác nhau của Windchill nên được đặt kích thước đủ lớn để tránh các truy vấn cơ sở dữ liệu lặp lại. Một số cache hỗ trợ các bản tóm tắt định kỳ hiển thị tổng số lần trúng (hit) và trượt (miss) khi tra cứu cache. Một cache hit xảy ra khi tìm thấy dữ liệu được yêu cầu trong cache, còn cache miss xảy ra khi không tìm thấy. Tỷ lệ miss so với hit cao thường có nghĩa là cache được đặt kích thước quá nhỏ. Danh sách sau đây hiển thị một vài thiết lập cache từ tệp wt.properties. Hãy dùng Windchill Configuration Assistant để đặt kích thước cache phù hợp.
+- wt.admin.cache.maxDomains – Chỉ định số lượng AdministrativeDomain được lưu trong cache của method server. Giá trị mặc định là 2000.
+- wt.cache.size.AclCache – Xác định số lượng danh sách kiểm soát truy cập dựa trên chính sách có thể được lưu trong cache trên các máy chủ. Giá trị mặc định là 200.
+- wt.cache.size.IndexListCache – Hiển thị số lượng danh sách chỉ mục có thể được lưu trong cache trên các máy chủ. Giá trị mặc định là 200.
+- wt.cache.size.NotificationListCache – Chỉ định số lượng danh sách thông báo có thể được lưu trong cache trên các máy chủ. Giá trị mặc định là 200.
+- wt.cache.size.WTPrincipalCache – Chỉ định số lượng principal (người dùng và nhóm) có thể được lưu trong cache trên các máy chủ. Giá trị mặc định là 5000.
+- wt.cache.size.SessionCache – Xác định số lượng phiên máy khách mà thông tin xác thực được lưu trong cache trên các máy chủ. Giá trị mặc định là 500.
+- wt.cache.size.TeamTemplateCache – Cho biết số lượng đối tượng TeamTemplate có thể được lưu trong cache trên các máy chủ. Giá trị mặc định là 200.
+- wt.cache.size.ReferenceCache – Cho biết số lượng tham chiếu đối tượng được lưu trong cache. Nhiều kiểu dữ liệu cùng chia sẻ cache này. Giá trị mặc định là 200.
+- wt.cache.size.PagingSessionCache – Hiển thị số lượng truy vấn cơ sở dữ liệu phân trang đang mở. Giá trị mặc định là 100. Hãy đặt kích thước dựa trên số người dùng hoạt động đồng thời cao điểm dự kiến (theo wt.cache.size.SessionCache).
+- wt.cache.size.WTCalendarCache – Chỉ định số lượng mục WTCalendar được lưu trong cache của method server. Giá trị mặc định là 100. WTCalendarCache được ghi nhận là có ảnh hưởng đáng kể đến hiệu năng, đặc biệt trong môi trường sản xuất. Điều này càng đúng với các site chạy Windchill ProjectLink.
+
+[14] Thiết lập các thuộc tính cơ sở dữ liệu
+------------------------------------------------------------
+[Image]
+Bạn có thể dùng Windchill Configuration Assistant để cập nhật nhiều thuộc tính cơ sở dữ liệu nhằm cải thiện hiệu năng. JDBC statement cache là một tập hợp có kích thước cố định gồm các câu lệnh JDBC đã chuẩn bị (prepared) có thể tái sử dụng. Trước khi thực thi hầu hết các câu lệnh SQL, Windchill xác định xem câu lệnh đó đã tồn tại trong JDBC cache hay chưa. Vì việc tạo các câu lệnh JDBC đòi hỏi chi phí xử lý đáng kể, hiệu quả của cache này ảnh hưởng lớn đến hiệu năng hệ thống. Có thể giám sát JDBC statement cache với chi phí xử lý không đáng kể.
+Sử dụng các thuộc tính sau từ tệp db.properties khi tinh chỉnh JDBC statement cache:
+- wt.pom.statementCacheSize – Chỉ định số lượng câu lệnh được lưu trong cache mà mỗi kết nối cơ sở dữ liệu có thể giữ. Giá trị mặc định là 50.
+- wt.pom.cachedStatementReuseLimit – Kiểm soát số lần mỗi câu lệnh được lưu trong cache có thể được thực thi trước khi bị loại khỏi cache. Giá trị mặc định là 50.
+- wt.pom.maxIdleStatementCaches – Giảm thiểu mức sử dụng heap của các câu lệnh JDBC được lưu trong cache.
+Các thuộc tính sau kiểm soát các kết nối giữa method server và cơ sở dữ liệu:
+- wt.pom.minDbConnections – Kiểm soát số lượng kết nối cơ sở dữ liệu tối thiểu mà mỗi method server giữ mở. Giá trị mặc định là 5.
+- wt.pom.maxDbConnections – Kiểm soát số lượng kết nối cơ sở dữ liệu tối đa mà mỗi method server giữ mở. Giá trị mặc định là 15.
+
+[15] Giới hạn kết quả tìm kiếm
+------------------------------------------------------------
+[Image]
+Một truy vấn đơn lẻ tới cơ sở dữ liệu có thể trả về hàng trăm nghìn đến hàng triệu dòng. Điều này sẽ ảnh hưởng đến hiệu năng của cơ sở dữ liệu khi nó lấy toàn bộ kết quả. Method server sẽ phải giữ toàn bộ các kết quả này trong bộ nhớ, dẫn đến các vấn đề về bộ nhớ và thu gom rác. Method server cũng có thể cần xử lý thêm tập kết quả, việc này tốn nhiều CPU.
+Rất khuyến nghị thiết lập giới hạn này trên hệ thống sản xuất để ngăn một giao dịch đơn lẻ gây ra các vấn đề nghiêm trọng về độ ổn định ảnh hưởng đến tất cả người dùng.
+Có thể giới hạn kết quả tìm kiếm bằng cách cấu hình các thuộc tính sau.
+com.ptc.windchill.search.queryLimit
+Đặt thuộc tính com.ptc.windchill.search.queryLimit thành một số thấp hơn có thể cải thiện hiệu năng. Tuy nhiên, một số kết quả tìm kiếm có thể bị thiếu vì giới hạn truy vấn hạn chế số lượng kết quả tìm kiếm được hiển thị. Theo mặc định, thuộc tính này được đặt là 5000. Để đảm bảo hiển thị tất cả kết quả tìm kiếm, hãy mở rộng số kết quả tìm kiếm hiển thị bằng cách cập nhật thuộc tính com.ptc.windchill.search.queryLimit.
+wt.pom.paging.snapshotQueryLimit
+- Thuộc tính này ảnh hưởng đến mọi truy vấn có sử dụng phân trang.
+- Windchill sẽ tạm thời lưu kết quả truy vấn trong cơ sở dữ liệu bằng bảng PageResults khi một truy vấn sử dụng phân trang.
+- Windchill sẽ lấy các tập con (trang) của kết quả truy vấn từ bảng này khi cần.
+- Một ví dụ là khi xem một thư mục rất lớn, trong đó mỗi lần chỉ hiển thị một trang kết quả.
+- Thông thường, khuyến nghị đặt wt.pom.paging.snapshotQueryLimit thấp hơn wt.pom.queryLimit.
+wt.pom.queryLimit
+- Thuộc tính này ảnh hưởng đến hầu hết mọi truy vấn cơ sở dữ liệu. Giới hạn số dòng trong mỗi tập kết quả.
+- Giá trị mặc định -1 có nghĩa là không giới hạn. Hãy đặt giá trị cao tùy ý, đủ lớn để đáp ứng mọi kích thước tập kết quả thực tế (ví dụ: 20,000).
+- Khi vượt quá giới hạn, Windchill trả về một tập kết quả bị cắt bớt cho bên gọi (được bọc trong một Exception).
+Thuộc tính com.ptc.windchill.search.queryLimit ghi đè giá trị được đặt trong thuộc tính wt.pom.paging.snapshotQueryLimit.
+Tìm kiếm bị giới hạn bởi wt.pom.paging.snapshotQueryLimit nếu com.ptc.windchill.search.queryLimit được đặt là -1 hoặc không được định nghĩa.
+Tìm kiếm bị giới hạn bởi wt.pom.queryLimit nếu cả wt.pom.paging.snapshotQueryLimit và com.ptc.windchill.search.queryLimit đều không được đặt.
+Nếu bạn đã giới hạn kết quả tìm kiếm, một cửa sổ bật lên sẽ xuất hiện, hiển thị thông báo rằng kết quả tìm kiếm chưa đầy đủ.
+
+[16] Bài thực hành 3: Xem thống kê bộ nhớ đệm Windchill
+------------------------------------------------------------
+[Image: WCSA-TUBU Ex 6 image correction]
+Tác vụ 1: Xem thống kê cache của Windchill
+1. Mở Windchill Shell, sau đó nhập windchill wt.util.jmx.SMJconsole.
+2. Nhấp Insecure connection. Việc này là cần thiết vì VM Windchill của bạn kết nối không mã hóa.
+3. Chọn tab MBeans để truy cập các managed bean của Windchill.
+4. Trong cây thư mục bên trái, chọn com.ptc > MethodServers > MethodServer.[processID] > com.ptc > Monitors > Caches > wt.access.AclCache > Attributes.
+Đây là các thuộc tính của cache danh sách kiểm soát truy cập dành cho Windchill Method Server chính.
+5. Kiểm tra CacheHits và CacheMisses. Số lượng miss quá nhiều sẽ làm giảm hiệu năng Windchill, vì việc kiểm soát truy cập được áp dụng trong hầu hết mọi thao tác của Windchill.
+6. Lưu ý kích thước cache là 296. Con số cao hơn sẽ dẫn đến ít miss hơn, nhưng sẽ dùng nhiều bộ nhớ hệ thống hơn.
+7. Đóng JConsole và cửa sổ Windchill Shell.
+Thông tin bổ sung
+- Ngoài ra, bạn có thể sử dụng các bản MBean dump chứa báo cáo HTML về tất cả các cache. Dùng các bước sau để truy cập MBean dump từ trang Server Status:
+- Đăng nhập vào Windchill với tư cách quản trị viên trang.
+- Vào trang Site > Utilities > Server Status.
+- Nhấp vào siêu liên kết method server; ví dụ, MethodServer.###.
+- Một MBean dump được hiển thị dưới dạng trang HTML. Cuộn xuống phần Monitor > Caches.
+- Trong phần Caches, nhấp các siêu liên kết để duyệt đến từng cache (ví dụ, AclCache), hoặc cuộn xuống để xem báo cáo tổng hợp về kích thước của tất cả các cache.
+Trong bài thực hành này, bạn đã:
+- Xem thống kê cache của Windchill và đánh giá các chỉ số hiệu năng cache
+- Khảo sát tỷ lệ hit, tỷ lệ miss và kích thước cache bằng JConsole MBeans
+Liên kết hữu ích
+- Nhờ trợ giúp từ Cộng đồng PTC.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[17] Tối ưu hóa thu gom rác Java (Java Garbage Collection)
+------------------------------------------------------------
+[Image]
+Thu gom rác Java (garbage collection) là quá trình các chương trình Java thực hiện quản lý bộ nhớ tự động. Khi các chương trình Java chạy trên JVM, các đối tượng được tạo trên heap, là một phần bộ nhớ dành riêng cho chương trình. Cuối cùng, một số đối tượng sẽ không còn cần thiết nữa. Bộ thu gom rác (garbage collector) tìm các đối tượng không dùng này và xóa chúng để giải phóng bộ nhớ.
+Thu gom rác Java loại bỏ rò rỉ bộ nhớ và các vấn đề liên quan đến bộ nhớ; tuy nhiên, nó có thể gây ra một số vấn đề liên quan đến hiệu năng. Do đó, cần tối ưu hóa thu gom rác để có hiệu năng tốt nhất.
+Bộ thu gom rác phải tạm dừng việc thực thi ứng dụng để đảm bảo tính toàn vẹn của các cây đối tượng. Càng tìm thấy nhiều đối tượng còn sống thì thời gian tạm dừng càng lâu, điều này ảnh hưởng trực tiếp đến thời gian phản hồi và thông lượng. Bộ thu gom mặc định của JVM Java sử dụng nhiều CPU và thực thi song song các luồng để giảm thời gian tạm dừng của các lần thu gom rác toàn phần. Mặc dù các luồng Windchill vẫn bị tạm dừng hoàn toàn trong thời gian này, việc thu gom rác có thể hoàn thành trong một phần nhỏ thời gian, qua đó cải thiện hiệu năng.
+Windchill sử dụng nhiều JVM trên một hệ thống. Việc tối ưu số luồng mà mỗi JVM sử dụng trong quá trình thu gom rác toàn phần sẽ giảm tranh chấp bộ xử lý và chi phí thu gom rác.
+WCA cho phép bạn thiết lập số luồng song song cho việc thu gom rác.
+Bạn có thể tính số luồng song song bằng công thức sau: Số lõi CPU/Số JVM
+Ví dụ:
+- Hệ thống có 24 lõi CPU.
+- Có 5 JVM sau: server manager, ba method server và một method server nền
+- Số luồng thu gom rác (24/5) = 4.8.
+- Bỏ phần thập phân để được giá trị cuối cùng là 4.
+Có hai điều kiện khác sau đây khi thiết lập số luồng thu gom rác:
+- Nếu giá trị cuối cùng lớn hơn 8 thì dùng 8.
+- Nếu giá trị cuối cùng nhỏ hơn 1 thì dùng 1.
+
+[18] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Đúng hay sai? Kích thước heap tối đa điều tiết tổng lượng bộ nhớ được một Java VM sử dụng.
+   ( ) Đúng
+   ( ) Sai
+
+
+[19] Windchill Configuration Assistant (WCA)
+------------------------------------------------------------
+[Image]
+Windchill Configuration Assistant (WCA) kiểm tra thông tin tài nguyên hệ thống của máy chủ được cài đặt Windchill. Sau đó nó tính toán các giá trị khuyến nghị cho các thuộc tính Windchill để tận dụng tối đa tài nguyên bộ nhớ và CPU sẵn có. Ngoài ra, WCA có thể khuyến nghị các thay đổi cấu hình cho servlet engine Tomcat.
+PTC Solution Installer (PSI) cài đặt WCA và sau đó chạy trình hỗ trợ này sau khi nạp dữ liệu nền (base data). Lần chạy ban đầu này thiết lập giá trị cho một tập thuộc tính ban đầu dựa trên bộ nhớ và tài nguyên CPU sẵn có của máy chủ.
+- Phần trăm bộ nhớ cần cấp phát cho heap của method server và heap của server manager.
+- Số lượng method server tiền cảnh (foreground).
+- Số lượng method server nền (background).
+- Kích thước heap.
+- Kích thước cache.
+Khi chạy WCA, bạn có thể để trình hỗ trợ thực hiện bất kỳ hoạt động nào sau đây:
+- Chỉ tính toán các giá trị khuyến nghị cho các thuộc tính Windchill và các tùy chọn cấu hình Apache và Tomcat.
+- Tính toán rồi áp dụng (propagate) các giá trị khuyến nghị mà không cần người dùng can thiệp.
+- Tính toán và hiển thị các giá trị khuyến nghị, cho phép bạn chấp nhận từng giá trị khuyến nghị hoặc chỉ định một giá trị khác. Chế độ tương tác này có thể dùng khi chỉ tính toán giá trị hoặc khi tính toán và áp dụng giá trị.
+- Khôi phục các giá trị gốc đã được đặt trước khi trình hỗ trợ áp dụng các giá trị khuyến nghị.
+Trình hỗ trợ truy cập thông tin trên máy chủ của bạn để thực hiện các hoạt động này và truy cập các tệp thuộc tính cũng như tệp cấu hình trong môi trường Windchill đã cài đặt của bạn.
+Lưu ý: WCA không truy cập hoặc thay đổi bất kỳ tham số riêng của cơ sở dữ liệu nào dùng để tinh chỉnh cơ sở dữ liệu.
+Để có kết quả tốt nhất, PTC khuyến nghị bạn khởi động lại hệ thống trước khi chạy trình hỗ trợ. Việc khởi động lại hệ thống sẽ xóa các bộ đệm của hệ điều hành và các cache của Windchill để có thể tính toán chính xác dung lượng RAM trống trên hệ thống. Sau khi khởi động lại, chỉ khởi động lại cơ sở dữ liệu của bạn và bất kỳ sản phẩm bên thứ ba nào không liên quan đến Windchill mà thường chạy trên máy chủ Windchill.
+Lưu ý: Sử dụng tùy chọn -projecthelp để xem mô tả chung về các target chính có thể được chỉ định.
+
+[20] Các tệp bị WCA ảnh hưởng
+------------------------------------------------------------
+[Image]
+Windchill Configuration Assistant có thể khuyến nghị thay đổi giá trị trong các tệp thuộc tính sau:
+- wt.properties
+- db.properties
+- service.properties
+Ngoài các tệp thuộc tính này, Windchill Configuration Assistant có thể cập nhật các tệp methodServerMBeanConfig.xml và serverManagerMBeanConfig.xml trong thư mục codebase/WEB-INF. Các tệp này chứa các thuộc tính được sử dụng bởi các JMX MBean khác nhau của method server và server manager.
+Tiện ích xconfmanager không quản lý các giá trị thuộc tính do Windchill Configuration Assistant thiết lập. Sau khi áp dụng các thay đổi thiết lập của Windchill Configuration Assistant, bạn phải chạy lại Windchill Configuration Assistant để thực hiện thêm các thay đổi. Các giá trị được thiết lập thông qua Windchill Configuration Assistant sẽ ghi đè mọi thay đổi được thực hiện bằng tiện ích xconfmanager.
+Windchill Configuration Assistant có thể khuyến nghị thay đổi giá trị trong tệp Tomcat sau:
+TOMCAT_HOME/config.properties
+Giá trị khuyến nghị cho thuộc tính mode trong tệp này sau đó được sử dụng khi trình hỗ trợ thực thi các lệnh ant đối với tệp Tomcat config.xml tương ứng.
+Target config.xml của Tomcat thực hiện các thay đổi đối với tệp TOMCAT_HOME/conf/web.xml.
+Windchill Configuration Assistant sử dụng tệp windchillconfigurator.xconf nằm trong thư mục <Windchill>/utilities/wca/conf để lưu các thay đổi thuộc tính. Trong quá trình cài đặt Windchill Configuration Assistant, phần tử ConfigurationRef (liên kết tệp windchillconfigurator.xconf với tệp site.xconf) được thêm vào tệp site.xconf.
+
+[21] Cú pháp lệnh WCA
+------------------------------------------------------------
+[Image]
+Để chạy Windchill Configuration Assistant, hãy nhập một lệnh ant theo định dạng nhất định, tương tự như sau:
+ant –f WindchillConfigAssistant.xml [target] -Dinteractive=false -Dpropagate=true
+-D[Property]=[Value]
+Với định dạng này, bạn có thể thực thi target được chỉ định và tùy chọn cung cấp các đối số để tắt chế độ tương tác, áp dụng (propagate) các thay đổi cấu hình và ghi đè giá trị cho các thuộc tính cụ thể.
+Bạn có thể chỉ định một hoặc nhiều đối số -D[Property]=[Value] để thiết lập một hoặc nhiều giá trị thuộc tính, các giá trị này sau đó được dùng thay cho các giá trị mặc định mà trình hỗ trợ sử dụng. Tập các giá trị thuộc tính mặc định được lưu trong tệp Windchill/utilities/wca/Configurator.properties.
+Windchill Configuration Assistant có thể chạy có hoặc không có sự tương tác của người dùng. Theo mặc định, trình hỗ trợ chạy ở chế độ tương tác. Ở chế độ tương tác, người dùng được nhắc chấp nhận hoặc ghi đè các giá trị thuộc tính do trình hỗ trợ tính toán khi nó chạy từng target nội bộ.
+Để chạy trình hỗ trợ ở chế độ không giám sát (unattended), hãy thêm -Dinteractive=false vào lệnh ant. Ở chế độ không giám sát, trình hỗ trợ sử dụng các giá trị thuộc tính đã tính toán như thể người dùng đã chấp nhận chúng.
+
+[22] Tính toán các giá trị khuyến nghị
+------------------------------------------------------------
+[Image]
+Để tính toán các giá trị cấu hình khuyến nghị và ghi chúng vào các tệp thuộc tính trung gian, bạn có thể dùng một trong các target sau:
+- configure – dùng để cấu hình Windchill và Tomcat.
+- configureWindchill – dùng để chỉ cấu hình Windchill.
+- configureTomcat – dùng để chỉ cấu hình Tomcat.
+Lưu ý: Chạy target configureTomcat đảm bảo chế độ biên dịch JSP của Tomcat được đặt là prod. Đặt chế độ là prod giảm thiểu tần suất biên dịch JSP. Giá trị còn lại, dev, được dùng trên hệ thống phát triển.
+Khi Windchill Configuration Assistant chạy một target tính toán các giá trị cấu hình khuyến nghị, nó lưu các cặp tên/giá trị thuộc tính đã cập nhật vào tệp có tên windchillconfigurator.xconf nằm trong thư mục Windchill_Home/utilities/wca/conf/windchill.
+
+[23] Truyền các giá trị từ các tệp properties trung gian
+------------------------------------------------------------
+[Image]
+Windchill Configuration Assistant có tùy chọn gọi tiện ích xconfmanager để áp dụng (propagate) tất cả các giá trị thuộc tính đã tính toán vào các tệp thuộc tính thích hợp. Theo mặc định, Windchill Configuration Assistant không áp dụng các giá trị.
+- Công cụ xconfmanager có thể áp dụng các cập nhật từ windchillconfigurator.xconf vào các tệp thuộc tính đích thích hợp.
+- Sau khi Windchill Configuration Assistant đã chạy, việc áp dụng các giá trị thuộc tính mới trong windchillconfigurator.xconf có thể được thực hiện theo một trong ba cách mô tả dưới đây:
+- Thực thi xconfmanager độc lập
+- Ở chế độ này, bạn yêu cầu xconfmanager thực hiện áp dụng.
+- Ví dụ: xconfmanager -p
+- Thực thi thủ công target ant WindchillConfigAssistant thích hợp
+- Ở chế độ này, bạn yêu cầu WindchillConfigAssistant gọi xconfmanager giúp bạn. Bạn có thể dùng các target propagate, propagateWindchill, propagateApache và propagateTomcat để áp dụng các giá trị thuộc tính từ các tệp thuộc tính trung gian bằng tiện ích xconfmanager.
+- Ví dụ: ant -f WindchillConfigAssistant propagateWindchill
+- Áp dụng tự động
+- Ở chế độ này, WindchillConfigAssistant gọi xconfmanager để áp dụng các giá trị đã cập nhật. Việc thực thi tự động được bật bằng cách ghi đè giá trị của thuộc tính propagate trên dòng lệnh.
+- Ví dụ: ant -f WindchillConfigAssistant configureWindchill -Dpropagate=true
+Lưu ý: Chế độ tương tác có thể không phù hợp trong môi trường thực tế, đặc biệt khi bạn chỉ muốn thực hiện một vài thay đổi. Bạn có thể chỉnh sửa trực tiếp tệp WindchillConfigurator.xconf rồi chạy lệnh xcomfmanager -f để áp dụng các giá trị. Đọc tệp XML dễ hơn nhiều so với dùng chế độ tương tác.
+
+[24] Hoàn tác các thay đổi cấu hình
+------------------------------------------------------------
+[Image]
+Bạn có thể khôi phục (roll back) các thay đổi cấu hình đã được Windchill Configuration Assistant áp dụng bằng một trong các target sau:
+- restoreWindchill – Khôi phục mọi thay đổi được thực hiện khi target configureWindchill được chạy lần gần nhất.
+- restoreTomcat – Khôi phục mọi thay đổi được thực hiện khi target configureTomcat được chạy, sử dụng các giá trị thuộc tính được lưu trong tệp sao lưu.
+- restore – Khôi phục mọi thay đổi được thực hiện đối với các thiết lập Windchill, Apache và Tomcat.
+Mỗi lần chạy một target tính toán các giá trị khuyến nghị, trình hỗ trợ tạo một tệp sao lưu riêng. Trình hỗ trợ sử dụng các tệp sao lưu mới nhất đã được tạo để thực hiện khôi phục.
+Trước khi chạy một target để khôi phục các thay đổi cấu hình, hãy đảm bảo các tệp sao lưu mới nhất có các giá trị bạn muốn sử dụng.
+
+[25] Xác định số lượng Method Server
+------------------------------------------------------------
+[Image]
+Số lượng method server được xác định dựa trên số lõi CPU của máy chủ. Tỷ lệ CPU trên method server có thể được tìm thấy trong tệp Configurator.properties, được đọc trong mỗi lần chạy Windchill Configuration Assistant. Các tệp Configurator.properties nằm trong thư mục Windchill\utilities\wca.
+Theo các thiết lập mặc định, WCA cấu hình bốn method server cho hệ thống có mười hai lõi CPU:
+methodServersPerCpu.12=4
+
+[26] Bài tập 4: Thiết lập bộ nhớ và bộ đệm bằng WCA
+------------------------------------------------------------
+Bạn có thể cần tinh chỉnh ứng dụng như một phần của việc bảo trì hệ thống đúng cách hoặc để đạt thêm hiệu năng.
+Trong bài thực hành này, bạn đảm nhận vai trò quản trị viên hệ thống và chạy Windchill Configuration Assistant (WCA). Bằng tiện ích này, bạn sẽ:
+- Cấp phát bộ nhớ cho các máy chủ Windchill.
+- Thiết lập kích thước cache của Windchill.
+- Thiết lập các thuộc tính cơ sở dữ liệu.
+- Điều kiện ban đầu: đảm bảo tất cả các dịch vụ Windchill đã được khởi động.
+[Image]
+Tác vụ 1: Sửa đổi các thuộc tính Windchill bằng WCA
+1. Khởi chạy Windchill Shell.
+2. Trong Windchill Shell, nhập windchill stop và nhấn Enter để dừng các dịch vụ Windchill server manager và method server.
+3. Nhập cd D:\ptc\Windchill_13.1\Windchill\utilities\wca và nhấn Enter để chuyển đến thư mục cài đặt Windchill Configuration Assistant nhằm khởi động trình hỗ trợ.
+4. Nhập ant -f WindchillConfigAssistant.xml configureWindchill -DPropagate=true và nhấn Enter.
+Bạn chạy trình hỗ trợ ở chế độ tương tác mặc định. Đồng thời, bạn áp dụng tất cả các thay đổi cùng lúc.
+5. Nhấn Enter để chấp nhận installpds làm chủ sở hữu cơ sở dữ liệu Oracle mặc định.
+6. Nhấn Enter để chấp nhận installpds làm mật khẩu cơ sở dữ liệu Oracle mặc định.
+7. Chấp nhận các giá trị mặc định cho các thuộc tính sau bằng cách nhấn Enter khi tùy chọn xuất hiện:
+  - Percent of Physical memory to reserve for Operating System [20]
+  - Allocate Windchill Memory region from total or free physical memory ([free], total)
+  - Enter % of free RAM to allocate to Windchill: [80]
+  - Enter % of Windchill Memory to allocate to ServerManager Heap: [10]
+  - Enter number of MethodServers to configure (current=1): [3]
+  - Enter MethodServer max heap size (MB)
+  - Enter MethodServer initial heap size (MB)
+  - Do you want to configure a BackgroundMethodServer (y/n)?
+8. Tiếp theo, bạn cấu hình thiết lập thu gom rác Java phía máy chủ. Bạn đặt giá trị số luồng thu gom rác song song là hai. Tại dấu nhắc Enter MethodServer parallel GC threads, nhập 2 và nhấn Enter.
+Nếu giá trị mặc định là 2, bạn chỉ cần nhấn Enter.
+9. Chấp nhận các giá trị mặc định cho các thuộc tính sau:
+  - Enter ServerManager max heap size (MB)
+  - Enter ServerManager initial heap size (MB)
+  - Enter ServerManager parallel GC threads.
+  - Do you want to enable authenticated (non-SSL) remote JMX access (y/n)?
+  - Do you want to enable anonymous remote JMX access (y/n)?
+10. Tiếp theo, kiểm tra và cấu hình kích thước cache cho các đối tượng dữ liệu Windchill khác nhau:
+  - Tại dấu nhắc Set PolicyAcl Cache Size, bạn chấp nhận các giá trị mặc định và nhấn Enter để tiếp tục.
+Trong bài thực hành trước, bạn đã quan sát thấy kích thước acl cache là 296, vì vậy WCA đang điều chỉnh nhẹ kích thước cache.
+  - Tại dấu nhắc Set RemoteObjectInfo Cache Size, nhấn Enter để chấp nhận giá trị mặc định.
+  - Tại Set ContainerTeam Cache Size, nhập 200 và nhấn Enter.
+  - Tại dấu nhắc Set WTContainer Cache Size, nhập 200 và nhấn Enter.
+  - Tại dấu nhắc Set WTPrincipal Cache Size, nhập 6000 và nhấn Enter.
+  - Tại dấu nhắc Estimated peak number of active users, nhập 25 và nhấn Enter.
+11. Tiếp theo, bạn thiết lập các kích thước cache khác:
+  - Đặt Session Cache Size về mặc định.
+  - Đặt RoleAccess Cache Size là 15000.
+  - Đặt Preference Cache Size về mặc định.
+  - Đặt AdministrativeDomain Cache Size ở mức tối đa, 2000.
+  - Đặt PagingSession Cache Size về mặc định.
+  - Đặt IBADefinition Cache Size về mặc định.
+  - Đặt EnumerationDefinitionCache Cache Size về mặc định.
+  - Đặt LWCStructEnumAttTemplate Cache Size về mặc định.
+  - Đặt LWCTypeDefinition Cache Size về mặc định.
+  - Đặt FvVault Cache Size về mặc định.
+  - Đặt IndexPolicyList Cache Size về mặc định.
+12. Tiếp theo, cấu hình các thuộc tính cơ sở dữ liệu khác nhau để cải thiện thông lượng. Chấp nhận các giá trị mặc định cho các thuộc tính sau:
+  - Maximum number of database connections each MethodServer may open simultaneously: [15]
+  - Minimum number of database connections each MethodServer may open simultaneously: [5]
+  - Statement Cache Size: [50]
+  - PreparedStatement rowPretch count: [20]
+  - Refresh Cache Size: [300]
+13. Tiếp theo, cấu hình số dòng tối đa được xử lý. Tại dấu nhắc maximum row count to be processed in a paged query, nhập 5000 và nhấn Enter để thiết lập giá trị của thuộc tính wt.pom.paging.snapshotQueryLimit.
+14. Tại dấu nhắc Search queryLimit, nhấn Enter để chấp nhận giá trị mặc định.
+15. Tại dấu nhắc Search global wt.pom.queryLimit (recommended: 200000~300000) [200000], nhấn Enter để chấp nhận giá trị mặc định.
+16. Tiếp theo, chấp nhận các giá trị mặc định cho các thuộc tính cơ sở dữ liệu sau:
+  - Bind optimization cardinality: [-1]
+  - Use InClause use Bind optimization: [true]
+  - Database connection hard limit (includes pooled and nonpooled): [25]
+17. Tiếp theo, cấu hình thuộc tính ‘doRemove TerminalWindow. Tại dấu nhắc Do you want to remove the xterm/cmd terminal windows, nhấn Enter để chấp nhận giá trị mặc định
+18. Tiếp theo, chấp nhận các giá trị mặc định cho các thuộc tính GCBaiter sau:
+  - Do you want to enable automatic termination of requests to avoid OutOfMemory (y/n)?
+  - Minimum percentage of heap available: [5]
+19. Hãy cấu hình địa chỉ email cho các quản trị viên JMX. Nhập wc-mail@ptc-training.ptc.com và nhấn Enter.
+Windchill Configuration Assistant đã hoàn tất cấu hình thành công.
+20. Nhập windchill start và nhấn Enter để khởi động các máy chủ Windchill và áp dụng tất cả các thay đổi.
+21. Đóng Windchill Shell.
+22. Nhấp đúp vào WindchillClient trên màn hình nền Windows.
+Chờ Windchill sẵn sàng trước khi tiếp tục lớp học.
+Trong bài thực hành này, bạn đã:
+- Cấu hình việc cấp phát bộ nhớ và kích thước cache của Windchill bằng WCA
+- Cập nhật các thuộc tính cơ sở dữ liệu và máy chủ để cải thiện hiệu năng hệ thống
+Liên kết hữu ích
+- Nhờ PTC Community trợ giúp.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[27] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1 [multi-select]: Bạn có thể dùng Windchill Configuration Assistant (WCA) để thiết lập những thuộc tính nào sau đây?
+Chọn tất cả các đáp án đúng.
+   ( ) Cấp phát bộ nhớ (Memory allocation)
+   ( ) Kích thước heap (Heap sizes)
+   ( ) Kích thước bộ nhớ đệm (Cache sizes)
+   ( ) Chỉ mục cơ sở dữ liệu (Database indexes)
+
+
+[28] Xóa bộ đệm hệ thống Windchill (System Cache)
+------------------------------------------------------------
+[Image]
+Trên máy chủ Windchill production, có thể cần xóa bộ nhớ đệm (cache) của nhiều thành phần Windchill và của hệ điều hành máy chủ.
+Cần dọn dẹp bộ nhớ đệm trong các trường hợp sau:
+- Sau khi cập nhật/nâng cấp Windchill
+- Sau khi sửa đổi cấu hình Info*Engine
+- Nếu các Java Server Pages (JSP) đã bị sửa đổi do tùy biến (customization)
+- Nếu được PTC Technical Support hoặc một tài liệu tham khảo khuyến nghị
+Cần dọn dẹp các bộ nhớ đệm hệ thống sau:
+- Tomcat
+- Info*Engine
+- Bộ nhớ đệm Java
+- Các tệp tạm
+- Các tệp Internet tạm
+Thực hiện các bước sau để dọn dẹp các bộ nhớ đệm:
+1. Dừng các dịch vụ Windchill theo thứ tự sau:
+Lưu ý: Nếu đây là cụm (cluster) Windchill, hãy dừng dịch vụ trên tất cả các nút.
+  1. Windchill Directory Server
+  2. Apache
+  3. Windchill
+2. Xóa các thư mục sau:
+  1. <Windchill Home>\tomcat\instances.
+  2. <Windchill Home>\tasks\codebase\com\infoengine\compiledTasks.
+3. Thực hiện các bước sau để xóa bộ nhớ đệm Java:
+4. Chạy <Windchill Home>\Java\jre\bin\javacpl.exe.
+5. Nhấp Settings trong mục Temporary Internet Files.
+6. Trong Disk Space, nhấp Delete Files.
+7. Thực hiện các bước sau để xóa các tệp tạm của Windows:
+8. Nhấp Start > Run.
+9. Nhập %temp% rồi nhấp OK.
+10. Xóa nội dung của thư mục. Ví dụ: C:\Users\<User Name>\AppData\Local\Temp
+Thực hiện các bước sau để xóa các tệp tạm của trình duyệt:
+1. Nhấp Start > Run
+2. Nhập inetcpl.cpl rồi nhấp OK.
+3. Trong Browsing History, nhấp Delete.
+4. Chọn tất cả các hộp kiểm trừ Preserve Favorites website data rồi nhấp Delete.
+5. Chọn thẻ Content .
+6. Nhấp Clear SSL State.
+Thực hiện các bước sau để xóa sạch Principal Cache trong Windchill:
+1. Khởi động tất cả các dịch vụ Windchill.
+2. Đăng nhập Windchill với tư cách quản trị viên site.
+3. Truy cập Site > Utilities > Participant Administration.
+4. Nhấp menu Actions và chọn Purge Participant Cache.
+Lưu ý: Các tệp và thư mục bộ nhớ đệm đã xóa sẽ được Windchill hoặc Tomcat tạo lại khi cần.
+
+[29] Tối ưu hiệu năng WAN
+------------------------------------------------------------
+[Image]
+Trong một triển khai Windchill phân tán theo địa lý, bạn có thể cải thiện hiệu năng WAN (Wide Area Network - mạng diện rộng) bằng cách áp dụng các tùy chọn tối ưu hiệu năng sau:
+- Giảm thiểu độ trễ trung bình bằng cách rút ngắn khoảng cách giữa máy chủ chính và các site từ xa.
+- Áp dụng các khuyến nghị tinh chỉnh hiệu năng dành riêng cho WAN đối với máy chủ và máy khách Windchill.
+- Triển khai bộ tăng tốc WAN (WAN accelerator) tại máy chủ chính và các site từ xa để tăng tốc truyền dữ liệu qua mạng diện rộng và giảm tắc nghẽn mạng.
+- Sao chép (replicate) nội dung tới các máy chủ tệp Windchill tại các site từ xa để cải thiện hiệu năng tải xuống và tải lên nội dung.
+- Cải thiện hiệu năng mạng bằng cách tăng băng thông, giảm tắc nghẽn và giảm độ trễ.
+- Ưu tiên lưu lượng mạng để bảo đảm dữ liệu quan trọng nhất đi qua mạng nhanh nhất có thể.
+
+[30] Tăng tốc WAN (WAN Acceleration)
+------------------------------------------------------------
+[Image]
+Nhiều khách hàng có các sáng kiến cấp công ty nhằm triển khai bộ tăng tốc WAN cho các địa điểm từ xa. Các bộ tăng tốc WAN có thể cung cấp các chức năng khác nhau nên không phải tất cả đều tương đương nhau. PTC đã thử nghiệm cả sản phẩm của Riverbed và Cisco với kết quả rất tốt.
+Khuyến nghị của PTC là sử dụng máy chủ tệp từ xa cho mọi địa điểm thực hiện quản lý dữ liệu CAD.
+Việc bổ sung bộ tăng tốc WAN có thể cải thiện đáng kể thời gian phản hồi giữa các trang nhờ giảm tác động của WAN lên giao tiếp giữa máy khách và máy chủ. Các thử nghiệm của PTC xác nhận rằng khi có bộ tăng tốc WAN, mạng có độ trễ 400 ms cho thời gian phản hồi ứng dụng tương tự mạng có độ trễ 100 ms.
+Lưu ý: Bạn đạt hiệu năng tốt nhất khi cả bộ tăng tốc WAN và máy chủ tệp Windchill cùng hiện diện trong môi trường WAN.
+
+======================================================================
+MODULE: 2: Tổng quan về sao lưu và phục hồi
+======================================================================
+
+
+[32] Mục tiêu
+------------------------------------------------------------
+Kết thúc phần này, bạn sẽ có thể:
+- Thảo luận về sao lưu và phục hồi Windchill
+- Tìm hiểu các loại sao lưu
+- Thực hiện sao lưu nguội (cold backup)
+- Phục hồi từ bản sao lưu nguội
+- Thực hiện sao lưu nóng (hot backup)
+- Phục hồi từ bản sao lưu nóng
+
+[33] Tại sao sao lưu và phục hồi lại quan trọng?
+------------------------------------------------------------
+[Image]
+Mục đích của sao lưu là tạo một bản sao dữ liệu có thể phục hồi khi dữ liệu chính bị hỏng. Sự cố dữ liệu chính có thể do lỗi phần cứng hoặc phần mềm, hỏng dữ liệu, hoặc do con người gây ra, chẳng hạn tấn công độc hại (virus hoặc phần mềm độc hại) hay vô tình xóa dữ liệu. Các bản sao lưu cho phép khôi phục dữ liệu về một thời điểm trước đó để giúp doanh nghiệp phục hồi sau sự cố không lường trước.
+
+[34] Sao lưu và phục hồi Windchill
+------------------------------------------------------------
+[Image]
+Windchill lưu các loại dữ liệu khác nhau trong các kho chính (primary repository) riêng biệt. Các kho chính chứa dữ liệu gốc không thể tạo lại, vì vậy phải được đưa vào kế hoạch sao lưu. Siêu dữ liệu đối tượng (thuộc tính, quan hệ và thông tin phiên bản) được lưu trong cơ sở dữ liệu quan hệ. Dữ liệu người dùng, nhóm, tổ chức và cấu hình hệ thống được lưu trong máy chủ thư mục LDAP. Các đối tượng có tệp nội dung riêng (như tài liệu và đối tượng CAD) được lưu trong file vault hoặc dưới dạng Binary Large Object (BLOB) trong cơ sở dữ liệu quan hệ.
+Các kho chính bao gồm:
+- Máy chủ cơ sở dữ liệu
+- Máy chủ LDAP
+- File Vault
+- Các site từ xa
+  - Cache Vault
+  - Master Vault
+- Các tệp cài đặt và cấu hình phần mềm
+- Windchill archive
+Các kho phụ (secondary repository) chứa thông tin được xây dựng từ thông tin của kho chính.
+Các kho phụ có thể chứa:
+- Chỉ mục của công cụ tìm kiếm (Search Engine Indexes)
+- Tích hợp hệ thống doanh nghiệp (Enterprise System Integration) dùng TIBCO
+- Các site từ xa
+  - Replica Vault
+Việc có đưa các kho này vào kế hoạch sao lưu hay không phụ thuộc một phần vào việc thời gian cần để xây dựng lại chúng, thay vì phục hồi, có vượt quá giới hạn cho phép hay không. Ví dụ, giả sử một replica vault chứa hàng trăm gigabyte thông tin đã được truyền qua mạng diện rộng (WAN). Khi đó, việc sao chép lại kho này có thể mất nhiều giờ hoặc nhiều ngày so với việc phục hồi từ bản sao lưu.
+
+[35] Các loại sao lưu
+------------------------------------------------------------
+[Image]
+Để thảo luận và đánh giá chiến lược sao lưu và phục hồi, quản trị viên hệ thống phải hiểu các thuật ngữ thường dùng sau về các loại sao lưu:
+- Cold Backup (Sao lưu nguội) – Bản sao lưu được thực hiện khi máy chủ ở chế độ tắt và không có giao dịch nào diễn ra. Với Windchill, điều này nghĩa là máy chủ ứng dụng và máy chủ cơ sở dữ liệu đã dừng, đồng thời Windchill hay bất kỳ ứng dụng nào khác không sửa đổi máy chủ thư mục.
+- Hot Backup (Sao lưu nóng) – Bản sao lưu được thực hiện trong khi người dùng vẫn truy cập được máy chủ. Tùy mức độ tinh vi của chiến lược sao lưu, máy chủ có thể ở chế độ chỉ đọc hoặc đọc-ghi. Các hệ thống sao chép (replication) và chuyển đổi dự phòng (failover) là các phương pháp sao lưu nóng nâng cao.
+- Full Backup (Sao lưu đầy đủ) – Bản sao lưu hoàn chỉnh toàn bộ tập tệp chứa mọi thông tin gốc của máy chủ.
+- Incremental Backup (Sao lưu gia tăng) – Bản sao lưu một phần chứa mọi thay đổi trên máy chủ kể từ lần sao lưu trước. Bộ sao lưu này phải được kết hợp với các bản sao lưu khác để phục hồi toàn bộ máy chủ. Incremental Backup còn được gọi là Differential Backup.
+
+[36] Thực hiện sao lưu nguội (Cold Backup)
+------------------------------------------------------------
+[Image]
+Dạng sao lưu đơn giản và ổn định nhất là Cold Backup. Về cơ bản, cách này là đưa từng thành phần ngoại tuyến, sao lưu hệ thống tệp của từng thành phần, rồi đưa từng thành phần trở lại trực tuyến. Vì tất cả các thành phần đều đã tắt nên không có giao dịch nào đang xử lý trong khi sao lưu. Gần như không có khả năng xảy ra vấn đề đồng bộ giữa các ảnh sao lưu của các thành phần khác nhau.
+Cold backup đòi hỏi phải lên kế hoạch cho thời gian ngừng hệ thống. Vì ứng dụng Windchill sử dụng các thành phần nền tảng khác nên cần tắt nó trước để giảm thiểu khả năng các thao tác đang xử lý bị bỏ lại ở các trạng thái khác nhau trong các kho dữ liệu khác nhau.
+Sau đây là các bước rất cơ bản hoặc ở mức cao cho cold backup. Một kế hoạch sao lưu và phục hồi thực tế chi tiết hơn và thường tính đến các thành phần bổ sung như báo cáo hoặc tìm kiếm:
+- Dừng máy chủ web.
+- Dừng Windchill.
+- Dừng Oracle.
+- Dừng máy chủ LDAP.
+- Sao chép nội dung của các thư mục home và thư mục kho dữ liệu của các thành phần nền tảng sang vị trí sao lưu.
+- Windchill Home
+- Cơ sở dữ liệu
+- Máy chủ LDAP
+- Các thư mục lưu trữ của máy chủ tệp cục bộ và từ xa
+- Khởi động lại tất cả các dịch vụ.
+Lưu ý: Khi bạn thay đổi các tệp cấu hình Windchill, chẳng hạn các tệp properties, bạn phải sao lưu các tệp đó ngay lập tức.
+
+[37] Phục hồi từ bản sao lưu nguội
+------------------------------------------------------------
+[Image]
+Sau đây là các bước cơ bản hoặc ở mức cao để phục hồi từ cold backup. Một kế hoạch phục hồi thực tế chi tiết hơn và thường tính đến các thành phần bổ sung như báo cáo hoặc tìm kiếm:
+- Dừng máy chủ web (nếu đang chạy).
+- Dừng Windchill (nếu đang chạy).
+- Dừng Oracle (nếu đang chạy).
+- Dừng máy chủ LDAP (nếu đang chạy).
+- Sao chép các tệp sao lưu vào các thư mục phù hợp.
+- Khôi phục (Restore hoặc Recover) các thành phần cho phù hợp.
+- Khởi động lại hệ thống.
+Khi hệ thống đã được khôi phục về thời điểm cold backup, tất cả các kho dữ liệu sẽ ở cùng trạng thái như khi tắt. Do đó, chúng phải đồng bộ với nhau, và có thể bật hệ thống để người dùng bắt đầu sử dụng.
+
+[38] Thực hiện sao lưu nóng (Hot Backup)
+------------------------------------------------------------
+[Image]
+Mọi quy trình hot backup và khôi phục phải tính đến các thay đổi có thể xảy ra trong cơ sở dữ liệu quan hệ, cơ sở dữ liệu LDAP và các vault (ở mức tối thiểu) trong khi chính quá trình sao lưu đang chạy. Ngay cả khi người dùng bị ngăn đăng nhập vào hệ thống trong lúc sao lưu, các thao tác nền vẫn có thể thay đổi dữ liệu và gây khó khăn khi phục hồi.
+Sau đây là các bước rất cơ bản hoặc ở mức cao cho hot backup. Một kế hoạch sao lưu và phục hồi thực tế chi tiết hơn và thường tính đến các thành phần bổ sung như báo cáo hoặc tìm kiếm:
+1. Sao lưu các tệp cài đặt và cấu hình hệ thống Windchill, nếu cần. Bao gồm thư mục Windchill và thư mục của trình cài đặt giải pháp Windchill (Windchill solution installer). Trên hệ thống Windows, cũng sao lưu các tệp của solution installer trong thư mục [Install User Profile]/AppData/Roaming/PTC/Windchill. Solution installer dùng thư mục cập nhật này để tìm bản cài đặt Windchill. Nếu thiếu nó, bạn sẽ không thể cập nhật Windchill.
+2. Vô hiệu hóa các hàng đợi (queue) và bộ nhớ đệm nội dung cục bộ.
+Lưu ý: Bước này không bắt buộc, nhưng giúp giảm thiểu khả năng xảy ra vấn đề đồng bộ khi phục hồi.
+3. Sao lưu máy chủ LDAP bằng cách xuất cơ sở dữ liệu.
+4. Sao lưu cơ sở dữ liệu bằng kỹ thuật hot backup tiêu chuẩn của cơ sở dữ liệu.
+5. Sao lưu các vault cục bộ
+  1. Cache vault
+  2. Master vault
+  3. Replica vault, nếu có (tùy chọn)
+6. Sao lưu các vault từ xa
+  1. Cache vault
+  2. Master vault
+  3. Replica vault (tùy chọn)
+7. Khởi động lại các hàng đợi và bộ nhớ đệm nội dung cục bộ.
+
+[39] Tạm dừng các hàng đợi nền (Background Queues)
+------------------------------------------------------------
+[Image]
+Với một số site, có thể cần tạm dừng một phần hoặc toàn bộ việc xử lý hàng đợi trong khi sao lưu. Mục đích chính là giảm thiểu khả năng xảy ra vấn đề đồng bộ giữa các thành phần. Ví dụ, bảo đảm danh sách mục trong hàng đợi lập chỉ mục (index queue) đồng bộ với những gì công cụ tìm kiếm doanh nghiệp đã lập chỉ mục. Với các hàng đợi chỉ xử lý thông tin nằm hoàn toàn trong cơ sở dữ liệu quan hệ, việc khôi phục sẽ phục hồi các mục đồng bộ với dữ liệu.
+Có thể tạm dừng xử lý hàng đợi bằng Queue Manager trên trang Site Utilities.
+Có thể biên dịch một mã Java vào thư mục codebase/ext và dùng nó để tắt và khởi động có kịch bản các hàng đợi nền của Windchill. Tham khảo Windchill Backup and Recovery Execution Featuring NetApp Storage Solutions Technical Brief.
+
+[40] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1 [multi-select]: Thành phần nào sau đây là kho chính (primary repository) của Windchill?
+Chọn tất cả các đáp án đúng.
+   ( ) Máy chủ cơ sở dữ liệu (Database Server)
+   ( ) LDAP
+   ( ) Vault
+   ( ) ESI
+
+
+======================================================================
+MODULE: 3: Sao lưu và phục hồi cơ sở dữ liệu
+======================================================================
+
+
+[42] Mục tiêu
+------------------------------------------------------------
+Kết thúc phần này, bạn sẽ có thể:
+- Thảo luận về sao lưu và phục hồi Oracle
+- Tìm hiểu Oracle Enterprise Manager
+- Khảo sát chế độ archive log của Oracle (Oracle archive log mode)
+- Thảo luận về Oracle Flash Recovery Area
+- Sao lưu và khôi phục SQL Server
+
+[43] Sao lưu và phục hồi Oracle
+------------------------------------------------------------
+[Image]
+Cold backup của Oracle gồm việc tắt cơ sở dữ liệu và sao chép cơ sở dữ liệu, tệp điều khiển (control) và các tệp khác sang vị trí sao lưu. Hot backup gồm việc tạo một ảnh chụp (snapshot) hợp lệ của cơ sở dữ liệu trong khi nó đang chạy và người dùng vẫn truy cập được. Chụp ảnh hệ thống tệp khi ứng dụng đang chạy có thể không tạo ra bản sao lưu hợp lệ, vì thông tin “đang làm việc” trong bộ nhớ có thể không khớp chính xác với thông tin lưu trong các tệp dữ liệu.
+Nếu Oracle được cấu hình chạy ở chế độ Archive, các archive log nên được sao lưu và lý tưởng nhất là ghi trực tiếp lên nhiều thiết bị vật lý để chống lỗi phương tiện lưu trữ.
+
+[44] Oracle Enterprise Manager
+------------------------------------------------------------
+[Image]
+Bạn có thể dùng tiện ích Oracle Enterprise Manager để cấu hình quy trình sao lưu và phục hồi của hệ thống.
+Thẻ Availability trong Oracle Enterprise Manager hiển thị các liên kết cung cấp các chức năng kiểm soát luồng dữ liệu giữa hoặc ra ngoài các cơ sở dữ liệu Oracle. Bạn có thể tạo bản sao lưu gia tăng và đầy đủ, nhập/xuất cơ sở dữ liệu, và thực hiện phục hồi cơ sở dữ liệu.
+Với Enterprise Manager, bạn có thể dùng chiến lược sao lưu do Oracle đề xuất hoặc tự xây dựng chiến lược sao lưu với các tùy chọn tùy biến. Tùy chọn này sao lưu toàn bộ cơ sở dữ liệu. Cơ sở dữ liệu được sao lưu theo chu kỳ hằng ngày và hằng tuần.
+
+[45] Chế độ Oracle Archive Log (Archive Log Mode)
+------------------------------------------------------------
+[Image]
+Oracle ghi mọi hành động thực hiện trên dữ liệu trong cơ sở dữ liệu vào các redo log trước khi áp dụng lên dữ liệu. Khi khôi phục hệ thống, quản trị viên có thể khôi phục từ cold backup rồi áp dụng thông tin trong các redo log, về cơ bản như một kịch bản, để “tua tiến cơ sở dữ liệu” (roll the database forward) đến một thời điểm cụ thể.
+Tuy nhiên, các redo log bị giới hạn kích thước và Oracle sẽ ghi đè chúng khi mọi giao dịch mà chúng ghi lại đã hoàn tất (commit hoặc rollback). Theo mặc định, Oracle được cấu hình chạy ở chế độ Non-Archive, nghĩa là thông tin này bị mất.
+Để lưu giữ thông tin trong các redo log cũ, vốn cực kỳ quan trọng cho việc phục hồi hệ thống, có thể cấu hình Oracle chạy ở chế độ Archive. Chế độ này sẽ lưu trữ (archive) từng redo log trước khi nó được đánh dấu là có thể ghi đè và bảo đảm có bản ghi đầy đủ mọi hành động thực hiện trên dữ liệu kể từ lần sao lưu gần nhất.
+Bật Archive Mode đòi hỏi thêm dung lượng đĩa cho các redo log được sao lưu, nhưng việc có sẵn bản ghi giao dịch đầy đủ cho phép phục hồi vượt qua điểm cold backup gần nhất. Do đó, rất khuyến nghị cấu hình Oracle chạy ở chế độ Archive cho các hệ thống production.
+Truy vấn sau, phải được chạy bởi người dùng có đặc quyền “sysdba”, sẽ cho biết vị trí của các archive log Oracle:
+SQL> select destination from v$archive_dest;
+Lưu ý: Oracle Configuration Utility (Windchill OCU) cấu hình cơ sở dữ liệu với Archive Mode bị tắt.
+Bạn có thể dùng các archived redo log để:
+- Phục hồi hoàn toàn cơ sở dữ liệu
+- Cập nhật cơ sở dữ liệu standby
+- Lấy thông tin về lịch sử của cơ sở dữ liệu (dùng tiện ích LogMiner)
+Khi cơ sở dữ liệu chạy ở chế độ archive log, tiến trình ghi log (LGWR) không thể dùng lại và do đó không thể ghi đè một nhóm redo log cho đến khi nó được lưu trữ. Tiến trình nền ARCn tự động hóa các thao tác lưu trữ khi bật lưu trữ tự động.
+
+[46] Vùng phục hồi flash của Oracle (Flash Recovery Area)
+------------------------------------------------------------
+[Image]
+Tính năng Flash Recovery Area cho phép bạn thiết lập một vị trí trên đĩa để cơ sở dữ liệu có thể thay bạn tạo và quản lý các tệp liên quan đến sao lưu và phục hồi. Fast recovery area có thể chứa các tệp điều khiển, online redo log, archived redo log, flashback log và các bản sao lưu RMAN.
+Dùng flash recovery area giúp đơn giản hóa việc quản trị cơ sở dữ liệu liên tục bằng cách tự động đặt tên các tệp liên quan đến phục hồi, giữ lại chúng chừng nào còn cần cho các hoạt động khôi phục và phục hồi, và xóa chúng khi không còn cần để khôi phục cơ sở dữ liệu và cần không gian cho mục đích sao lưu và phục hồi khác.
+Việc quản trị sao lưu và phục hồi dài hạn của bạn có thể được đơn giản hóa rất nhiều khi dùng flash recovery area. Rất khuyến nghị sử dụng flash recovery area. Bạn nên thiết lập flash recovery area ngay từ các bước đầu tiên khi triển khai chiến lược sao lưu.
+Bạn bật fast recovery area bằng cách thiết lập hai tham số khởi tạo sau. Các tham số này cho phép bật fast recovery area mà không cần tắt và khởi động lại instance cơ sở dữ liệu:
+- DB_RECOVERY_FILE_DEST_SIZE – Là giới hạn đĩa, tức dung lượng đĩa mà flash recovery area được phép sử dụng. Kích thước tối thiểu của Flash Recovery Area ít nhất phải đủ lớn để chứa các archive log chưa được sao chép ra băng từ. Giá trị này không bao gồm một số loại chi phí đĩa phát sinh.
+- DB_RECOVERY_FILE_DEST – Là đích hợp lệ để tạo Flash Recovery Area. Đích có thể được định nghĩa là một thư mục trên hệ thống tệp.
+
+[47] Sao lưu và khôi phục SQL Server
+------------------------------------------------------------
+[Image]
+Nhìn chung, áp dụng các quy tắc sao lưu và phục hồi SQL Server tiêu chuẩn. Tuy nhiên, hãy lưu ý rằng chỉ sao lưu SQL Server là chưa đủ để sao lưu ứng dụng Windchill. Mọi quy trình sao lưu phải tính đến việc đồng bộ dữ liệu giữa tất cả các kho dữ liệu chính.
+Microsoft khuyến nghị dùng Full Recovery Module cho các cơ sở dữ liệu production. Mô hình này được cấu hình mặc định khi dùng SQL Server Configuration Utility (SCU) của Windchill để cấu hình cơ sở dữ liệu trong lúc cài đặt.
+Ưu điểm của Full Recovery Module là nó sao lưu các tệp transaction log, cho phép bạn khôi phục cơ sở dữ liệu về bất kỳ thời điểm nào nằm trong một bản sao lưu log (phục hồi theo thời điểm - point-in-time recovery). Bạn có thể dùng một chuỗi các bản sao lưu log để tua tiến cơ sở dữ liệu đến bất kỳ thời điểm nào nằm trong một trong các bản sao lưu log. Lưu ý rằng để giảm thời gian khôi phục, bạn có thể bổ sung cho mỗi bản sao lưu đầy đủ một chuỗi các bản sao lưu vi phân (differential) của cùng dữ liệu.
+Slide minh họa chiến lược sao lưu dễ nhất theo mô hình full recovery. Trong slide, đã thực hiện một bản sao lưu cơ sở dữ liệu đầy đủ, Db_1, và hai bản sao lưu log định kỳ, Log_1 và Log_2. Một thời gian sau bản sao lưu log Log_2, xảy ra mất dữ liệu trong cơ sở dữ liệu. Trước khi khôi phục ba bản sao lưu này, quản trị viên cơ sở dữ liệu phải sao lưu active log (phần đuôi của log - tail of the log). Sau đó quản trị viên khôi phục Db_1, Log_1 và Log_2 mà không phục hồi (recover) cơ sở dữ liệu. Tiếp theo, quản trị viên khôi phục và phục hồi bản sao lưu tail-log (Tail). Thao tác này phục hồi cơ sở dữ liệu đến thời điểm xảy ra sự cố, khôi phục toàn bộ dữ liệu.
+
+======================================================================
+MODULE: 4: Sao lưu và phục hồi Vault
+======================================================================
+
+
+[49] Mục tiêu
+------------------------------------------------------------
+Một Windchill file vault dùng một hoặc nhiều thư mục của hệ điều hành để lưu các tệp nội dung. Mỗi thư mục không có thư mục con. Các tệp nội dung được đổi tên thành tên băm (hash) và được liên kết với tên gốc thông qua cơ sở dữ liệu quan hệ. Có thể có nhiều file vault trên hệ thống được tổ chức logic bằng công cụ Vault Configuration trong tiện ích File Server Administrator hoặc External Storage Administrator.
+Kết thúc phần này, bạn sẽ có thể:
+- Thảo luận về các phương pháp sao lưu vault
+- Tìm hiểu các thực hành tốt nhất khi sao lưu vault
+
+[50] Các phương pháp sao lưu Vault
+------------------------------------------------------------
+[Image]
+Để sao lưu các vault (chính hoặc replica) trên máy chủ tệp, nội dung của các thư mục mà máy chủ tệp sử dụng phải được sao chép sang vị trí sao lưu. Về cơ bản có hai cách sao lưu các tệp vault:
+- Thủ công (Manual) – Tên tệp được đánh số tuần tự và nội dung không bao giờ bị sửa đổi sau khi tải lên; do đó việc thiết lập chiến lược sao lưu gia tăng rất đơn giản.
+- Tự động (Automatic) – Cách hiệu quả nhất để giảm thiểu mất dữ liệu cho một vault là đồng bộ (hoặc “phản chiếu” - mirror) nội dung vault với một thiết bị thứ cấp có thể sẵn sàng ngay lập tức để chuyển đổi dự phòng (failover) khi cần. Vault có thể được đồng bộ với thiết bị lưu trữ khác thông qua một số công cụ tiêu chuẩn như UNISON, RSYNC và sao chép SAN bất đồng bộ. Trong trường hợp thiết bị chính gặp lỗi phương tiện lưu trữ, có thể chuyển các điểm gắn (mount) sang thiết bị thứ cấp với ít hoặc không mất dữ liệu.
+Mặc dù Windchill có thể được cấu hình để gắn song song cả hai thiết bị, cấu hình này chưa được kiểm thử và không được khuyến nghị. Để tránh các phức tạp về ghi, đọc và khóa tệp, PTC khuyến nghị Windchill chỉ duy trì quyền truy cập trực tiếp vào một trong các thiết bị trong môi trường đồng bộ.
+
+[51] Nhân bản (Mirror) Local Cache Vault
+------------------------------------------------------------
+[Image]
+Khi bạn định nghĩa các điểm gắn (mount) liên kết máy chủ và thư mục trên site File Server chứa local cache vault, bạn có thể tạo bản sao lưu để bảo vệ khỏi mất dữ liệu. Bạn có thể liên kết mỗi thư mục local cache vault có thể ghi với một vị trí lưu trữ sao lưu phản chiếu nó bằng cách chỉ định các đường dẫn mount cho thư mục và vị trí lưu trữ sao lưu trong cùng một mục. Nếu xảy ra mất dữ liệu trong một thư mục có thể đọc, bạn có thể sao chép dữ liệu từ vị trí lưu trữ sao lưu sang thư mục đó.
+Khi phản chiếu (mirror) một local cache vault, bạn chỉ định hai đường dẫn, ngăn cách bằng dấu chấm phẩy, tới các thư mục khác nhau trong trường Path. Vị trí lưu trữ được chỉ định bởi đường dẫn thứ nhất là thư mục được ghi và đọc trong điều kiện bình thường. Vị trí lưu trữ được xác định bởi đường dẫn thứ hai được dùng để phản chiếu nội dung.
+Bạn có thể lập lịch sao chép nội dung từ local cache vault sang main vault. Nếu không lập lịch, dữ liệu được sao chép sang site chính khi có yêu cầu dữ liệu gửi đến site chính.
+
+[52] Xây dựng lại các Replica Vault
+------------------------------------------------------------
+[Image]
+Replica vault thường không được sao lưu. Tuy nhiên, hoạt động này nên được thực hiện khi hệ thống ở mức hoạt động thấp nhất. Dùng tiện ích Vault Configuration của File Server Administration để đặt lại việc sao chép (replication) cho các replica vault được chọn.
+
+[53] Các thực hành tốt nhất về sao lưu và phục hồi Vault
+------------------------------------------------------------
+[Image]
+Là quản trị viên, bạn phải hết sức cẩn thận khi thực hiện sao lưu để có thể phục hồi dữ liệu thành công từ đó. Sau đây là các thực hành tốt nhất cho việc sao lưu vault:
+- Xác định thông tin gắn (mount) của vault.
+- Khi một đối tượng bị xóa trong Windchill, tệp vault vẫn còn trong thư mục của hệ điều hành dù tham chiếu cơ sở dữ liệu của nó đã bị gỡ. Quản trị viên nên thường xuyên dùng lệnh Remove unreferenced file trong công cụ Vault Configuration để dọn dẹp các tệp cũ. Tùy thời điểm lệnh được chạy lần cuối, có thể có các tệp thừa trong vault khi thực hiện các hoạt động sao lưu và phục hồi.
+- Trong khi phục hồi, các tệp thừa nên được di chuyển chứ không xóa, để có thể xác nhận nguồn gốc của chúng trước khi xóa vĩnh viễn. Có thể dùng tiện ích WContentVerify để kiểm tra nội dung đúng của các vault.
+- Vault được đặt ở chế độ chỉ đọc (read only) trong khi sao lưu.
+
+[54] Tạo thông tin sao lưu Vault
+------------------------------------------------------------
+[Image]
+File Server Administrator cho phép bạn tạo thông tin xác định mọi thông tin gắn (mount) của vault. Thông tin được lưu trong tệp MountInfo.log trong thư mục logs của Windchill. Sau khi xác định các thư mục vault vật lý và vị trí của chúng, bạn có thể thực hiện sao lưu hệ thống tệp đơn giản.
+Content cache vault có thể chứa các tệp tải lên cục bộ chưa được sao chép sang máy chủ chính. Hãy xác định vị trí thư mục vật lý của content cache rồi sao lưu nó. Bảo đảm vault được đặt ở chế độ chỉ đọc trong khi sao lưu.
+Bạn cũng có thể chạy tiện ích dòng lệnh CCS_BackupFilesList để tạo danh sách các tệp cần sao chép sang máy chủ chính. Dùng cú pháp sau để chạy lệnh:
+windchill -cp <path to codebase> wt.fv.uploadtocache.CCS_BackupFilesList
+Thông tin được lưu trong tệp log sau thuộc thư mục logs của Windchill:
+<Windchill>\logs\ccs_backup_<timestamp>.log
+
+[55] Công cụ WContentVerify
+------------------------------------------------------------
+[Image]
+WContentVerify, một công cụ ứng dụng Java dòng lệnh, có thể được dùng để xác minh rằng thông tin trong các vault nhất quán với siêu dữ liệu trong cơ sở dữ liệu.
+Ví dụ, công cụ kiểm tra những điều sau:
+- Thiếu thư mục vault.
+- Siêu dữ liệu hợp lệ trong cơ sở dữ liệu tham chiếu đến nội dung không tồn tại trong vault.
+- Kích thước tệp thực tế không khớp với kích thước tệp kỳ vọng (theo siêu dữ liệu trong cơ sở dữ liệu).
+Có thể chạy công cụ WContentVerify bằng cách thực thi lệnh Windchill wt.fv.tools.WContentVerify từ Windchill shell.
+Kết quả của công cụ ở định dạng XML, và công cụ có thể được cấu hình để gửi kết quả đến một hoặc nhiều người nhận qua email, ngoài việc ghi kết quả ra dòng lệnh. Kết quả chứa chi tiết về đối tượng nghiệp vụ (business object) liên quan đến các tệp nội dung bị thiếu hoặc hỏng.
+Để hiển thị tất cả các tùy chọn có sẵn, hãy chạy lệnh với cờ –usage.
+
+[56] Bài tập 5: Xác định thông tin gắn kết Vault
+------------------------------------------------------------
+Trong bài thực hành này, bạn đóng vai quản trị viên hệ thống và xác minh các thông tin vault sau trước khi sao lưu:
+- Thông tin gắn (mount)
+- Dữ liệu vault nhất quán với siêu dữ liệu
+Bạn cũng nghiên cứu và giải quyết một sự cố về vault.
+Điều kiện ban đầu: bảo đảm tất cả các dịch vụ Windchill đã được khởi động.
+[Image]
+Nhiệm vụ 1: Xác định thông tin gắn (mount) của vault
+1. Xác minh Windchill đang chạy.
+2. Đăng nhập với tư cách quản trị viên site Windchill (wcadmin/wcadmin).
+3. Đi tới Site > Utilities > File Server Administration.
+4. Nhấp liên kết Vault Configuration .
+5. Chọn Sites > main > Main Vaults > vault002 trong bảng bên trái.
+6. Nhấp File trên thanh menu, rồi chọn tùy chọn Generate Backup Info .
+Tệp Mountinfo.log được tạo trong thư mục log của Windchill.
+7. Mở D:\ptc\Windchill_13.1\Windchill\logs\Mountinfo.log bằng Notepad++. Tệp này chứa danh sách tất cả các thư mục vật lý chứa tệp nội dung của vault002.
+[Image]
+Nhiệm vụ 2: Xác minh nội dung vault
+1. Khởi chạy Windchill Shell.
+2. Nhập lệnh windchill wt.fv.tools.WContentVerify rồi nhấn Enter.
+Tệp ContentCheck_XXXX_XXXX.xml được tạo trong thư mục log của Windchill.
+3. Trong cửa sổ xác thực, đăng nhập bằng wcadmin/wcadmin.
+4. Mở D:\ptc\Windchill_13.1\Windchill\logs\ContentCheck_XXXX_XXXX.xml bằng Notepad++.
+5. Xem xét log. Lưu ý rằng vault002 có một tệp bị lệch kích thước.
+6. Tìm thẻ <Document> có <name>housing_front_220_ct.prt</name>.
+7. Lưu ý các chi tiết của tài liệu bị ảnh hưởng:
+  - Đó là một EPMDocument.
+  - Tên là housing_front_220_ct.prt.
+  - Phiên bản là B.1.
+  - Được sửa đổi lần cuối bởi Mike Jones.
+8. Lưu ý các chi tiết của tệp nội dung:
+  - Nó nằm trong vault002.
+  - Tên tệp là 000000000017e4
+  - Nó nằm trong D:\ExtStorage\folder002_Folder1
+  - Có một bản sao của nó, dưới dạng BLOB, trong bảng StreamData của cơ sở dữ liệu Windchill.
+Trong bài thực hành này, bạn đã:
+- Xác định các vị trí gắn (mount) của vault và tạo thông tin sao lưu
+- Xác minh rằng nội dung vault khớp với siêu dữ liệu Windchill
+- Xem xét kết quả xác minh nội dung và điều tra một trường hợp lệch kích thước tệp
+- Xác định vị trí các tệp vault bị ảnh hưởng và xem xét chi tiết lưu trữ cũng như thông tin tài liệu liên quan
+Liên kết hữu ích
+- Nhờ PTC Community trợ giúp.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[57] Chế độ chỉ đọc (Read Only Mode) cho Vault
+------------------------------------------------------------
+[Image]
+Có thể đặt máy chủ tệp ở chế độ chỉ đọc. Điều này hữu ích nếu bạn lo ngại về xung đột truy cập tệp đồng thời giữa Windchill và công cụ sao lưu; tuy nhiên, có thể không cần thiết tùy theo cấu hình của bạn. Để đặt vault ở chế độ chỉ đọc, hãy truy cập tiện ích Vault Configuration, chọn vault, chọn Object > Update, chọn hộp kiểm Read Only, rồi nhấp OK.
+Đặt local vault ở chế độ Read Only khiến nội dung, vốn sẽ được lưu vào vault, được lưu dưới dạng BLOB. Các mục nội dung này có thể được đẩy ra vault sau khi sao lưu hoàn tất bằng cách đặt vault trở lại chế độ bình thường và chạy thao tác đưa vào vault lại (revaulting).
+Không nhất thiết phải để vault ở chế độ Read Only trong suốt thời gian sao lưu cơ sở dữ liệu để bảo đảm bản sao lưu hệ thống nhất quán. Làm vậy khiến toàn bộ nội dung được ghi vào các redo log (ví dụ, Oracle) trong khi sao lưu cơ sở dữ liệu, ảnh hưởng đến thời gian phục hồi hệ thống.
+Đặt remote cache hoặc master vault ở chế độ Read Only khiến nội dung được tải lên trực tiếp site chính (master) thay vì tải lên replica. Các mục nội dung này có thể được sao chép lại (re-replicate) sau khi sao lưu hoàn tất. Tuy nhiên, nên chạy một tác vụ sao chép (replication job) sau khi sao lưu hoàn tất để bảo đảm toàn bộ nội dung phù hợp có sẵn trên máy chủ tệp từ xa.
+Lưu ý: Nếu một tác vụ sao chép đang chạy khi vault được đặt ở chế độ Read Only, tác vụ sẽ thất bại và cố chạy lại sau.
+
+[58] Kiểm tra kiến thức  (QUIZ)
+------------------------------------------------------------
+Q1: Đúng hay sai? Tiện ích WContentVerify có thể được dùng để xác minh rằng thông tin của các vault nhất quán với siêu dữ liệu trong cơ sở dữ liệu.
+   ( ) Đúng
+   ( ) Sai
+
+
+======================================================================
+MODULE: 5: Sao lưu và khôi phục dữ liệu LDAP
+======================================================================
+
+
+[60] Mục tiêu
+------------------------------------------------------------
+Kết thúc phần này, bạn sẽ có thể:
+- Sao lưu và khôi phục dữ liệu LDAP bằng tiện ích dòng lệnh
+- Sao lưu và khôi phục dữ liệu LDAP bằng Control Panel
+- Sao lưu và khôi phục dữ liệu LDAP bằng tùy chọn Import và Export
+*Mô-đun này chỉ mang tính minh họa. Xem lưu ý.
+Lưu ý
+Mô-đun này chỉ mang tính minh họa. Vì Windchill Directory Server không còn được đóng gói kèm Windchill, máy ảo (VM) dùng một máy chủ LDAP tên là OpenDJ. Nó rất giống Windchill Directory Server, do đó nhiều thao tác tương tự vẫn hoạt động. Tuy nhiên, mỗi triển khai tự chịu trách nhiệm lựa chọn, triển khai và hiểu rõ hệ quả của máy chủ LDAP mà mình chọn.
+
+[61] Tổng quan về máy chủ LDAP
+------------------------------------------------------------
+Dữ liệu lưu trong máy chủ LDAP rất quan trọng đối với hoạt động thành công của Windchill. Mọi dữ liệu, kể cả dữ liệu máy chủ LDAP, đều có nguy cơ bị mất do hỏng đĩa, vô tình xóa hoặc sửa đổi, lỗi bảo mật, lỗi phần mềm hoặc các nguyên nhân khác. PTC khuyến nghị sao lưu dữ liệu thư mục thường xuyên và sau các sự kiện quan trọng như cài đặt mới hoặc nâng cấp.
+Máy chủ LDAP tổ chức dữ liệu thành các backend. Cần sao lưu các backend sau:
+- config
+- schema
+- tasks
+- userRoot
+Các backend config, schema và tasks là kho dữ liệu quản trị, còn userRoot đại diện cho kho dữ liệu Windchill. Để đầy đủ, hãy sao lưu tất cả các backend, nhưng userRoot là quan trọng nhất.
+Windchill cung cấp ba cách để sao lưu dữ liệu thư mục LDAP:
+1. Dùng tiện ích dòng lệnh
+2. Dùng Control panel
+3. Dùng tùy chọn Import và Export
+Chúng ta hãy thảo luận chi tiết các cách này.
+
+[62] Sao lưu dữ liệu LDAP bằng lệnh Backup
+------------------------------------------------------------
+[Image]
+Máy chủ LDAP cung cấp tiện ích dòng lệnh hiệu quả và lệnh backup để sao lưu cơ sở dữ liệu. Lệnh backup có thể chạy ngay hoặc được lập lịch như một tác vụ.
+Với các lệnh Backup, bạn chỉ định backend cần sao lưu hoặc sao lưu tất cả các backend. Mặc dù userRoot là backend quan trọng nhất, PTC khuyến nghị sao lưu tất cả các backend.
+Lệnh Backup nằm trong thư mục sau:
+D:\ptc\Windchill\WindchillDS\bat
+Để thực hiện sao lưu đầy đủ tất cả các backend của máy chủ LDAP, hãy chạy lệnh sau:
+backup --backupAll --compress –-backupDirectory D:\backups\WindchillDS
+Để thực hiện sao lưu gia tăng tất cả các backend của máy chủ LDAP, hãy chạy lệnh sau:
+backup –-incremental --backupAll –compress --backupDirectory D:\backups\WindchillDS
+Tiện ích backup ghi bản sao lưu vào thư mục được chỉ định và tạo tệp backup.info cung cấp chi tiết về bản sao lưu.
+
+[63] Khôi phục dữ liệu LDAP bằng lệnh Restore
+------------------------------------------------------------
+[Image]
+Bạn có thể khôi phục dữ liệu bằng tiện ích restore. Tiện ích restore cho phép bạn khôi phục chỉ một backend mỗi lần. Phải dừng máy chủ thư mục trước khi khôi phục, trừ khi bạn đang lập lịch một tác vụ khôi phục.
+- Dừng máy chủ nếu nó đang chạy.
+- Tùy chọn, hiển thị thông tin sao lưu bằng cách chạy lệnh restore với tùy chọn --listBackups.
+- Khôi phục backend.
+- Lặp lại việc khôi phục cho các backend khác, như config, schema và tasks.
+Để khôi phục từ các bản sao lưu gia tăng, hãy thực hiện các bước sau:
+- Khôi phục bản sao lưu đầy đủ gần nhất trên hệ thống bằng lệnh restore. Mỗi backend phải được khôi phục riêng.
+- Khôi phục từng bản sao lưu gia tăng bằng lệnh restore, bắt đầu từ bản sao lưu đầy đủ gần nhất.
+
+[64] Sao lưu LDAP bằng Control Panel
+------------------------------------------------------------
+[Image]
+Các bước sau giải thích cách sao lưu dữ liệu thư mục LDAP bằng control panel của máy chủ thư mục.
+- Khởi động control panel của máy chủ LDAP.
+- Chọn và mở rộng nút Directory Data.
+- Chọn Backup.
+- Chỉ định các tham số sao lưu. Dùng các tham số mặc định cho bản sao lưu đầy đủ.
+PTC khuyến nghị mỗi site định nghĩa một quy trình sao lưu chính thức về tần suất tạo bản sao lưu, loại sao lưu cần tạo, chẳng hạn đầy đủ hay gia tăng, và vị trí lưu trữ các bản sao lưu.
+
+[65] Bài tập 6: Sao lưu dữ liệu thư mục LDAP
+------------------------------------------------------------
+Trong bài thực hành này, bạn đóng vai quản trị viên hệ thống và sao lưu dữ liệu LDAP bằng giao diện control panel.
+Bảo đảm tất cả các dịch vụ Windchill đã được khởi động trước khi bắt đầu bài thực hành.
+[Image]
+Nhiệm vụ 1: Dùng Control Panel để tạo bản sao lưu
+1. Trong Windows File Explorer, nhập D:\ptc\Windchill_13.1\WindchillDS\bat vào thanh vị trí.
+2. Nhấp đúp tệp control-panel.bat để khởi động Windchill Directory Server Control Panel.
+Bạn có thể dùng ứng dụng khác để truy cập máy chủ thư mục. Bất kỳ trình duyệt LDAP v3 tiêu chuẩn nào cũng nên hoạt động.
+3. Trong trường Bind DN, nhập cn=Manager.
+4. Trong trường Password, nhập admin rồi nhấp OK.
+Đây là thông tin xác thực quản trị của máy chủ thư mục dùng cho đào tạo.
+5. Trong ngăn điều hướng bên trái của OpenDJ Server Control Panel, chọn lệnh Backup .
+6. Chọn hộp kiểm All Backends để sao lưu tất cả các thư mục backend; theo mặc định, chỉ backend userRoot được sao lưu.
+7. Trong phần Backup Type, bảo đảm tùy chọn Full Backup được chọn.
+8. Xác minh Backup Path mặc định là D:\ptc\Windchill_13.1\WindchillDS\bak.
+9. Xác minh rằng Options của sao lưu được đặt là Launch now.
+10. Trong Control Panel, nhấp OK để bắt đầu quá trình Backup.
+11. Chờ sao lưu hoàn tất.
+12. Tùy chọn, mở rộng Details để xem log của việc xuất và cú pháp để chạy bản sao lưu này từ dòng lệnh.
+13. Nhấp Close trong cửa sổ xác nhận.
+[Image]
+Nhiệm vụ 2: Xác minh tệp sao lưu
+1. Trong Windows File Explorer, nhập D:\ptc\Windchill_13.1\WindchillDS\bak vào thanh địa chỉ.
+2. Xác minh các thư mục sao lưu backend schema, tasks và userRoot đã được tạo.
+3. Nhấp đúp thư mục backend userRoot và xác minh tệp backup-userRoot-XXXX đã được tạo.
+Trong bài thực hành này, bạn đã:
+- Tạo bản sao lưu đầy đủ dữ liệu Windchill Directory Server bằng OpenDJ Control Panel
+- Cấu hình các thiết lập sao lưu cho tất cả các backend LDAP và thực hiện quá trình sao lưu
+- Xác minh rằng các thư mục và tệp sao lưu đã được tạo thành công
+- Xác nhận bản sao lưu backend userRoot sẵn sàng cho mục đích phục hồi
+Liên kết hữu ích
+- Nhờ PTC Community trợ giúp.
+- Xem video minh họa bài thực hành này (bằng tiếng Anh).
+[Video]
+
+[66] Khôi phục LDAP bằng Control Panel
+------------------------------------------------------------
+[Image]
+Các bước sau giải thích cách khôi phục dữ liệu thư mục LDAP bằng control panel.
+1. Khởi động control panel của máy chủ LDAP.
+2. Chọn và mở rộng nút Directory Data .
+3. Chọn Restore.
+4. Chỉ định các bản sao lưu bạn muốn khôi phục. Bạn có thể chọn một bản sao lưu từ danh sách các bản sao lưu có sẵn hoặc duyệt để tìm một bản sao lưu.
+Lưu ý: Tùy chọn Verify Backup bảo đảm tính toàn vẹn của bản sao lưu được chỉ định nhưng không phải là quy trình bắt buộc. Nếu bạn quyết định xác minh bản sao lưu trước khi khôi phục, quá trình có thể mất một lúc.
+
+[67] Xuất dữ liệu LDAP
+------------------------------------------------------------
+[Image]
+Để sao lưu dài hạn, PTC cũng khuyến nghị thực hiện xuất LDIF định kỳ. LDIF là định dạng văn bản độc lập phiên bản, trong khi bản sao lưu của máy chủ LDAP ở dạng nhị phân và phụ thuộc phiên bản.
+1. Mở control panel của máy chủ LDAP.
+2. Chọn và mở rộng nút Directory Data .
+3. Chọn Export LDIF.
+4. Chỉ định tệp LDIF cần xuất và chọn một số tùy chọn xuất, nếu cần.
+5. Nhấp OK để hoàn tất thao tác xuất.
+Lưu ý: Bạn cũng có thể dùng lệnh export-ldif để xuất dữ liệu từ máy chủ thư mục.
+
+[68] Nhập dữ liệu LDAP
+------------------------------------------------------------
+[Image]
+Các bước sau giải thích cách dùng control panel của máy chủ LDAP để nhập các mục từ một tệp LDIF.
+1. Mở control panel của máy chủ LDAP.
+2. Chọn và mở rộng nút Directory Data.
+3. Chọn Import LDIF.
+4. Nhập giá trị vào các trường để chỉ định tệp LDIF và các tùy chọn nhập.
+5. Nhấp OK để hoàn tất thao tác nhập.
+Bạn cũng có thể dùng lệnh import-ldif để nhập dữ liệu vào máy chủ thư mục. Bạn có thể nhập dữ liệu LDAP từ một tệp LDIF.
+
+======================================================================
+MODULE: Kết luận
+======================================================================
+
+
+[70] Tóm tắt
+------------------------------------------------------------
+Chúc mừng bạn đã hoàn thành khóa học Windchill: Create Backups and Tuning!
+Bạn đã xác định và tinh chỉnh thành công các tham số hiệu năng hệ thống Windchill, đồng thời tìm hiểu các chiến lược sao lưu và phục hồi hiệu quả cho nhiều thành phần máy chủ. Khóa học đã trang bị cho bạn các kỹ năng thực tế cần thiết để duy trì hiệu năng hệ thống tối ưu và bảo đảm tính toàn vẹn dữ liệu.
+Trong suốt khóa học, bạn đã có được một số kỹ năng và hiểu biết chính:
+- Tune Windchill Server: Cấu hình kích thước heap, kích thước bộ nhớ đệm và tối ưu hóa thu gom rác Java (Java garbage collection).
+- Backup Strategies: Hiểu các phương pháp sao lưu nguội và nóng cùng cách triển khai chúng.
+- LDAP Data Management: Thực hiện sao lưu và khôi phục dữ liệu LDAP bằng dòng lệnh và control panel.
+- Performance Monitoring: Thu thập Java thread dump và phân tích các chỉ số hiệu năng hệ thống.
+- Utilize Windchill Configuration Assistant: Điều chỉnh cấp phát bộ nhớ và kích thước bộ nhớ đệm để cải thiện hiệu năng.
+Cảm ơn sự tận tâm và nỗ lực của bạn trong việc hoàn thành khóa học. Việc làm chủ các kỹ năng thiết yếu này sẽ nâng cao đáng kể năng lực của bạn với tư cách Quản trị viên hệ thống Windchill.
+[Image]

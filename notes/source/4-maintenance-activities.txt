@@ -1,0 +1,992 @@
+# Windchill: Understand Maintenance Activities (course 199)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Understand Maintenance Activities
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview Identify the daily, weekly, and monthly activities essential for regular Windchill administration. In addition, identify the tools and methods required to perform these activities. Intended audience This course is for Windchill System Administrators who are interested in or need guidance on Windchill tuning and backup procedures. | Course prerequisites Participants should have: - Windchill: Overview Course competencies - System Monitoring Overview - Daily System Monitoring Tasks - Weekly System Monitoring Tasks - Monthly System Monitoring Tasks
+Translation Notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+[3] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab tab and follow the steps to provision your VM.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient desktop icon to start Windchill. The Windchill Client command window will open.
+Please wait while Windchill starts. After around ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+Additional information
+- The Windchill link in the Chrome bookmarks bar goes to a landing page where you can sign in to Windchill.
+- The Windchill Client is not an official PTC product. It exists only in PTC University VMs.
+- The Windchill Client is a batch script that waits for Windchill to be ready for client connections, then opens Google Chrome.
+- Google Chrome is the Windchill client we use in this class; however, Firefox and Edge are available in the VM and may be used.
+- If you want to sign in as more than one Windchill user at the same time, you may:
+  - Use a separate browser, such as Firefox or Edge. Different browsers may be signed in as different users.
+  - Use an incognito window in Chrome or a private window in Firefox or Edge. An incognito or private window may be signed in as a different user than the main window.
+
+======================================================================
+MODULE: 1: System Monitoring Overview
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Discuss system challenges
+- Describe solutions to system challenges
+- Explore monitoring frequency
+
+[6] System Challenges
+------------------------------------------------------------
+[Image]
+Most companies currently rely on software applications to manage their day-to-day activities and store their intellectual data. It becomes an administrator’s responsibility to maintain their application systems to get the maximum efficiency out of them.
+In the context of the Windchill application, Windchill deployment is a complex system with multiple components and data repositories distributed across several physical locations, operating in hybrid setups that mix on-premise servers and cloud-based solutions. Like with any other enterprise application, it is essential to do regular system monitoring, proper configuring, maintain reports and alerts, monitor hardware health, and manage licensing.
+Neglecting these can lead to unexpected system outages, data loss, and productivity loss. All of these have a negative impact on user experience, and the root cause of a problem can be difficult to determine due to the abundance of complex data available.
+
+[7] Solution: Configure notification settings
+------------------------------------------------------------
+[Image]
+An important step in any Windchill production deployment is to configure notification alerts for administrators within the various system components to overcome these system challenges. This makes it easier for the administrator to monitor the system passively using email and remotely using an email client on any mobile device. Notifications are sent automatically whenever the Windchill system components are running and shut down for any reason.
+The Java Virtual Machine (JVM) components of Windchill are pre-programmed with both error-based notification alerts and performance-based threshold alerts. To have these alerts sent to administrator email accounts, populate the JMX-Administrators email list. If the Windchill host system (localhost) is not configured as a mail server, you will need to configure the mail (SMTP) server hostname for JMX notifications to be sent successfully. The JMX notifications use the value specified by the wt.mail.mailhost property in codebase/wt.properties by default. For more information, search for "Setting Up Your JMX Environment" in the Windchill Help Center or the Windchill Specialized Administration Guide.
+Both Oracle and Microsoft SQL Server have built-in notification mechanisms that the database administrator should configure. In Oracle, notifications are configured within the Oracle Enterprise Manager utility. Sign in as any "sysdba" level user and define the SMTP server and email address.
+The SQL Server Management Studio (SSMS) also has configurable alerts that notify the administrator of issues using email/pager. You must configure Database Mail and Operators to use this feature.
+The Windchill Directory Server is no longer bundled with Windchill. Now, any V3-compliant third-party LDAP server is required.
+
+[8] Solution: Monitor and Maintenance activities
+------------------------------------------------------------
+[Image]
+- Perform monitoring and maintenance activities at regularly scheduled intervals.
+- Use different tools and methods to monitor the key parameters.
+Although the Windchill application components have a built-in automatic alert mechanism for monitoring threshold violations, using alerts for monitoring does not cover all possible problems that can occur in a Windchill system. For example, a nonresponsive or hanging system component may not always generate an error. Therefore, some manual or proactive monitoring activities are recommended for troubleshooting system issues.
+PTC recommends an essential guideline for Windchill administration. It consists of many tasks and checks that should be performed at regularly scheduled intervals.
+Regular PLM system maintenance and proactive monitoring of your Windchill PLM system can greatly contribute to your Windchill system's ongoing health, performance, and availability. Since maintenance activities include backups, this also assures data integrity over time. Performing regular maintenance also promotes faster troubleshooting if an error occurs.
+You can use different tools and methods to monitor the key parameters of each activity.
+
+[9] Frequency of Monitoring
+------------------------------------------------------------
+[Image]
+For Windchill administration, monitoring and maintenance activities are reviewed on a daily, weekly, and monthly basis. The frequency of reviews depends on the nature of the organization and the environment in which it is deployed.
+Let us discuss each in detail.
+
+[10] Exercise 1: Sign in to Windchill on your Virtual Machine
+------------------------------------------------------------
+[Image: image]
+Task 1: Sign in to Windchill as the Windchill Site Administrator
+1. Click the Sign In button.
+
+The user pictures are provided as a convenience when signing in as one of those users. However, you may always click Sign In, then sign in manually with the username and password of the user. The username is usually the first initial and last name of the user, such as achen for Anna Chen. All users have the password ptc except for the following special users:
+  - The Windchill site administrator has the username wcadmin and the password wcadmin.
+  - The organization administrator for the PTC Outdoors organization has the username orgadmin and the password orgadmin.
+2. Sign in with the username wcadmin and the password wcadmin.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+======================================================================
+MODULE: 2: Daily System Monitoring Tasks
+======================================================================
+
+
+[12] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Describe a checklist of daily administrative tasks.
+- Perform and Verify Scheduled System backup.
+- Monitor System Health Using Key performance indicators.
+- Monitor System Health Using Dashboards.
+- Describe the Server Status page.
+- Operate the System tools.
+- Discuss the Windchill Performance Advisor.
+- Explore queue monitoring.
+- Monitor file vaults.
+- Review logs.
+
+[13] Daily Administrative Tasks
+------------------------------------------------------------
+[Image]
+The following checklist of maintenance activities is an essential part of your daily Windchill administration:
+- Perform and verify scheduled system backup
+- Monitor system health
+- Monitor system availability
+- Monitor queues
+- Monitor file vaults status
+- Monitor CPU and memory usage
+- Check system logs
+- Check database schema statistics
+- Monitor network health
+- Review PTC Technical Support subscription emails
+
+[14] Perform and Verify Scheduled System backup
+------------------------------------------------------------
+[Image]
+Guidelines
+Perform a complete system backup and schedule and automate the backup procedure.
+Verify the backup:
+- Review the file size.
+- Verify backup data on a test system.
+Oracle:
+- Check for proper redo log rotation.
+SQL:
+- Check the transaction log.
+This is the most critical daily administration activity. No system should be deployed and released to production until the required backup and recovery procedures are established and validated.
+Primary backup targets are the database server, all master file vaults, and the directory server. Other targets can include:
+- Large replica vaults
+- Text-based search indexes
+- The Windchill Business Reporting database
+- Software configuration files
+- The Windchill codebase
+Verify the output files resulting from the scheduled backups regularly. The verification procedure can vary from a simple check of the backup file sizes to a recovery using the backup data on a test system. See the Windchill Backup and Recovery Planning Technical Brief reference document for more information.
+If your Oracle database is in archive log mode, check for proper redo log rotation and backup function. Add more redo log groups, if necessary. The Archive log mode in Oracle requires monitoring to ensure that redo logs are archiving properly and not slowing down the system while the Log Writer (LGWR) is waiting for archiving to complete.
+In SQL Server, an error that reads “transaction log is full…” occurs and stops database activity if backup maintenance is neglected.
+The administrator must backup logs along with the database as part of maintenance activities.
+
+[15] Monitor System Health Using Key Performance Indicators
+------------------------------------------------------------
+[Image]
+There are many key performance indicators (KPIs) for monitoring system health but narrowing that list down to the most common ones can help streamline your maximum efficiency efforts.
+- Availability
+- Response time
+- Failed transaction rate
+- Search response time
+- LDAP query response time
+- Background queues
+- Java heap utilization
+- Garbage collection time
+- Thread count
+- CPU Utilization
+- Free Storage Space
+- I/O Statistics
+- Latency
+- Bandwidth
+- Connection Status
+- No. of Connections
+
+[16] Monitor System Health Using Dashboards
+------------------------------------------------------------
+[Image]
+Several utilities can be used to monitor the system:
+- Windchill Server Status page
+- Database status utility: either Oracle Enterprise Manager (OEM) or Microsoft SQL Server Management Studio (SSMS)
+Other monitoring options:
+- JConsole for monitoring JVM status
+- Third-party monitoring tools such as Nagios
+- Hardware vendor monitoring tools from IBM, HP, Microsoft, and Oracle (formerly Sun)
+- The Windchill Performance Advisor
+
+[17] The Server Status Page
+------------------------------------------------------------
+[Image]
+The Server Status page provides an overall status of server processes for your Windchill solution. The Server Status page shows the current status of Server Manager, Method Server data, Windchill Directory Server, and File Server, including:
+- Memory in use
+- Available system memory
+- Number of current active users
+- Database calls:
+  - In JDBC calls
+  - In JDBC connection wait
+  - In JNDI calls
+  - In remote cache calls
+- Servlet requests:
+  - Active sessions
+  - Completed requests
+  - Average response time
+  - Maximum concurrency
+  - Average concurrency
+- Other statistics:
+  - Time in Garbage Collection
+  - CPU used by process
+You can access this utility from the Site > Utilities page.
+On the Server Status page, any red text fields indicate values that have exceeded their thresholds. If you are in a clustered environment, you can see the status of the processes on all machines in the cluster.
+Many measured values display as active links (baseline) on the status page and can be graphed over time. The values are persisted data in the database. This enables the administrator to investigate how any value has changed in the past rather than just viewing the current one.
+The System Configuration Collector link activates a tool to collect the configuration and log files and send them to Technical Support.
+The Monitoring Tools link brings up a page containing several useful reports for analyzing issues. The following is a list of available tools:
+- Server Status page
+- Performance Feedback Settings
+- Log Levels
+- Log File Viewer
+- Persisted Log Events
+- Method Context and Servlet Request Samples
+- Top SQL Sample Intervals
+- Java Process Information
+
+[18] Exercise 2: Monitor Windchill System Performance
+------------------------------------------------------------
+[Image]
+Task 1: Use the Server Status Page to Monitor Windchill Performance
+1. Verify that you are signed in as the Windchill site administrator (wcadmin/wcadmin).
+2. Browse to the Site > Utilities page.
+3. Click Server Status to view Windchill server performance statistics.
+The data displayed on the server page is organized according to the type of process.
+4. Monitor the specific Server Manager details like CPU usage, memory usage, and available system memory in the Main Server Manager area.
+5. Next, monitor the Method Server specific details like memory in use, time in garbage collection, CPU usage, and other parameter values displayed in the Method Server Data area. Note that the BackgroundMethodServer specific details, if available, are also displayed on the page. Also, note that for many performance indicators, two values are displayed as the Recent and Baseline:
+  - The value stored under the Recent column heading provides data about the most recent interval captured. The value presented in the Recent column reflects system information gathered from a short time ago until the present moment.
+  - The value stored under the Baseline column provides comparison data that is based on the statistics available since the last baseline reset was done from a JMX client or, if no reset was done, since the last start-up of the process. Use the baseline statistics to provide a long-term view of what is normally occurring in the system since start-up.
+6. To view the heap memory statistics for the Method Server, click the Heap
+The Heap Memory Usage graph shows the memory usage in percentage over time for the Method Server from start-up.
+7. Close the graph window.
+8. Launch the Server Status page again.
+The File Server status includes the number of active users on your system on the top of the page.
+9. Click Available next to the File Servers field to view its specific details.
+This will scroll to the bottom where the file servers are located. If your dialog is large and file servers are already visible, clicking the Available link does nothing.
+Troubleshooting: If the Windchill Server has just started, the file server may incorrectly show as unavailable for a short period of time. If this happens, wait a minute, then press F5 to refresh the Server Status page. This occurs due to obsolete cache data, as explained in PTC Customer Support Article CS415306. The issue can be resolved by clearing the cache, but doing so is not worthwhile and will take longer than waiting for the data to update.
+10. Click Back to top to return to the top of the Server Status page.
+11. Click Current Active Users to know the number of users active over time from start-up.
+12. Close the Server Status window.
+In this exercise, you:
+- Monitored Windchill server performance, resource usage, and system statistics
+- Analyzed server status, memory trends, file server availability, and active user activity
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[19] JMX Clients
+------------------------------------------------------------
+[Image]
+Java Management Extensions (JMX) is a Java technology that supplies tools for managing and monitoring Java applications like Windchill, system objects, devices (such as printers), and service-oriented networks. These resources are represented by objects called MBeans. Windchill has its own set of MBeans used to manage and monitor the application. Additionally, other standard Java MBeans monitor more general areas of application performance that are not specific to Windchill.
+Each MBean consists of the following:
+- Attributes – Enables data to be exposed for read and write purposes.
+- Operations – Enables various actions to be performed against the MBean.
+- Notifications – Conveys status change information.
+- MBeanInfo – Provides detailed metadata on the available attributes, operations, and notifications for each MBean.
+JMX enables the system administrator to monitor and manage aspects of the Windchill application that are only known by the Java Virtual Machine (JVM). For example, you can use JMX to do the following:
+- Control how notifications are sent
+- Edit properties
+- Email and view log files
+- Start and stop the server manager
+- Manage and monitor critical areas such as:
+  - Garbage collection
+  - Memory usage
+  - CPU usage
+  - Threading
+You can also use JMX to monitor the Windchill performance to see which threads are alive or how much memory is currently being used. You can monitor the Windchill MBeans using any JMX client.
+There are numerous JMX clients available for you to use. You can find out more information by searching for JMX clients using your preferred search engine.
+Individual clients may differ in the way you perform the tasks but offer the same functionality. Review the documentation of the various available clients to determine which of them best suits your needs.
+
+[20] Exercise 3: Monitor Windchill Performance Using Jconsole
+------------------------------------------------------------
+[Image]
+Task 1: Monitor Windchill Performance using JConsole
+1. On the Windows Taskbar, click the Windchill Shell icon.
+2. Type windchill wt.util.jmx.SMJconsole and press Enter to open Jconsole.
+3. Click Insecure connection. This is necessary because your VM connects without encryption.
+4. The JConsole window opens, displaying the method server-specific details organized in the following tabs:
+  - Overview – Overview tab provides details on heap memory usage, threads, classes, and CPU usage.
+  - Memory – Memory tab provides details on how memory is being used.
+  - Threads – Threads tab lists all the threads in the JVM.
+  - Classes – Classes tab shows the number of classes unloaded and loaded.
+  - VM Summary – VM Summary tab gives all detail on Java parameters, operating system data, and so on. From this tab, you can verify that any parameters you specified through the xconfmanager utility were correctly applied and that the machine is not running out of memory.
+  - MBeans – MBeans tab provides the interface from which you can do activities such as set logging options, properties, email options, and monitor JVM activities.
+  - Windchill – Windchill tab displays information about the servlet requests and method contexts for the method server.
+5. Select the MBeans tab. The MBeans tab provides a tree panel for navigation and a details panel providing information on the attributes, operations, notifications, and other relevant details for the currently selected MBean.
+6. Expand the com.ptc node to view the Windchill-specific MBeans.
+7. Expand the Logging MBean to display the information related to that MBean.
+8. Select the Attributes option to view the attribute details.
+9. Close JConsole and the Windchill Shell.
+Additional information
+From a server manager connection, method server MBeans are accessible from the com.ptc > MethodServers > MethodServer.<id> node in the tree.
+In this exercise, you:
+- Monitored Windchill performance and JVM activity using JConsole
+- Explored MBeans and reviewed server metrics, memory usage, threads, and logging attributes
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[21] Operate the System Tools
+------------------------------------------------------------
+[Image]
+Windchill-supported operating systems contain many available tools that an administrator can use to examine their system’s performance. The vmstat command for CPU and memory usage and the top command (or topaz on IBM) show CPU usage are universally available on UNIX.
+The Windows operating system has plenty of built-in tools to analyze resource usage. The most prominent one is probably the Windows Task Manager, as it highlights resource usage of individual processes and gives admins and users options to kill any misbehaving ones.
+The Performance Monitor and Resource Monitor are two additional tools that admins and experienced Windows users may use to analyze performance or resource-related issues.
+Many third-party software packages can monitor CPU and memory for specific processes or the entire operating system.
+In general, CPU usage should average around 40-60% of capacity, with peaks of 80% or less during normal operations, and physical memory usage should peak at less than 80% of total capacity.
+When the system exceeds your target thresholds, investigate the possible causes:
+- Are there automated jobs running that can be rescheduled?
+- Are there more active users than the system was originally sized for?
+- Is the maximum size of the Java Heap large enough for periods of peak user activity?
+- Are users all trying to check in their work on Friday afternoon because they have not been checking it in more regularly during the week?
+Regularly exceeding thresholds is usually an indicator that you need to increase the operating system resources available to the Windchill system or perform complete performance analysis.
+
+[22] Windchill Performance Advisor
+------------------------------------------------------------
+[Image]
+The Windchill Performance Advisor is a dashboard powered by ThingWorx, which gives Windchill customers an aggregated view of diagnostic data from Windchill applications. The dashboard supports the investigation of end-user issues and the monitoring of Windchill installations for ongoing maintenance and upgrade processes. The dashboard contains purpose-built gadgets with drill-down capabilities to detail pages. Each gadget uses diagnostic data collected by the Windchill Performance Advisor utility for performance analysis. Collected data consists of system information and usage of Windchill applications, which is sent to PTC and used to improve PTC products. All data sent to PTC can also be reviewed at any point as a copy of the data is retained in <Windchill Loadpoint>\utilities\PerformanceAdvisor\Reports.
+The following gadgets are displayed on the dashboard:
+- Connected Windchill Servers – Displays the number of unique Windchill servers associated with your Service Contract Number (SCN).
+- Clients – Displays the number of user sessions aggregated over 90 days, categorized by browser types, operating systems, and CAD clients used to connect to Windchill.
+- Customization Analysis – Displays the extent of customization done based on the data received from your connected Windchill system.
+- License Usage – Displays the following details for each license type for the last 90 days.
+- Peer Reports – Displays the report of database and OS being used across all customers who have opted into Windchill Performance Advisor.
+- Primary Business Object Growth Rate – Displays the count of the most used business objects such as the CAD documents and parts.
+- Transmitted Data – Displays the count of the successful and failed diagnostic performance advisor data that has been received from your connected Windchill systems.
+- Recommendations – Displays the total number of recommendations for a specified status.
+- Sizing Recommendations – Displays the recommendations for hardware sizing (CPU cores and memory) based on Windchill usage for the last 30 days.
+You may customize your dashboard by adding additional gadgets according to your business requirements using the Add Gadgets option.
+The Performance Advisor can be configured during Windchill installation or later using the option Site > Utilities > Performance Advisor for PTC Windchill. When the Performance Advisor configuration is skipped in the PSI, you need to manually set the following property in the wt.properties to point the URL to Production Data Center.
+wt.jmx.core.transport.SimpleHttpTransport.instance.QUALITYAGENTSIMPLEHTTP.targetURL=https://apps.ptc.com/qualityagent
+Note: To view your data in the dashboard, you must have a global support account with PTC.
+
+[23] Monitor System Availability
+------------------------------------------------------------
+[Image]
+If any major system components, such as the web server, servlet engine, or database become unavailable, check the availability using other utilities and commands.
+- For Windchill – Use the basic connectivity test page.
+http://ServerName:Port/Windchill/wtcore/test.html
+- For Apache – Use the basic Apache test page.
+http://ServerName:Port/
+- For Servlet Engine – Execute a Java Server Page (JSP).
+http://ServerName/Windchill/infoengine/jsp/admin/index.jsp
+- For LDAP Server – Use LDAP Server Control Panel, if applicable, as a basic connectivity tool for troubleshooting.
+- For Database – Check connections using Oracle SQLPlus or the SQL Server native client.
+Once the problematic component is identified, you can take further steps to resolve the issue pertaining to that specific component.
+Various utilities enable the system administrator to verify the availability of Windchill components.
+
+[24] Exercise 4: Verify Windchill System Components Availability
+------------------------------------------------------------
+[Image]
+Task 1: Test the Oracle Instance Connection
+1. On the Windows Taskbar, click the Windchill Shell icon.
+2. Type sqlplus, then press Enter to start a SQL Plus session.
+3. Connect to the Windchill database instance using installpds / installpds credentials.
+4. Type exit and press Enter to exit the sqlplus prompt.
+5. Type exit and press Enter to close the Windchill Shell window.
+[Image]
+
+Task 2: Test the LDAP Server Connection
+1. Next, you sign in to the LDAP Server. Open Windows File Explorer.
+2. Type D:\ptc\Windchill_13.1\WindchillDS\bat in the address bar and then double-click control-panel.bat.
+The D:\ drive may be hidden in your VM. If so, you can type drive D:\ into the address in Windows File Explorer, but you cannot browse to it.
+3. In the Bind DN field, type cn=Manager.
+4. In the Password field, type admin.
+5. Click OK to sign in.
+6. View the Server Status information to ensure that the LDAP Server is started.
+This is for illustrative purposes only. It is each implementation’s responsibility to enable their preferred LDAP Server, and any tool may be used to access the LDAP server.
+7. Close the control panel.
+8. Close Windows File Explorer.
+[Image]
+
+Task 3: Test the Apache Web Server Connection
+1. Next, connect to the Apache web server. In the Google Chrome address field, type ptc-training.ptc.com:8181.
+8181 is the port number for this VM. If Windchill is on port 80 or 443, the port number may be omitted.
+2. Verify that the message “It works!” appears.
+Some instances of Windchill change this page or block access to it.
+[Image]
+
+Task 4: Test the Servlet Engine Connection
+1. Let us now verify the Tomcat servlet engine connection. Type ptc-training.ptc.com:8181/Windchill/infoengine/jsp/admin/index.jsp and press Enter.
+2. If necessary, type wcadmin as the Username and Password to sign in.
+3. Verify that the Windchill Info*Engine Property Administration page is displayed successfully.
+[Image]
+
+Task 5: Test the Windchill Server Connection
+1. Type ptc-training.ptc.com:8181/Windchill and press Enter.
+2. Verify that the Windchill home page is displayed successfully.
+3. Close the browser.
+In this exercise, you:
+- Tested connectivity to the Oracle database, LDAP server, Apache web server, and servlet engine
+- Verified access to Windchill services and confirmed successful system connections
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[25] Monitor Queues Using Queue Manager
+------------------------------------------------------------
+[Image]
+Queues play an important role in processing Windchill tasks. System administrators should regularly monitor the queues to ensure the system's smooth functioning, usually heavily used queues like Indexing, Visualization, and Workflow. Depending on your installation and configuration, you may also have to monitor other queues, such as replication queues.
+You can manually check queues using the Queue Manager utility or by checking email.
+As part of your maintenance activity, search for stopped queues and any failed entries within the queues. Analyze the failed entries and reset them, if necessary.
+
+[26] Monitor Queues Using JMX Clients
+------------------------------------------------------------
+[Image]
+JMX is preconfigured with failed entry execution notification and threshold-based notification for high queue loads and entries that take too long to process. You can view the TotalThreshold, WaitingReadyThreshold, and EntryExecutionTimeThresholdSec values from a JMX client, such as JConsole. You can adjust the threshold values for each queue as needed.
+The following list defines these attributes and provides more information about them:
+- TotalThreshold – Notification threshold for the total number of queue entries in the queue regardless of each entry status. If this threshold is exceeded, check the status of the entries.
+- WaitingReadyThreshold – Notification threshold for the total number of queue entries with the Ready status. If this threshold is exceeded, the problem could be caused by either long execution times for each entry being processed or unusual activity that created a large number of entries (for example, an erroneous workflow could be creating a cascading series of tasks).
+- EntryExecutionTimeThresholdSec – Notification threshold for the maximum number of seconds that an individual queue entry should require for execution. If this threshold is exceeded, check the performance of the execution mechanism. For example, check the CAD worker for a Publishing queue or the indexing process for the Indexing queue.
+
+[27] Queue and Workflow Health Check Script
+------------------------------------------------------------
+[Image]
+The Queue and Workflow Health Check is a SQL script used by PTC Enterprise Support to help diagnose issues related to workflows and their associated queue entries.
+The Queue and Workflow Health Check Script is a multi-statement SQL script; the database administrator should run it against the Oracle Instance containing the Windchill schema. The script WorkFlowReport.sql is located here:
+SQL Server: Windchill/db/plugins/workflow_sqlserver_report.sql
+Oracle: Windchill/db/sql/plugins/workflow_report.sql
+Upon running this script, a file labeled workflow_report.txt is generated in the directory from which SQL*Plus was started.
+For more information on how to analyze the report data, visit the following site:
+http://ServerName/Windchill/wt/tools/support/WorkflowHealthReport.html
+Note: The workflow report can also be generated using the Workflow and Queues category in the System Configuration Collector.
+
+[28] Monitor File Vaults
+------------------------------------------------------------
+[Image]
+File vaulting enables you to store Windchill data in logical containers called vaults on an external file system. Administrators should ensure that vaults remain active throughout for smooth functioning of the application. To monitor the status of the file vaults, you can use one of the following methods:
+- JMX Client – JMX MBean monitor in Windchill for File Servers checks the disk space within any Method Server. The default setting for the attribute MinDiskFreeSpacePercentage_Threshold is 15%, but this can be changed using JConsole or VisualVM to set and save the value.
+- Vault Configuration – In the File Server Administration, Vault Configuration utility checks whether vaults are Enabled, Read Only, or Synchronized (replication only). When a file vault status changes unexpectedly, you should run validation tests within the utility. Analysis often requires further investigation at the operating system level for issues with disk space, directory permissions, and device mounts.
+- System Configuration Collector – The System Configuration Collector can collect information pertaining to the file vaulting and content replication. You can generate the following reports that could be useful when troubleshooting or monitoring Windchill vaults:
+  - Folder Configuration – Displays all vaults, folders, mount paths, and status information.
+  - Storage Space Used by Location – Displays total space occupied by content, grouped by location.
+  - Replication Status Report – Displays replication schedules, related jobs, count of objects replicated, pending per job, and job status.
+  - File Server Configuration – Displays the host and URL configurations for the master and remote file servers.
+  - Storage Space Used by Object Type – Displays space occupied by content in file vaults and the database, grouped by business object type. Also provides an object count per storage data type.
+  - Sync History – Displays history of file synchronization runs.
+  - Items Pending For Sync – Lists objects in replica vaults that need to be synchronized.
+  - Vault Configuration – Displays configuration details for all the vaults and their validation status.
+  - Vaulting Rules – Displays report of all vaulting rules listed by context.
+
+[29] Exercise 5: Update the File Vault Storage
+------------------------------------------------------------
+[Image]
+Task 1: Update the Minimum Disk Free Space Threshold for Vaults
+1. Open a Windchill Shell.
+2. Type windchill wt.util.jmx.SMJconsole and press Enter to open Jconsole.
+3. Click Insecure connection. This is necessary because your VM connects without encryption.
+4. Select the MBeans tab to access Windchill managed beans.
+5. Browse to com.ptc > MethodServers > MethodServer.[xxxx] > com.ptc > Monitors > File Servers > Attributes.
+6. Verify Attributes is selected in the left panel.
+7. Observe the value of the attribute MinDiskFreeSpacePercentage_Threshold. It is currently set to 15%.
+8. In the right pane, select the existing value in the MinDiskFreeSpacePercentage_Threshold field.
+9. Set the value to 20, then press Enter.
+10. Next, review the default notification alerts for file vaults. Under the File Servers node, click the Expand icon to the left of the Notifications node.
+11. Select the javax.management.Notification node to view the default notification rules.
+The full path is com.ptc > MethodServers > MethodServer.[xxxx] > com.ptc > Monitors > File Servers > Notifications > javax.management.Notification.
+12. Next, click Expand to the left of the Main node to view all main vaults.
+13. Let us view the defaultuploadvault node settings, which is the default cache vault. Click the Expand icon to the left of the defaultuploadvault node.
+14. Select the Attributes node for the defaultuploadvault.
+The full path is com.ptc > MethodServers > MethodServer.[xxxx] > com.ptc > Monitors > File Servers > main > defaultuploadvault > Attributes.
+[Image]
+
+Task 2: Save the Settings
+1. Save the changes made by accessing the Loader Mbean. Click the Expand icon to the left of the Loader node.
+2. Select Operations to view the information in the right pane.
+The full path is com.ptc > MethodServers > MethodServer.[xxxx] > com.ptc > Loader > Operations.
+3. Click Save to make the changes permanent.
+You may need to scroll down to see the Save operation.
+4. Click OK in the confirmation dialog.
+5. Close JConsole.
+In this exercise, you:
+- Modified file vault monitoring settings using JConsole MBeans
+- Reviewed vault notifications and saved configuration changes permanently
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[30] Investigate and Respond to Notifications and Alerts
+------------------------------------------------------------
+[Image]
+Windchill is instrumented using JMX to notify the administrator in various circumstances. These alerts cover many areas. These can include, but are not limited to:
+- Active Users
+- Logging
+- Memory Thresholds
+- Process CPU Time
+- Summaries
+Specific information is found in the Windchill Help Center topic for MBeans.
+When the system is configured correctly, notification emails automatically inform the administrators of many issues. These emails should be filtered and reviewed frequently.
+
+[31] Review Application Server Logs
+------------------------------------------------------------
+[Image]
+Log files are used to capture exception/error tracebacks and debug tracing messages. Logging does have a performance impact, so the verbose mode should be turned off if you are not debugging. You can use any full-function text editor such as TextPad to parse the logs (you can also use a Log4j-compatible application like Chainsaw). Chainsaw can be used to filter through log files.
+Each server application (server manager and method server) has a separate log. Servlet and JSP logging is captured in method server log files. The following log files are located in the <Windchill_Install_Directory>/logs directory:
+- ServerManager-<pid>-log4j.log
+- MethodServer-<pid>-log4j.log
+- MethodServer-<pid>-GC.log
+
+[32] Review Database Logs
+------------------------------------------------------------
+[Image]
+Oracle alerts and SQL Server Error logs must be monitored daily.
+Review the Oracle Alert log (check for errors ORA-#####) or SQL Server Error log. Configure for email notification of warnings and errors whenever possible.
+The Oracle Enterprise Manager (OEM) has an Alerts section on the home page.
+The SQL Server Management Studio (SSMS) has a Log File Viewer utility that can be used to filter and drill down into error messages.
+The SSMS also has configurable alerts that notify the administrator of issues using email/pager. To use this capability, you must first configure the database mail and operators with the correct SMTP server and email addresses to be used for the administrators.
+
+[33] Review LDAP Logs
+------------------------------------------------------------
+[Image]
+The logs for the LDAP Server are in the <WindchillDS_installation>/logs directory. In this directory, an access log can help with performance issues and an error log for system health issues.
+Note: This is for illustrative purposes only. Each implementation may have its own unique LDAP Server and configuration.
+
+[34] Check Database Schema Statistics
+------------------------------------------------------------
+[Image]
+Both Oracle and SQL Server databases use schema statistics to help optimize SQL queries. The Windchill application produces many SQL queries each day that are used to process user requests for information from database tables. Ensuring that your database is successfully updating the schema statistics is crucial to overall system performance.
+Run the following script to ensure automatic statistics update is enabled:
+select client_name, status, attributes from dba_autotask_client;
+Oracle includes three automated database maintenance tasks:
+- Optimizer Statistics – Gathers stale or missing statistics for all schema objects
+- Segment Advisor – Identifies segments that can be reorganized to save space
+- SQL Tuning Advisor – Identifies and attempts to tune high load SQL
+These tasks run during maintenance windows that are scheduled to open overnight. The automatic optimizer statistics collection eliminates many of the manual tasks associated with managing the query optimizer; it also significantly reduces the risks of generating poor execution plans due to missing or stale statistics.
+As the system administrator, you must ensure that all statistics-gathering jobs run successfully. If the statistics job for Oracle fails, further investigation of relevant error messages can be performed through My Oracle Support
+(https://support.oracle.com/CSP/ui/flash.html) using your registered Oracle account.
+SQL Server uses a different approach to maintain statistics. It automatically updates the statistics for any given table and its indexes based on the size of the table and the number of changes made. However, if a particular query's performance is not optimal, you can also update the statistics manually by executing a statement for each table involved in the query. Specify statements like the following, where TableName is the name of the table for which you want updated statistics: update statistics TableName.
+
+[35] Monitor Network Health
+------------------------------------------------------------
+[Image]
+Network sizing and health can greatly affect the performance of Windchill client-server interactions. Network latency and bandwidth values have theoretical limits set by the hardware configuration; however, the effective values change during periods of heavy use. Response times are affected by increased congestion and packet loss.
+In most circumstances, your IT department network administrators should monitor the network; however, for troubleshooting purposes, the Windchill administrators should have access to a status page or dashboard for the network used by the Windchill system. Alternatively, if the IT department generates regular network reports, request that the Windchill administrators be added to the recipient’s list.
+It is very useful to have a “normal use” baseline of expected values (latency, bandwidth, utilization, packet loss) for comparison when monitoring the network. A detailed discussion of network tuning is beyond the scope of this document. However, some general guidelines include the following:
+- Utilization (congestion) should be less than 50% on average, with peaks less than 80%.
+- Packet loss should be less than 0.1% for a Local Area Network (LAN) and less than 0.2% for a Wide Area Network (WAN).
+If more sophisticated tools are not available, the “ping <hostname>” command is also a useful troubleshooting tool for critical nodes.
+
+[36] Review PTC Technical Support Subscription Emails
+------------------------------------------------------------
+[Image]
+Subscribe to Technical Support Subscription emails for all the PTC products you have installed. You can visit the following URL to sign up for the emails:
+https://www.ptc.com/appserver/cs/subscriptions/subscriptions.jsp
+Although there is a Daily/Weekly delivery option, the volume of alerts makes daily reviews more manageable. After reviewing the current issues, it is also useful to file emails with issues relevant to your deployment in an email program with indexed search capability. Storing emails in this manner enables you to create a searchable repository of the latest troubleshooting information.
+
+[37] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Which tool can be used to update the threshold values for the high load queues?
+   ( ) JConsole
+   ( ) Server Status Page
+   ( ) OS tools
+   ( ) File Server
+
+
+======================================================================
+MODULE: 3: Weekly System Monitoring tasks
+======================================================================
+
+
+[39] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Describe a checklist of weekly administrative tasks.
+- Remove unreferenced files from file vaults.
+- Set automated clean-up of replica vaults.
+- Generate an unreferenced file report.
+- Check performance using monitoring tools.
+- Perform database maintenance.
+
+[40] Weekly Administrative Tasks
+------------------------------------------------------------
+[Image]
+The following checklist of Windchill maintenance activities should be considered an essential part of your weekly Windchill administration:
+- Identify BLOBs that have not been vaulted
+- Remove unreferenced files in file vaults after each backup
+- Defragment Windows disks for optimal disk performance
+- Utilize monitoring tools to perform system checks
+- Perform database maintenance and act on database tool recommendations
+
+[41] Identify BLOBS That Have Not Been Vaulted
+------------------------------------------------------------
+[Image]
+If you have implemented the file vaulting and all content files are being vaulted externally, you should not find any content files in the database. Execute the following SQL query to find out what objects are currently stored in the StreamData table as BLOBS within the database
+Command:
+1. col CLASSNAMEKEYROLEAOBJECTREF for a30
+2. col "size" for 999,999,999,999
+3. col rol for a40
+4. compute sum of size on report
+5. select ad.rol ,count(ad.a5) number_of_objects,sum(dbms_lob.getlength(lobloc))"size" from StreamData sd,(select distinct b.ida3a5 a5,c.CLASSNAMEKEYROLEAOBJECTREF rol from applicationdata b,holdertocontent c where b.ida2a2=c.ida3b5) ad where ad.a5=sd.ida2a2 group by ad.rol order by 3;
+If the content files are not file vaults, you must investigate the cause of this problem by verifying your vaulting rules. You can then run the Revaulting Scheduler to revault all content files from the database to the vault.
+Note: Even after moving all files to vaults, the database does not shrink automatically. You must use various SQL statements to reclaim the space.
+
+[42] Remove Unreferenced Files from File Vaults
+------------------------------------------------------------
+[Image]
+When objects are deleted in Windchill through the UI, any related vault files that exist are not automatically deleted at that time. Revaulting, which can run automatically or on a schedule, copies files from one vault to another but does not delete files. These functions leave files in the vault that are no longer referenced in the database. All vaults on all sites accumulate unreferenced files over time. These unreferenced files should be cleaned up occasionally by an administrator to free up lots of storage space.
+You can remove unreferenced files in one of the following ways.
+Option 1
+From the Vault Configuration window, click Object > Remove unreferenced files to perform this clean-up operation. A notice window appears that enables you to move files instead of deleting them. If you select this option, files are moved to a subfolder named .unreferenced (where the content resides). If you do not select this option, the files are permanently deleted. Regular execution of this command enables you to control disk space growth within file vaults on the master server and remote file servers.
+Option 2
+The RemoveUnreferencedFiles tool enables you to clean up unreferenced files from a command-line interface. Only administrators can run this tool. This tool provides a different way to perform the same functions as the Remove unreferenced files option available from the Vault Configuration window. It is helpful to remove unreferenced files as part of a cron job or batch script. You run the RemoveUnreferencedFiles tool from a Windchill Shell with the following command: Windchill wt.fv.tools.RemoveUnreferencedFiles
+- Use this tool with one of the following options:
+  - -move – Moves unreferenced files to a subfolder named .unreferenced in the folder where the content file resides.
+  - -delete – Permanently deletes unreferenced files.
+  - You must also include one of the following parameters:
+  - -folder= <FolderName> of a master or replica vault folder. You can include more than one folder name by separating the names with commas (-folder=folder1,folder2).
+  - -vault=<VaultName> of a master or replica vault. You can include more than one vault name by separating the names with commas (-vault=vault1,vault2).
+Running this tool creates a log file in a subfolder named RemoveUnreferencedFiles in the Windchill log directory. The log includes the following information: the user who ran the tool, input parameters, the start time, the completion time, and any errors that occurred.
+The frequency of this operation may be different depending on your usage of the system.
+Note: When you remove unreferenced files, those files are permanently deleted from the host system. For that reason, it is recommended that, before removing unreferenced files, you backup your database and then backup all files in the selected vault or folder.
+
+[43] Automated Clean-up of Replica Vaults
+------------------------------------------------------------
+[Image]
+You can set automated cleanup options for each site to automatically remove unreferenced files and optionally delete these unreferenced files on a schedule that you specify. The options that you specify apply to all the replica vaults for a site.
+To set up automated cleanup options, perform the following:
+- In the Vault Configuration window, select a site in the left pane and click Object > Define Content Cleanup Rules.
+- Select the Restrict vault size check box to control the maximum vault size. If you select this option, type a value and select MB or GB.
+- Select the Dereference content not accessed in the last check box to automatically unreferenced content that has not been accessed within a certain number of days, weeks, or months. For this operation, each month is 30 days.
+- Select the Cleanup Schedule check box to enable automated clean up or clear the check box to disable it. In the time field, the hours’ value must be between 0 and 23. Hour 0 represents midnight.
+By default, the automated vault cleanup operation simply unreferences replica vault files that match the cleanup criteria. These files are not deleted until you perform a Remove unreferenced files operation. To automate this process so that files unreferenced by the cleanup operation are automatically deleted, set the following property to true in the wt.properties file:
+wt.fv.master.deleteUnreferencedFilesOnAutoVaultCleanup
+During the next replication process, the content files that were cleaned up are replicated again. If you want to prevent the cleaned-up files from being replicated, modify the following property in the wt.properties file:
+wt.fv.master.replicatePrevCleanedObjects
+
+[44] Generate Unreferenced File Report
+------------------------------------------------------------
+[Image]
+In certain cases, system administrators may decide to use the Remove Unreferenced Files option to identify files to be purged without actually deleting the files. The Unreferenced Files Report in WinDU can be used to preview the number and size of unreferenced files.
+The WinDU utility resides in the bin directory under the Windchill installation. Use the Windchill shell to launch WinDU.
+
+[45] Exercise 6: Remove Unreferenced Files from File Vaults
+------------------------------------------------------------
+[Image]
+Task 1: Remove Unreferenced Files
+1. Sign in to Windchill as system administrator (wcadmin/wcadmin).
+2. Browse to the Site > Utilities page.
+3. Click File Server Administration.
+4. Click Vault Configuration to access the file vaults.
+5. Click the Expand icon to the left of the Sites node to view its subcomponents.
+6. Click the Expand icon to the left of the main node to view its subcomponents.
+7. Click the Expand icon to the left of the Main Vaults node to view all file vaults under the master node.
+8. Select vault002.
+9. Click the Object menu and select the Remove unreferenced files option.
+10. Click OK to continue deleting the files.
+11. Close all open windows.
+In this exercise, you:
+- Navigated file vault administration and reviewed vault configuration settings
+- Removed unreferenced files from a Windchill file vault
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[46] Check Performance Using Monitoring Tools
+------------------------------------------------------------
+[Image]
+There are monitoring tools available for the various server components:
+- Web Server – Apache can be set up for monitoring using the mod_status and mod_info modules. Microsoft Internet Information Server (IIS) has similar built-in tools at the software and operating system level, such as System Monitor.
+- Application Server and Servlet Engine – Java processes can be monitored at a glance using the new Server Status utility in Windchill. Other options include using JMX clients such as JConsole or VisualVM. Time spent in garbage collection should be less than 5%. Active threads should stay below the threshold value.
+- LDAP Server – The OpenDJ LDAP Server performance can be monitored using a JMX client.
+- Database – Use the Oracle Enterprise Manager Automatic Diagnostic Monitor (ADDM) reports or Microsoft SQL Server Database Engine Tuning Advisor to check performance levels.
+In general, compare the metrics shown for each component against values that occur when the system performs well.
+Note: For large installations, consider performing this activity daily instead of weekly.
+
+[47] Perform Database Maintenance
+------------------------------------------------------------
+[Image]
+Database maintenance is critical to overall system performance. Other tasks besides updating the schema statistics often need to be performed. These tasks include rebuilding indexes and adding disk space.
+Over time, as indexes are subjected to data modifications, index fragmentation can occur in the form of:
+- Gaps in data pages – Creates wasted empty space.
+- Logical fragmentation – The logical ordering of the data that no longer matches the physical ordering of the data.
+Gaps in data pages can reduce the number of rows stored in Server’s data cache, leading to increased disk I/O. Logical fragmentation can cause extra disk activity as the disk subsystem has to work harder to find the data on the disk and move it to the data cache. The only way to remove wasted space and logical fragmentation is to rebuild or reorganize the indexes on a regular basis. This is one of the most useful and powerful maintenance tasks you can perform on a database because its steps can greatly boost its performance.
+Oracle Enterprise Manager has an Advisor Central page with maintenance recommendations.
+Microsoft SQL Server Management Studio has similar capabilities as part of the Maintenance Plan wizard.
+When you have an automated method of doing index maintenance, you need to decide how often you want to run it. Many organizations do this at the weekend, but some find they need to do this work daily. You will need to work out what is best for you.
+
+[48] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: The automated cleanup option unreferences which of the following vault files?
+   ( ) Cache Vault
+   ( ) Main Vault
+   ( ) Replica Vault
+
+
+======================================================================
+MODULE: 4: Monthly System Monitoring tasks
+======================================================================
+
+
+[50] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Execute performance benchmarks.
+- Perform database diagnostics.
+- Troubleshoot WinDu issues.
+- Resolve disconnected principals.
+- Clean up data for deleted users.
+- Evaluate system settings using Windchill Configuration Assistance.
+- Generate throughput and security audit reports.
+- Perform Workgroup Manager maintenance tasks.
+- Purge obsolete or unused data.
+- Apply maintenance patches and updates.
+- Maintain multiple windchill environments.
+- Monitor license usage.
+
+[51] Monthly Administrative Tasks
+------------------------------------------------------------
+[Image]
+The following checklist of Windchill maintenance activities are an essential part of your monthly Windchill administration:
+- Use system validation and the benchmark process to perform performance tests to assure system health.
+- Resolve disconnected principals, such as users, by repairing or deleting them.
+- If using file servers for replication, perform a replication test.
+- Run database diagnostics utilities to diagnose and correct database integrity issues.
+- Clean up data leftover in personal workspaces when a user is deleted from Windchill.
+- Run Windchill Configuration Assistant to optimize various property settings.
+- Generate throughput and audit reports to gauge an understanding of the system.
+- Review Windchill and client CAD settings, such as for Creo Parametric and Workgroup Manager.
+- Purge obsolete and unused data to free up space.
+- Apply maintenance patches to fix critical issues.
+- Clone or rehost the production server to a test server.
+- Monitor license usage.
+
+[52] Execute Performance Benchmarks
+------------------------------------------------------------
+[Image]
+Daily monitoring of certain performance attributes like CPU usage and Java garbage collection contributes to performance assurance. However, to truly measure performance and ensure user satisfaction, you must regularly test the system against accepted performance benchmarks. The goal is to keep performance measurements within a reasonable margin as the database grows over time.
+Many methods can be used to benchmark the system. These methods are described below:
+- Windchill Multiuser Load Generator – PTC Global Services consultants can help implement a JMeter-based load tool called the Windchill Multiuser Load Generator. This tool can automatically generate loads on the system and measure response times for operations using your own data or the World Car assembly dataset from PTC.
+- Other Automated Testing Tools – There are other automated testing tools available. Software packages that have been used for automated testing at PTC and customer sites include:
+  - Apache JMeter (http://jakarta.apache.org/jmeter/)
+  - Silk Performer (https://www.microfocus.com/en-us/products/silk-performer/overview)
+  - HP LoadRunner (https://www.microfocus.com/en-us/products/loadrunner-professional/overview)
+- Manual Test Procedure – A manual test procedure is easiest to implement but requires more effort to perform regularly over time. Create a repeatable, well-documented procedure that utilizes timed steps modeled after your company’s most common operations. Graph both the response time results and the amount of data in the system for each month.
+
+[53] Perform Database Diagnostics
+------------------------------------------------------------
+[Image]
+Maintaining data integrity is important for several reasons. Data integrity ensures recoverability, searchability, traceability (to origin), and connectivity. Protecting the validity and accuracy of data also increases stability and performance while improving reusability and maintainability.
+Various diagnostic tasks check database integrity built into the Windchill Diagnostic Utility (WinDU). The Windchill Diagnostic Utility (WinDU) is a read-only utility that reports on various aspects of the current state of a running Windchill system. The set of reports generated depends on the current set of WinDU Diagnostic Tasks (DTs) installed on the system.
+Each diagnostic task reports on a different part of the system and generates its own output report (some generate no output if no data of interest is found).
+Refer to the Windchill Diagnostic Utility Guide for more details about the functionality and usage of this utility.
+https://www.ptc.com/support/-/media/support/refdocs/Windchill_PDMLink/13,-d-,1/WindchillDiagnosticUtilityGuide_13_1_0_0.pdf?sc_lang=en
+The Windchill Repair Utility (WinRU) is another tool that fixes various data integrity problems in the Windchill system. The WinRU framework provides the ability to execute repair tasks (RTs) that are designed to correct a particular data integrity problem. Each time a repair task is run, an output report is generated, providing the results. The available repair tasks are determined by which release and WinRU temp patch are installed. Repair tasks are shipped with major releases of Windchill products. They are also shipped with maintenance releases, and some are available for download from PTC’s Technical Support website.
+Refer to the Windchill Repair Utility Guide for more details about the functionality and usage of this utility.
+You can visit http://www.ptc.com/support/ to view more information about these utilities and patches. It is recommended that you run WinDU first and then run WinRU to fix the issues reported by WinDU.
+
+[54] Troubleshooting WINDU Issues
+------------------------------------------------------------
+[Image]
+Every warning that WinDU reports should be investigated, but not all of them require a resolution.
+To investigate and resolve WinDU issues, first examine the log files that WinDU provides. Many of these files and reports will contain a suggested resolution, such as running WinRU to resolve the issue.
+If the issue logs do not contain a suggested resolution, search the PTC support website for articles related to the issue. Many WinDU issues have related customer support articles containing additional explanation and resolution techniques.
+If you cannot find the issue on the PTC support website, log a support call with PTC customer support. The issue will be investigated, and if necessary, a resolution provided.
+
+[55] Exercise 7: Detect and Analyze System Health Issues
+------------------------------------------------------------
+[Image]
+Task 1: Run the System Health Check Diagnostic Task
+1. Launch the Windchill Shell.
+2. Type windu.bat, then press Enter.
+3. Select the System Health Check diagnostic task to run.
+Some checks are only needed at specific times, such as the Mandatory Before Upgrading diagnostics.
+4. Click Run.
+5. Provide the authorization credentials wcadmin/wcadmin.
+6. Wait for the diagnostics to complete. This will take a couple of minutes.
+You may expand the window to view progress.
+[Image]
+
+Task 2: Analyze the Diagnostic Utility Report
+1. Click the Results link to open the report. Notice the Chrome URL is a file URL. This is a local file on the Windchill server, not an internet address.
+2. Notice there are two Failed WinDU tasks. Failed WinDU tasks are serious errors that require resolution.
+In this exercise, you ignore tasks that have been successfully completed without issue, but you will look at some reporting potential problems. For training purposes, we ignore the failed tasks.
+3. Click WinDU Tasks Reporting Potential Problems.
+4. Click the VerifyPrincipalDomain_Org.txt link for the VerifyPrincipalDomain task.
+Usually, the first .txt file listed with a task has the most relevant information.
+5. Not all issues listed by WinDU require action. This one does not. It reports several organizations that are in user domains, which is not normal for Windchill organizations. However, you have the Supplier Management module installed, and these are supplier organizations. It is fine for these to use user domains.
+6. Scroll to the bottom of the text file, where the FIX INSTRUCTIONS are located. You might follow these instructions if these were not supplier management organizations.
+7. In Google Chrome, click to go back to return to the issues list.
+8. Click the SeriesSortIdDiagnosticTask.log link. This log shows five documents with inconsistent sort IDs. It does not provide further explanation or a resolution, so you should look up the issue on the PTC support website.
+9. In a separate browser tab outside of the VM, go to https://ptc.com/support.
+10. Click Accept All Cookies.
+11. Sign in using the same PTC username and password you used to access this PTCUniversity training course.
+A free PTC account can access customer support articles. You do not need to have purchased a PTC software product.
+12. In the Search The Knowledge Base field, type SeriesSortIdDiagnosticTask WinDU inconsistent sort ids, then press Enter.
+Your search text should contain the name of the diagnostic, WinDU, and the warning.
+13. Click CS52067 – WinDU task ‘Series Sort Id Diagnostic Task’ reports objects with inconsistent Sort ID’s in Windchill.
+14. The description section contains an error like the one you encountered. It also shows other potential symptoms of this issue. Scroll to the Resolution section.
+15. The resolution recommends stopping Windchill and performing SQL commands directly against the database. This would be unwise against a live, production instance, so you are not going to do that now. An appropriate action would be to research the issue further and possibly implement the fix during the next maintenance cycle or scheduled downtime. Return to the Chrome tab with the log.
+16. Click Back.
+17. Click the PrincipalValidator.log link for the PrincipalValidator task. This report shows principals that exist in Windchill, but are not in the user cache or in LDAP.
+Not all warnings require a resolution. Some are only informative.
+18. (Optional) If desired, investigate the other warnings, including the invalid container templates, activities with the wrong duration, and projects without plans.
+19. Close all open windows.
+In this exercise, you:
+- Ran the Windchill Diagnostic Utility to evaluate system health
+- Analyzed diagnostic results and reviewed reported issues and recommended resolutions
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[56] Resolve Disconnected Principals
+------------------------------------------------------------
+[Image]
+If you have your Windchill server instance set up to authenticate users against your Active Directory (AD), you will need to keep an eye on your disconnected principals (Site – Utilities – Principal Administrator – Maintenance). Disconnected principals are AD accounts that have been deleted or disabled, and Windchill is notifying you that it cannot associate records in the WTUser table to an active AD account.
+You can search for disconnected participants from the Participant Administration utility and complete one of the following actions:
+- Reconnect the disconnected participants, or
+- Delete the disconnected participants from Windchill
+Windchill can automatically reconnect disconnected users. Set the User Automatic Reconnect preference to Enable automatic reconnection. Set the preference to Immediate to automatically reconnect only immediately after disconnect is detected.
+If this queue is left untouched, it can cause your system to behave abnormally. It’s a good thing to check this queue at least once a month.
+Steps
+Manual
+1. Launch the Participant Administration.
+2. Click Actions > Search Disconnected Participants.
+3. Select Repair or Delete.
+Automatic
+1. Set the User Automatic Reconnect preference to Enable.
+
+[57] Exercise 8: Manage a Disconnected User
+------------------------------------------------------------
+[Image]
+Task 1: Search Disconnected Participants
+1. Sign in to Windchill as the system administrator (wcadmin/wcadmin).
+2. Browse to the Site > Utilities page.
+3. Click Participant Administration.
+Participant Administration is listed under Business Administration.
+4. Click the Actions menu and select the Search Disconnected Participants option.
+5. Select User in the Search for list.
+6. Click Search.
+7. Select Adams Sam (sadams: Site).
+8. Click Add >>.
+9. Click OK to add the search results to the Participant list.
+[Image]
+
+Task 2: Delete the Disconnected Participant from Windchill
+1. Right-click the user in the Participant list.
+2. Click the Delete from Windchill option.
+3. Click OK.
+In this exercise, you:
+- Identified disconnected participants in Windchill
+- Removed a disconnected participant from the Windchill system
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[58] Clean Up Data for Deleted Users
+------------------------------------------------------------
+[Image]
+Every user has their own Personal Cabinet associated to them. Personal Cabinet is the logical place where users' checked-out and modified objects are kept. After a user has been deleted from Windchill, the user's Personal Cabinet is not removed automatically.
+You should do the following to administer a personal cabinet once a user has been deleted.
+- Reassigning or removing any items in the user's worklist.
+- Check in any objects the user has checked out of the Windchill database.
+- Removing the user’s Personal Cabinet and any folders or objects within it.
+It is a best practice to perform this activity once a month.
+
+[59] Evaluate System Settings Using Windchill Configuration Assistance
+------------------------------------------------------------
+[Image]
+The Windchill Configuration Assistant is a utility that can optimize certain configuration properties based on the number of system resources and the amount of data in the database. Use the Windchill Configuration Assistant to check and validate the configurable properties such as the number of methods servers, the maximum heap size, and cache size settings (WTPrincipalCache, ACLCache, and so on). The size of the data caches defined in the Windchill JVM processes can be checked periodically against the database tables' size. Adjustments to Windchill properties should also accompany physical or virtual system changes such as increased memory or CPU resources.
+To execute the utility and view the options available, open a Windchill shell and execute the following command:
+ant -f WindchillConfigAssistant.xml –projecthelp
+For more information, search for "Windchill Configuration Assistant" in the Windchill Help Center or the Windchill Administration – Configuring Your Windchill Environment Guide.
+
+[60] Generate Throughput and Security Audit Reports
+------------------------------------------------------------
+[Image]
+Windchill’s security auditing feature provides a historical record of who did what that caused changes in the Windchill database. The security auditing feature also provides a mechanism to retain historical records of security-related events, such as privilege changes, team changes, and denial of access.
+The reports can show many metrics from the system, for example:
+- Number created: Projects, Change Requests, Change Notices, Change Activities, Workflow Processes, Drawings, CAD Documents, Bill of Materials (BOMs), and so on
+- Number of workflow tasks completed
+- Number of drawings and objects released
+- Number of users logged in per a specific time frame
+- Average Problem Report completion time
+- Security access on objects by users
+There are several utilities available out of the box: Report Management, Usage and License Reporting, and Security Audit Reporting. These include many of the above reports. Other reporting options are included in the Windchill Business Reporting module.
+
+[61] Perform Workgroup Manager Maintenance Tasks
+------------------------------------------------------------
+[Image]
+The Windchill Workgroup Manager is a common framework that integrates Windchill and various CAD applications. The core capability of the Windchill Workgroup Manager enables you to manage your CAD data within the Windchill database. The Windchill Workgroup Manager also provides a managed area, called a Workspace, in which you develop your designs before checking them into Windchill.
+
+Each registered workspace requires space on your local disk to store objects you check out, download, or create. This space is called the cache. The Windchill Workgroup Manager enables you to:
+- View the location of the .cache folder
+- View cache size, cache used, and available disk space
+- Clear all cached objects from a server
+- Clear all cached objects for a specific workspace
+You can view the cache information in the Workgroup Manager client, click Tools > Server Management.
+To avoid system and application performance issues, the system administrator must instruct users to perform the following Workgroup Manager-related tasks:
+- Remove unused workspaces and re-initialize the client cache.
+- Re-initialize the client cache.
+- Upgrade Creo (as frequently as is feasible). Review the software compatibility matrix to ensure the desktop and server version combination is certified.
+- Keep workgroup manager client performance settings and recommendations up to date.
+- Refer to TANs/TPIs/Case Solutions from the technical support knowledge base and updated product documentation. The knowledge base is accessed from the technical support website: http://www.ptc.com/support/.
+
+[62] Purge Obsolete or Unused Data
+------------------------------------------------------------
+[Image]
+The Purge Management utility is available from the Site level Utilities page. This utility can be used to remove older or obsolete versions of objects permanently from Windchill. When purging data, you must create purge jobs and set a schedule.
+The purge operation can only be used to purge EPM documents, documents, and part objects. And if an object meets the purge criteria and is used by another object, then the system does not allow you to purge that object to keep the data integrity. For example:
+- Objects you are not authorized to delete
+- Objects that are included in a baseline
+- Objects that are published to ERP (ESI)
+- Objects that are checked out to a project
+- Objects that are included in an end item configuration
+- Objects that are included in a family table
+- Objects that are associated to a promotion notice
+- Objects that are a branch point for a new version
+- Objects with certain reference relationships, such as CAD parametric dependencies
+- An object that is a Checkin iteration in PDM for a sandbox version
+- The latest iteration of an object
+- Iterations that are referenced from a change object
+For more information about how the purge operations are controlled and the available selection criteria for purge objects, see the Windchill Help Center.
+Note: If you plan to purge a large number of objects, you should plan to do so during periods of low Windchill interactive user activity.
+
+[63] Apply Maintenance Patches and Updates
+------------------------------------------------------------
+[Image]
+Patches and updates often contain critical fixes for all types of issues: Security, Performance, Functionality, Stability, Enhancement
+Patches and new point releases are created frequently for all levels of the system, including:
+- Windchill
+- Web Server
+- Java
+- Database:
+  - Oracle
+  - SQL Server
+- Host Operating Systems (including virtualization layer)
+- Host Components:
+  - Network Adaptor
+  - Network Hardware
+The Windchill host systems and IT administrators need to regularly evaluate the available patches and updates for applicability. These patches and updates often contain critical fixes for all types of issues, including security, performance, functionality, stability, and enhancements. Any component version update should be checked against the PTC Windchill software matrix to ensure that it is currently a supported version to run Windchill. For example, you should never update JAVA automatically.
+Applicable patches should then be validated on test environments before applying them to production during maintenance windows.
+When applicable, always backup the software before applying patches or updates. Many patches and updates contain instructions on how to roll back (if required).
+
+[64] Maintain Multiple Windchill Environments
+------------------------------------------------------------
+[Image]
+In many medium and large Windchill deployments, multiple Windchill environments are available besides the production system. These other systems are essential to support maintenance and training activities, such as the following:
+- Troubleshooting issues that reproduce using only production data
+- Training new personnel on a test system closely resembling production
+- Practicing backup, failover, and recovery scenarios
+- Practicing and validation of disaster recovery to a new host
+- Testing, validating, and deploying new settings and customizations
+- Testing and practicing maintenance upgrades
+Cloning (or rehosting) the production server to another machine is an activity that is optional in the sense that it does not directly affect the operations of the production server. You can use the Windchill Rehosting utility to accomplish the activity. For details, see the Windchill Rehosting Guide.
+If the amount of data on the production server prohibits monthly cloning due to time or resource constraints, consider performing this task on a quarterly or as-needed basis instead.
+
+[65] Monitor License Usage
+------------------------------------------------------------
+[Image]
+
+The License Management utility monitors system license usage. You can access the License Information page from the Site > Utilities > License Management.
+System Administrators are required to:
+- Ensure that users are entitled to respective licensed groups.
+- Monitor the license count of the license feature.
+  - For a Named User, monitor the group membership count.
+  - For an Active Daily User, monitor the actual consumption of license counts for a 24-hour period.
+- Monitor the expiration date to remain in compliance with the Windchill licenses.
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[67] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Understand Maintenance Activities course!
+You have successfully identified the critical daily, weekly, and monthly tasks necessary for effective Windchill administration. This course has equipped you with the knowledge and tools to ensure optimal performance and reliability of your Windchill system.
+Throughout this course, you have gained several key skills and insights:
+- Perform daily system monitoring to maintain optimal performance and prevent outages.
+- Execute weekly maintenance tasks such as cleaning up unreferenced files and conducting database diagnostics.
+- Conduct monthly evaluations to ensure data integrity and system health through performance benchmarks and audits.
+- Utilize JMX and monitoring tools to proactively manage system alerts and performance metrics.
+Thank you for your dedication to mastering Windchill administration! Your commitment to learning these essential maintenance activities will greatly enhance the efficiency and reliability of your Windchill environment.
+[Image]

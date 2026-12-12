@@ -1,0 +1,927 @@
+# Windchill: Install, Deploy, and Configure Windchill (course 126)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Install, Deploy, and Configure Windchill
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview Study the Windchill platform architecture and installation process. Configure a Windchill license file. Lastly, summarize managing Windchill components services. / This course is not valid for Windchill+. Intended audience This course is for Windchill System Administrators interested in or needing guidance for installing, licensing, and configuring Windchill. | Course prerequisites Participants should have: - Windchill: Overview Course competencies - Windchill Architecture and Systems - Deployment and Configuration Options - Windchill Installation and Licensing - Manage Windchill Services
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+[3] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab tab and follow the steps to provision your VM.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient desktop icon to start Windchill. The Windchill Client command window will open.
+Please wait while Windchill starts. After around ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+Additional information
+- The Windchill link in the Chrome bookmarks bar goes to a landing page where you can sign in to Windchill.
+- The Windchill Client is not an official PTC product. It exists only in PTC University VMs.
+- The Windchill Client is a batch script that waits for Windchill to be ready for client connections, then opens Google Chrome.
+- Google Chrome is the Windchill client we use in this class; however, Firefox and Edge are available in the VM and may be used.
+- If you want to sign in as more than one Windchill user at the same time, you may:
+  - Use a separate browser, such as Firefox or Edge. Different browsers may be signed in as different users.
+  - Use an incognito window in Chrome or a private window in Firefox or Edge. An incognito or private window may be signed in as a different user than the main window.
+
+======================================================================
+MODULE: 1: Windchill Architecture and Systems
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+System administrators need to assess the basic architectural components of the Windchill system and its prerequisites.
+By the end of this section, you will be able to:
+- Discuss Windchill architectural components
+- Define System requirements and prerequisites
+
+[6] Windchill Architecture
+------------------------------------------------------------
+[Image]
+Windchill is a multi-tier architecture that can be deployed in a small configuration to run on a single server (for small organizations). It can also be configured for High Availability on a clustered system (for large organizations) serving thousands of users on a global scale.
+The architecture is commonly represented in three layers:
+- Client Layer – Contains products with which people access Windchill. Examples are applications such as a Windchill-compatible CAD system, Microsoft Word, Arbortext Editor, or a browser.
+- Application Layer – Contains web server and application servers. The application servers contain the business logic, provide interfaces to integrations to other systems (such as ERP), and are responsible for content storage. The web server enables web connectivity, giving Windchill its web-centric behavior. These two elements comprise the technology core of the Windchill solution.
+- Database Layer – Contains the database server and the LDAP (Lightweight Directory Access Protocol) server. The database tier is typically where the metadata is stored in a Relational Database Management System (RDBMS) such as Oracle or SQL Server.
+The Windchill multi-tier architecture offers the flexibility and options to be deployed with an infrastructure that can support the most demanding distributed collaborative product development processes. This architecture can support users from various company departments and suppliers, manufacturing partners, and customer communities.
+From a high-level perspective, the Windchill server components include:
+- The Windchill client
+- The web server
+- The Windchill application server
+- A database server
+- An LDAP server
+- Optional servers
+These components reside in the application and database tiers.
+
+[7] The Windchill Client
+------------------------------------------------------------
+[Image]
+The term client refers to an individual's PC, workstation, or software used to access the Windchill system.
+To sign in to the Windchill environment, the client must have network access and a web browser. Other tools, such as a Creo Parametric session or the Workgroup Manager interface, can also be used as a client instead of a web browser. Windchill requires a web browser such as Google Chrome, Mozilla Firefox, and Microsoft Edge.
+Additionally, the client requires a URL, a Windchill server, and a valid user ID and password to access the Windchill system. Optionally, an email client may also be required to receive any notification, subscription, or discussion emails from the Windchill server.
+Users may be prompted to accept some security warnings when signing in for the first time.
+As shown in the diagram, users can interact with Windchill by entering the Windchill web application URL from a web browser or using a Creo session or a workgroup manager. These methods of interaction go through the web server and servlet engine. The web server receives incoming client requests, parses the URL, and delivers content back to the requester.
+
+[8] Web Server
+------------------------------------------------------------
+[Image]
+Windchill uses a web server to provide access to the application through a web browser or web-enabled applications. The web server is responsible for hosting static content (such as HTML documents, images, JavaScript, stylesheets, and so on). It also provides access to the dynamic content delivered by the application server through the servlet engine.
+The web server can be installed on the application server in a single monolithic installation.
+Additionally, web servers can be:
+- installed in a reverse proxy configuration to provide security or load balancing.
+- installed and configured in a clustered configuration, where two or more web servers are behind a load balancing switch (providing redundancy).
+
+[9] The Windchill Server
+------------------------------------------------------------
+[Image]
+The Windchill Application Server is a combination of several components that work together to provide the application’s dynamic capabilities. The application server has two components:
+- Server Manager
+- Method Server with an embedded Tomcat Servlet Engine
+The server manager is a Java application developed by PTC and runs on each application server in a given configuration. The server manager is responsible for managing one or more method servers, user session credentials, and background system management functions such as:
+- Synchronizing the various caches across multiple method servers on the same host.
+- Synchronizing the caches through sister server manager processes on other physical application server hosts in a cluster configuration.
+The method server is a Java application developed by PTC. It is responsible for processing all client transactions and interactions with the database, LDAP servers, and, potentially, numerous other systems. The method server performs all necessary dynamic generations of content consumed by the user or back-end systems.
+The Tomcat servlet engine comes bundled with Windchill and is embedded in the method server. The servlet engine is responsible for processing servlet and JSP requests obtained from the web server, processing the request, producing the response, and then responding to the web server. Multiple method server processes can be configured on each host to increase each host server's physical scalability. When multiple method servers are configured, one is usually configured as a background method server.
+The background method server is a specialized implementation of the method server and is dedicated solely to the execution of back-end system tasks, such as:
+- Propagation of workflow tasks (Workflow queue processing)
+- Sending and receiving data with message queues
+- Generating visualization data (Processing WVS publishing jobs)
+- Indexing of newly created and modified data
+This allows the back-end processing of transactions to be physically moved to a separate process from the normal user processing.
+
+[10] Database Server
+------------------------------------------------------------
+[Image]
+A database server is used as the database repository for Windchill metadata and creates a persistence tier for the Windchill system. Content files may also be stored in the database, but they are often referenced and stored elsewhere on the network, known as a Vault.
+
+[11] LDAP
+------------------------------------------------------------
+[Image]
+Windchill supports a V3 compliant LDAP directory service or multiple LDAP directory services for two purposes:
+- To store user and group administration.
+- To store application-specific configuration information.
+Windchill has no specific limitation on the number of LDAP instances integrated with Windchill for user and group administration.
+Windchill supports various LDAP configurations to satisfy a variety of customer requirements. One such customer requirement could be to support authenticating against a corporate LDAP while maintaining application-specific user accounts in a local LDAP. This option allows fully integrated corporate LDAP environments for authentication and account management.
+
+[12] Optional Servers
+------------------------------------------------------------
+[Image]
+Depending on your requirements, you may add one or more optional features to your Windchill deployment. Most of these features are optional – if you do not use the feature, you do not need the server. A few examples are:
+- The indexing server uses Solr to enable full-text search capabilities in the Windchill environment, searching object metadata and object content. With an increase in data, indexing enables users to efficiently search for data stored in Windchill.
+The indexing server, along with the visualization worker, are two components that can be down without preventing user access, although some features will be unavailable.
+- One or more enterprise directory servers, such as Microsoft Active Directory, may be used to authenticate Windchill users. In this way, the users maintain a single login name and password across all enterprise applications. In the absence of an enterprise directory server, you may store Windchill users in a directory server or Administrative Directory.
+- Visualization workers scan Windchill content files and create lightweight viewable representations. Creo View may read these representations, enabling users to view, review, discuss, and mark up the content even if they do not have access to the original authoring application.
+- Windchill Business Reporting uses a powerful third-party reporting application that works with your Windchill data to provide rich and flexible report options.
+- File Servers and Replication is used to address performance concerns around uploading and downloading large amounts of content over a wide area network (WAN).
+- ThingWorx Navigate is an optional client and server product based on ThingWorx that integrates with Windchill to provide additional simplified, role-based applications that access Windchill PLM data.
+
+[13] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1 [multi-select]: The Windchill Application Server is a combination of which of the following components?
+Select all that apply.
+   ( ) Web Server
+   ( ) Method Server
+   ( ) Tomcat
+   ( ) Client
+   ( ) Server Manager
+Q2 [multi-select]: Where are application content files stored in Windchill?
+Select all that apply.
+   ( ) Database
+   ( ) Vault
+   ( ) LDAP
+   ( ) Application Server
+   ( ) Web Server
+
+
+[14] System Requirements
+------------------------------------------------------------
+[Image]
+- Operating system requirements
+- Prerequisite software
+- Database requirements
+- Minimum sizing requirements
+- Browser requirements
+There are several hardware configuration requirements for running the Windchill product in a production environment.
+Before installing the Windchill system, you should verify the minimum sizing and core operating system software requirements. Also, you need to review the prerequisites required to install and access the Windchill application. This is critical for the successful setting up of a production environment.
+
+[15] Operating System Requirements
+------------------------------------------------------------
+[Image]
+Microsoft Windows Server and Red Hat Enterprise Linux operating systems are supported for enterprise deployment of Windchill.
+When installing Windchill on a Linux-type operating system (OS) using standard ports, Apache and LDAP must be installed as the ROOT user account
+Supported versions are detailed in PTC Release Advisor, online at https://www.ptc.com/en/support/release-advisor.
+Additionally, desktop versions of Microsoft Windows are supported for Windchill development and testing but should not be used in production.
+
+[16] Prerequisite Software
+------------------------------------------------------------
+[Image]
+Before installing Windchill, ensure that the supported Java and web server are installed on the server. Java, web server/Servlet Engine combination, LDAP, and a database are the prerequisite software to run the Windchill application. If you install it through PTC Solution Installer (PSI), you don’t have to install the web server. PSI takes care of it.
+You can connect Windchill to your existing components if it’s already set up for user authentication and data storage. You need to provide these components details while installing Windchill to connect it.
+
+[17] Database Requirements
+------------------------------------------------------------
+[Image]
+Windchill supports Oracle and Microsoft SQL Server databases to store its data; you can choose the database that best suits your needs.
+
+[18] LDAP Requirements
+------------------------------------------------------------
+[Image]
+Default LDAP, which could be Microsoft Active Directory or another V3 compliant LDAP server, is required for managing Windchill users.
+Windchill supports Active Directory and any LDAP v3-compliant corporate directory service as LDAP directory servers.
+
+[19] Client Requirements
+------------------------------------------------------------
+[Image]
+A web browser and Java plugin are the required client components to access Windchill. Windchill is supported on the following browsers:
+- Microsoft Edge
+- Mozilla Firefox
+- Google Chrome
+- Apple Safari
+
+[20] Hardware Size Requirements
+------------------------------------------------------------
+Sizing guides display an approximation of the hardware resources required to deploy.
+ Application Server Sizing
+| Cores | Memory
+50 | 2 | 8
+100 | 2 | 12
+200 | 3 | 17
+300 | 4 | 17
+400 | 6 | 17
+500 | 7 | 22
+600 | 8 | 27
+ Database Server Sizing
+| Cores | Memory
+50 | 3 | 8
+100 | 5 | 8
+200 | 5 | 8
+300 | 6 | 8
+400 | 6 | 9
+500 | 8 | 14
+600 | 9 | 14
+Hardware sizing and the infrastructure required to support a Windchill system vary based on the customer workload and the architectural considerations. The slide displays a minimum hardware sizing recommendation for the number of weighted active users for the application server and the database server. For more details, please refer to the Hardware Sizing Guidelines technical brief on the PTC Support site.
+If you want a monolithic environment, add the number of CPUs (or cores) and memory in the application tier to the number of CPUs (or cores) and memory in the database tier.
+Engaging PTC Global Services and the PTC Enterprise Deployment Center for a more refined recommendation specific to your requirements is recommended.
+
+[21] Determine Weighted Active Users
+------------------------------------------------------------
+The hardware sizing that PTC uses is based on what is called a weighted active user. This is a simple method to determine, identify the concurrent user, and apply an average weighting factor by their respective roles to the users. For instance, a user who creates and uploads a document would have a standard weighting factor of 1.0, while a user who regularly works with moderately sized CAD data will have a weighting factor of 3.0. This addresses a significant irregularity between simple and complex transactions to address the dramatic differences in server load that users can undertake based on their standard interaction with the system.
+Weighted number of active users, calculated as:
+A = (3 x Y) + Z
+Y — Number of active CAD users, calculated as:
+Y = W x 0.30
+Z — Number of active non-CAD users, calculated as:
+Z = X x 0.20
+W — Number of CAD users that the system needs to support
+X — Number of non-CAD users that the system needs to support
+Alternatively, refer to the Windchill Server Hardware Sizing Guidelines technical brief on the PTC Support site for PTC’s recommended approach for concurrent users versus weighted active users.
+
+[22] Exercise 1: Examine the Windchill PLM Release Matrix
+------------------------------------------------------------
+[Image: image]
+Task 1: Examine the Windchill PLM Release Matrix
+1. Using a web browser outside of the virtual machine, go to https://www.ptc.com/en/support/release-advisor.
+2. Click Accept All Cookies, if prompted.
+3. Sign in with the same PTC username and password you used to access this course.
+4. Select Windchill in the Product Family list.
+5. Select Windchill PLM in the Product list.
+6. Select your version of Windchill in the version list. If you don’t know your version of Windchill, scroll to the bottom of the list and select the most recent version.
+7. Click Add.
+8. Click Next.
+9. Click the Release Matrix link near the top of the screen.
+10. Scroll to PTCProduct Interoperability. This contains supported versions of other PTC products that can integrate with Windchill PLM, such as Creo, Codebeamer, and Navigate.
+11. Scroll to Operating Systems. This shows supported operating system versions, such as Red Hat and Windows. Notice that Windchill Server is supported only on server platforms, like Red Hat Linux and Windows Server. However, desktop systems, such as desktop Windows and macOS, are supported as Windchill clients.
+12. Scroll to Application Compatibility. This contains versions of third-party products that are supported for use with Windchill, such as browsers, databases, indexing engines, Java versions, servlet engines, and web servers.
+13. Close the web browser.
+Free PTC accounts may be used to access the Release Advisor. You do not have to purchase a PTC product.
+In this exercise, you:
+- Reviewed Windchill compatibility with PTC products and third-party applications
+- Examined supported operating systems and platform requirements for Windchill deployments
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[23] Design challenge
+------------------------------------------------------------
+[Image]
+Company A needs a server that supports 1,200 total users, 800 of which are non-CAD users and 400 are CAD users. Determine the recommended number of CPUs and RAM required for the Windchill Application Server. Use the Reference/Calculations sheet provided to calculate the answers.
+- CPU
+- RAM
+- Windchill Application Server
+
+[24] Reference/Calculations Sheet
+------------------------------------------------------------
+W — Number of CAD users that the system needs to support = …….
+X — Number of non-CAD users that the system needs to support = …….
+Number of active CAD users (Y) = W x 0.30 =
+Number of active Non CAD users (Z) = X x 0.20 =
+Weighted no. of active users, calculated as:
+A = (3 x Y) + Z
+A user who creates and uploads a document would have a standard weighting factor of 1.0, while a user who regularly works with moderately sized CAD data will have a weighting factor of 3.0. This addresses a significant irregularity between simple and complex transactions to address the dramatic differences in server load that users can undertake based on their standard interaction with the system.
+
+[25] Design challenge: Answer
+------------------------------------------------------------
+[Image]
+First, we calculate the weighted number of active users.
+According to the Determine Weighted Active Users slide, this can be estimated using the formula:
+A = (3 x Y) + Z
+Y is the number of active CAD users, estimated as:
+Y = W x 0.3
+The design challenge has 400 CAD users, making Y:
+Y = 400 x 0.3, or 120
+Z is the number of active non-CAD users, estimated as:
+Z = X x 0.20
+The design challenge has 800 non-CAD users, making Z:
+Z = 800 x 0.20, or 160
+Entering those values into the first formula, we get:
+A = (3 x 120) + 160, or 520
+According to the Hardware Size Requirements slide, 520 weighted active users should need:
+•An application server with seven cores and 22 GB RAM.
+•A database server with eight cores and 14 GB RAM.
+A more refined answer may be achieved by examining the Hardware Sizing Guidelines technical brief from PTC support or engaging the PTC Enterprise Development Center for a more refined recommendation based upon your requirements.
+
+======================================================================
+MODULE: 2: Deployment and Configuration Options
+======================================================================
+
+
+[27] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Discuss deployment options.
+- Define configuration options.
+
+[28] Highlights
+------------------------------------------------------------
+[Image]
+When your company purchases Windchill, there is a basic deployment decision related to Windchill's actual deployment and management.
+There are three main deployment options: on-premise, on the cloud by third party, or Windchill+ Service offering.
+When deciding on your Windchill deployment architecture, you can consider one of the configuration options to suit your needs.
+
+[29] On-Premise Deployment
+------------------------------------------------------------
+[Image]
+On-premise deployment means hosting and managing the Windchill software on your premises servers. You are responsible for maintaining the infrastructure, application support, and performance.
+With an on-premise deployment, you can perform the deployment yourself or engage PTC Global Services (or a PTC-certified partner) to manage the deployment on company servers. This option is suitable for companies with a robust IT organization and a strong desire to maintain in-house control.
+
+[30] Third-Party Cloud Deployment
+------------------------------------------------------------
+[Image]
+Another option is to deploy Windchill on the cloud, where the Windchill application is deployed, hosted, and managed on a third-party server, usually on a public cloud platform such as Microsoft Azure, AWS, or other cloud-based “Infrastructure as a Service” deployment options.
+You can deploy it yourself or engage PTC Global Services or a PTC-certified partner. This option is suitable for companies to reduce the infrastructure overhead and to leverage flexibility to add or remove hardware based on the changing requirements. The company also has the flexibility to pay for what they use.
+
+[31] Windchill+
+------------------------------------------------------------
+[Image]
+Lastly, you may opt to use the Windchill+ deployment option. PTC provides a managed-services deployment option. Windchill+ hosts your Windchill solution in a secure environment within commercial cloud services and performs ongoing application management, performance tuning, and updates.
+With Windchill+, companies purchasing Windchill can accelerate deployment, minimize IT costs and requirements, and ensure ongoing performance.
+This option is suitable for companies having challenges in implementing and maintaining enterprise applications. It is also suitable for companies concerned with the IT burden and expertise required to manage Windchill.
+PTC (the vendor) takes responsibility for application maintenance, support, security, compliance, disaster recovery, and upgrades.
+
+[32] Monolithic (Single-Tier) Configuration
+------------------------------------------------------------
+[Image]
+A monolithic or single-tier configuration is the most straightforward installation where all the architecture components are present on the same physical operating system and hardware.
+This configuration is mostly used for small customer implementations and development and testing environments.
+In production, the use of this configuration is generally overtaxed with processes that compete for resources, particularly between Oracle and the Windchill software stack. PTC does not typically recommend this configuration for customers who have more than 100 named users accessing the system.
+
+[33] Multi-Tiered
+------------------------------------------------------------
+[Image]
+Customers often want to separate various layers in the architecture to conform to their specific requirements for security, segregation of application responsibilities, scalability of individual components, and any other options.
+A multi-tiered configuration affords you the flexibility to configure Windchill in many ways so that your needs are met. You can scale Windchill vertically and horizontally and configure the software to address the infrastructure's specific IT or business requirements.
+PTC recommends separating the web and application server from the database server for all production configurations. Customers commonly separate the application tier from the web server and use a reverse proxy or standalone web server in a DMZ for greater security. This approach gives users access to a secured server before accessing the application servers.
+
+[34] Clustered Configuration
+------------------------------------------------------------
+[Image]
+A cluster is a group of computers that can be accessed independently or as a single unit. These are managed together, and they participate in workload management. Clustering is mainly used for scalability, failover, and load balancing. When one node or application server fails, the load is picked up by other servers in the cluster.
+This configuration is mostly used for large customer implementations. The slide displays a typical cluster application server configuration. This configuration consists of five segments: a load balancing router, one or more additional Windchill servers, an LDAP server, a Primary Cache server, and a persistence storage server.
+The load balancing router takes requests from clients and distributes them among one of the many Windchill servers. This router appears as a single Windchill server to the rest of the network.
+The Windchill servers that participate in a cluster are like those of a simple autonomous Windchill server, except that they share a database and caching mechanism with other cluster members. One of the servers can be designated as “Primary Cache,” whose responsibility is to synchronize the cache across all client caches. The server manager process manages caching on each node in the cluster. They share a common DNS name to direct clients to the cluster instead of the individual Windchill server for subsequent requests.
+While this architecture shows a one-to-one mapping between the web servers and the application servers, the relationship between a single web server and the application servers can be defined as a one-to-one or one-to-many relationship. For a large cluster implementation, using one-to-many relationships allows two web servers to be used with three or more application servers associated with both web servers. The choices involved with this architecture are often driven by customer security requirements, rather than physical necessity. For a cluster deployment, a single database stores the persistence data for the entire cluster.
+Like the clustered application servers, a clustered database solution can be used to improve the site database’s reliability.
+When installing a Critical Patch Set (CPS) on a cluster, the recommended approach is to apply the CPS to one node, then clone that node out to the other systems.
+
+[35] What are the advantages of a cluster configuration over a single server?
+------------------------------------------------------------
+[Image]
+The main advantages of a cluster over a single server are increased performance, scalability, and reliability. Performance increases because Windchill server processes have less competition on a given node. The system is scalable. As the load increases, additional Windchill servers can be added. This scalability also provides a more reliable system. When a Windchill server fails, requests can be directed to the remaining servers.
+Clustering is mainly used for scalability, failover, and load balancing. When one node or application server fails, the load is picked up by other servers in the cluster.
+
+======================================================================
+MODULE: 3: Windchill Installation and Licensing
+======================================================================
+
+
+[37] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Examine Windchill installation process overview
+- Discuss Installation planning
+- Explore Installation types
+- Define Installation prerequisites
+- Examine the PTC Solution Installer
+- Deploy a Windchill License
+
+[38] Windchill Installation Process Overview
+------------------------------------------------------------
+[Image]
+Windchill Installation is a three-step process.
+1. Installation Planning and Prerequisite – In this process step, you detail the solution you intend to install, identify the machines you intend to install them on, including all servers, client requirements, database to use, staging directories to use, and check the prerequisite configurations, if any are required for the installation.
+2. Run the Installers – In this process step, you use the PSI to install the Windchill solution and any additional modules. The PSI is a single installation program that installs Windchill solutions. The PSI enables you to select the Windchill products and platform components to install and then prompts you for the information required for your selections.
+3. Advance Configuration – In this process step, you retrieve and configure your license for your Windchill solution. Based on your requirement, you may perform some additional configuration, such as installing a Windchill File Server at a remote site or configuring the Windchill service as a Windows service.
+For more information, you can refer to the Advanced Configuration section from the Windchill Installation and Configuration guide.
+
+[39] Installation Planning
+------------------------------------------------------------
+[Image]
+The installation of Windchill and its related solutions require careful planning and preparation.
+Before you begin a Windchill installation process, you should:
+- Have a clear goal of the solutions you intend to install, whether installing a complete solution or a single product.
+- Know the installation type you will be using for your deployment, whether you are going to update, upgrade, or perform a fresh installation.
+- Select the database for your Windchill before the installation and whether you are going to use a new database or an existing one. You may use the PSI to create a database for yourself. You must ensure that certain configurations and requirements are met if you decide to use an existing database. During the installation of Windchill using the PSI, there will be prompts to type certain database information.
+- Review the software matrices and verify that you have the appropriate system requirements.
+[Image]
+Once you have identified what solution type and database that you are going to use, you should:
+- Identify the machines that you are going to use for your deployment.
+- Review the software matrices and verify that you have the appropriate system requirements.
+- Review the mandatory and optional platform components and features you want to use.
+- Set the appropriate permissions, administrative rights, and, if applicable, security clearances to complete the installation.
+We recommend referring to the Windchill Installation and Configuration guide for more details.
+
+[40] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1 [multi-select]: Which of the following components are required to install Windchill?
+Select all that apply.
+   ( ) JDK
+   ( ) Database
+   ( ) LDAP Server
+   ( ) Apache
+
+
+[41] Installation Prerequisites
+------------------------------------------------------------
+[Image]
+Before launching the PSI, ensure that you have made the minimum required settings to complete the installation process. At a minimum, you need to:
+- Set permission levels – You must have administrator permissions before you can install your Windchill solution.
+- Set the installation directory on Microsoft Windows to ensure that the server can run as a Windows service.
+- Select an appropriate staging directory – During installation, the PSI can use a common staging area where any images have previously been downloaded. A staging area can be defined on a location directly on the local machine or you can use a mapped network drive.
+- In a multi-tier installation, you first need to execute PSI on the database server and then execute it on the application server. To accomplish this, you must either create a staging area on each server machine or use a network drive mapped to each machine with read and write permissions for both.
+- Disable security features that may prevent the PSI from properly installing all solutions or optional products:
+  - To complete a PSI installation on a Windows server, you must first disable the Windows Firewall and the Internet Explorer Enhanced Security Configuration option.
+  - You can disable the Internet Explorer Enhanced Security Configuration option to continue with your installation without first installing each product component, while disabling the Windows Firewall prevents access permission problems on ports used by the Windchill solution during installation.
+- Configure Windchill for Arbortext Publishing Engine (PE)
+- Prepare the Enterprise LDAP for Data Load – If you are connecting to an enterprise LDAP using the PSI and want to load base data, verify that none of these out-of-the-box groups are in any repository when specifying "Base Distinguished Name of Enterprise User Entries":
+  - Administrators
+  - Attribute Administrators
+  - Experience Manager Administrators
+  - Replication Managers
+  - Type Administrators
+  - Workflow Administrators
+  - Workflow Authors
+- Prepare the Enterprise LDAP Active Directory
+- Configure for IPv6 Compliance – Windchill solutions that are configured to be IPv6 compliant are:
+  - Send and receive IPv6 packets with an IPv6 client.
+  - Use IPv6 addresses and features available through the API
+  - Several third-party applications do not yet support IPv6, so sites implementing IPv6 must have a dual-stack Windchill server (IPv4/IPv6) to integrate with IPv4-enabled third-party applications.
+-  Specify UNIX Settings – If installing on UNIX, note that Windchill requires the following:
+  - An X Windows session capable of displaying xterm.
+  - The xterm application needs to be installed.
+  - Additionally, on UNIX systems, the shell limits for the maximum number of open file descriptors must be set to a minimum of 4,096.
+- Verify Server Time and Date – Some third-party products that are installed with your solution utilize the time and date stamp on the solution server. To ensure proper installation, verify that the time and date are accurate on the solution server.
+
+[42] PTC Solution Installer
+------------------------------------------------------------
+[Image]
+The PTC Solution Installer is a small desktop application that simplifies the installation of Windchill solutions. It can be used for fresh installations, updates, and upgrades. You can use the PSI to select the Windchill products and platform components to install. The PSI then prompts you for the information required for your selections. Depending on the complexity of your installation, manual configuration steps may be required to complete your installation.
+When running the PSI, you will be prompted to type the following information:
+- The PTC Solution and optional products you want to install.
+- The mandatory and optional platform components and features you want to use.
+- Additional Windchill configuration or installation information, such as language and administrative settings, installation and staging directories, and data and LDAP settings.
+
+[43] Exercise 2: Explore the PSI User Interface
+------------------------------------------------------------
+[Image]
+Task 1: Explore the PSI User Interface
+1. Browse to W:\WCSA-ICOV-Lab-Files\MED-60702-CD-131_13-1-2-0_PTC-Solution-Installer.
+2. Double-click setup.vbs
+3. Select the default language to use during the installation and click OK
+4. Optionally, examine the linked documentation.
+5. Click Next
+6. Accept the license agreement and click Next.
+7. Select the I have read the above statement
+8. On the Install Type Options screen, select New Product Installation and click Next.
+The Next button is grayed out until you select an installation type.
+9. On the Select Product screen, select the checkboxes for the following products and click Next
+- Windchill PDMLink
+- Windchill ProjectLink
+Some products can be optionally installed as standalone by selecting the Standalone Product checkbox.
+10. Click Next.
+11. On the optional product screens, select the checkboxes for the following products:
+- Windchill Platform Structures
+- Windchill Information Modeler
+- Creo View Desktop
+- Thumbnail Generator and Viewable Compression Utilities
+12. Click Next.
+13. Verify the following settings:
+- Java Development Kit (JDK) – Configure to an existing local installation
+- HTTP Server – Install and Configure
+- Database Software – Oracle
+14. Click Next.
+15. Verify the product list you selected to install.
+16. On the same summary screen, select the Enable Remote File Server Support checkbox to add as an optional feature.
+17. Click Next.
+18. On the database configuration options screen, select the following options:
+- Database – Use Existing Database
+- Database Installation User – Create New User
+19. Click Next.
+20. Provide a name to identify the installation instance. In the Installation Name field, type PTCPLM.
+21. Click Next
+22. On the installation directory locations screen, ensure the following paths are listed in the fields:
+- Base Installation Directory – C:\ptc\Windchill_13.1
+- Installation Directory for Windchill – C:\ptc\Windchill_13.1\Windchill
+- Select Java 11 Directory for Windchill – C:\Program Files\Java\jdk-21.0.10
+- Installation Directory for PTC HTTP Server – C:\ptc\Windchill_13.1\HTTPServer
+- Installation Directory for Oracle Configuration Utility – C:\ptc\Windchill_13.1\ocu
+23. Click Next.
+If you encounter a Validation Failed response window, do the following:
+- Set the System environment variable WT_HOME to ‘C:\ptc\Windchill_13.1\Windchill-Test’
+- Stop, then relaunch setup.vbs
+- Replace the ‘*Installation Directory for Windchill’ field value with ‘C:\ptc\Windchill_13.1\Windchill-Test’.
+24. On the web server and servlet engine screen, type ptc-training.ptc.com in the Web Server DNS Registered Host Name field, if necessary.
+25. Edit the HTTP Port Number to 8080.
+26. Click Next.
+27. On the preferred language setting screen, select the checkboxes for French and German.
+28. Click Next.
+29. On the LDAP configuration screen, type this information in the following fields:
+- Base Distinguished Name for LDAP Users – o=ptc
+- LDAP Server Host Name – ptc-training.ptc.com
+- LDAP Password – admin
+30. Click Next.
+31. Scroll down to review more LDAP attribute details. Keep the default settings. Click Next.
+If you are going to use the Enterprise LDAP server for your solution, then you need to enable the option and the respective details to configure it with the solution.
+32. Select the dataset that you would like to load. Data loading initializes and populates the Windchill database with base or demonstration data. The base data for all the installed Windchill products must be loaded before you can use Windchill. For training purposes, keep the default checkboxes selection and click Next.
+33. Provide the database information to configure your solution. Provide the following information:
+- Ensure the Enable Multibyte character set storage checkbox is selected.
+- Type ptc-training.ptc.com as Oracle hostname.
+- Type manager in the ‘SYSTEM’ Account Password field.
+- Type installpds1 as the User Name.
+- Type installpds1 as the password. Type it again to confirm the password.
+ The installation cannot continue unless these credentials are correct and the installer can connect to the database. If necessary, start the database listener service from the Windows Services panel.
+34. Click Next.
+35. On the licensing screen, select the Configure Licensing later checkbox and click Next.
+36. In the Administrative user settings, type the following details:
+- Site Administrator User Name – wcadmin1
+- Site Administrator Password – wcadmin1
+37. Click Next.
+38. In the Enter Administrative Settings For Your Solution screen, type the following information:
+- Initial Organization Name – PTC
+- Organization Internet Domain Name – ptc-training.ptc.com
+If you are installing a Windchill+ development system, the organization internet domain must be ptcmscloud.com.
+39. Click Next.
+40. Specify where to create product icons. Keep the default selection and click Next.
+The PSI populates the staging area location from where it is launched. You can add or copy all required installers to this staging area. Also, note that the PSI didn’t find the installers for the listed components, indicating to copy the installers to the staging directory except the PSI installers.
+41. Click Cancel and Quit.
+In this exercise, you:
+- Navigated the PSI installation workflow and selected Windchill products, features, and installation options
+- Configured key settings for the Windchill environment, including database, web server, LDAP, languages, and administrator accounts
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[44] Installation of Log Files
+------------------------------------------------------------
+[Image]
+During the installation, the information is written into various log files. The log files are in <installation directory>/installer/logs.
+There are generally two log files written per installation session:
+- <installer short name>_InstallLog.xml
+- <installer short name>_PtcInstall.log
+When multiple executions of the same installer are performed to the same installation directory, these log files are backed up, and the file names are changed to include a sequence number. The sequence numbers begin with 000. For example, the log files for the first execution of the installer would be named as follows:
+- For example, WNC_InstallLog.000.xml
+- For example, WNC_PtcInstall.000.log
+Up until the point where you have clicked Install on the Installation Summary panel, the log files are written to the temporary directory controlled by the operating system as follows:
+- On Windows, the environment variable %TMP% is used and typically defaults to Local Settings\Temp directory of the current users in the User Profile directory. For example, d:\User Profiles\<userid.domain>\Local Settings\Temp.
+- On UNIX, the logs are temporarily written to either /var/tmp or /tmp (JVM implementation dependent). Suppose the installer does not have permission to write to the temporary directory. In that case, it writes the <installer short name>_InstallLog.xml file to the user's <HOME> directory, but the <installer short name>_PtcInstall.log is held in memory until they are both written to <Windchill>/installer/logs. If the installation fails before you have clicked Install, there is no <installer short name>_PtcInstall.log written when the installer does not have permission to write to the temporary directory.
+If problems occur during the installation, write down the log files location and be prepared to send the logs to PTC Technical Support for analysis.
+
+[45] Recover an Installation
+------------------------------------------------------------
+[Image]
+If your installation was unsuccessful and you run the PSI again on the same machine, you can recover your installation. This allows you to fix the issue that caused the installation from that point.
+To recover a failed installation:
+1. Execute the PSI.
+2. On the first screen with the PTC logo, select the installer language and click Next.
+3. Review the Before You Begin option and click Next.
+4. Review the license and have the appropriate person accept it. Click Next.
+5. A “Recover Failed Installation” message is displayed. Click Yes to recover the most recent failed installation; if you have more than one, click No and continue to the next screen.
+6. Perform the following steps based on your action from step 5:
+  - If you have clicked Yes in step 5, verify the installation information and correct the information that caused the failure.
+  - If you have clicked No in step 5, select Recover and click Next.
+    1. Select your installation to complete and click Next.
+    2. Verify the installation information and correct the information that caused the failure.
+
+[46] Review the Installation Summary
+------------------------------------------------------------
+[Image]
+You can review the installation details during and after installation. The PSI panel lets you review the installation details you specified for your installation and the values selected for you by default. A summary page indicates the estimated disk space requirements to complete the installation based on your selected options. Review these details to ensure a smooth installation.
+You can save this information for your future reference.
+A file called PTCSolnInstaller-installer.properties and an HTML version of this called summary.html is saved to your local machine.
+- \installer\PTCSolnInstaller-installer.properties
+- \installer\Summary.html
+
+[47] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: True or false? A Windchill user can change the Windchill UI display language.
+   ( ) True
+   ( ) False
+
+
+[48] Windchill License
+------------------------------------------------------------
+[Image]
+Windchill requires a valid license to run the system. License files are locked to the Windchill server through a unique serverID regardless of configuration (Monolithic I Cluster) deployment.
+The license contains all your Windchill entitlements. Windchill users are entitled to a license through license group membership. Access to the entitled feature will be limited to the number of purchased licenses.
+
+[49] Obtain a Windchill License File
+------------------------------------------------------------
+[Image]
+Licenses can be retrieved and managed online or manually. You can import a license automatically at the time of installation using PSI by providing PTC credentials and an activation ID. In case of online connectivity, upon startup and every 24 hours, Windchill synchronizes with the PTC backend systems and checks for a valid license. Any changes in license entitlement are managed automatically.
+You can import your license file manually using the Windchill License Management utility. Any changes in the license subscription and the license entitlement are to be managed manually.
+System administrators are required to add users to the respective license group to entitle the users to a license. This will enable users to access and use Windchill features based on the license definition.
+You can deploy a Windchill license to the relevant server either online, through the built-in License Management utility, or offline, by first retrieving and downloading a license file in the Manage Licensing app.
+
+[50] License Types
+------------------------------------------------------------
+[Image]
+Windchill supports two types of licenses. Based on the duration for which you can purchase a license:
+- Perpetual license – You do not need to renew a permanent license once you purchase it. The perpetual license type supports the Named license model.
+- Subscription license – A license that is valid for a fixed period. Once the license period expires, you can renew the license for an additional fixed period. The subscription type of license supports both Named and Active Daily User license models.
+
+[51] PTC Subscription
+------------------------------------------------------------
+[Image]
+Subscription is a way to access PTC software licenses in a pay-as-you-go model rather than one large upfront license purchase.
+During your subscription to PTC software, you’ll also get:
+- New releases, ongoing maintenance, and security updates to keep you up and running.
+If you are informed by PTC of a vulnerability affecting Windchill, you should follow the PTC recommendation (workaround(s), maintenance release(s) and/or patches to be installed).
+- Ability to change capabilities so that you can access only the software you need when you need it.
+- Self-paced eLearning content on-demand to improve your skills.
+- Assisted support with remote desktop diagnostics from certified and multi-language support engineers and eSupport.
+- Smart connected and proactive support to pinpoint problems sooner, see trends, and operate more efficiently.
+Benefits
+- New releases
+ A Long-Term Support Release is the vehicle of choice to deliver new Windchill functionality.
+- Ongoing maintenance
+- Security updates
+- eLearning content
+- Assisted support
+
+[52] License Model
+------------------------------------------------------------
+[Image]
+All users must be entitled to a Windchill license by the Windchill administrator through respective license group membership. Windchill has two user license models: Named User License and Active Daily User License.
+Named User Licenses
+The count of entitled licensed users is limited to the number of purchased named user licenses. For example, if the user count of PDMLink licenses is 10, the administrator can add only 10 users to the group. If the license count exceeds the PDMLink feature, the user cannot be added to the PDMLink group.
+Active Daily User License
+There are no limits to the number of users who can be entitled to an Active Daily User (ADU) license. The limit is applied at the time of the user accessing the application. If the ADU limit is exceeded, the user is presented with an error message indicating a lack of appropriate license. For example, suppose the user is a member of any Active Daily User license group, and license count is available for the purchased Active Daily User license feature. In that case, the user can log on to Windchill. But if the user count exceeds the entitled count for the Active Daily User license feature, then the user cannot sign in to Windchill.
+
+[53] License Management Utility
+------------------------------------------------------------
+[Image]
+The License Management utility provides a simplified way of managing licenses in Windchill. Using the License Management utility, you can:
+- Activate licenses
+- Renew a license
+- Track license consumption
+- Save license settings
+- View license notifications
+- Generate reports
+The License Management utility is found at the location Site > Utilities > License Management.
+
+[54] View License Information
+------------------------------------------------------------
+[Image]
+On successful activation of your license, the license features purchased are displayed in the License Information tab of the License Management utility in Windchill. If you are connected online, Windchill synchronizes with the PTC backend system every 24 hours to check for any changes in license entitlement. Those changes can be viewed in the License Details table.
+The License Details table displays the name, the total quantity, the available quantity after consumption, and the expiration date of the license feature purchased.
+If the available count is displayed as zero for a license feature, it implies that the license count has been exceeded. In such a case, administrators cannot add users to that license group.
+
+[55] License Notification
+------------------------------------------------------------
+[Image]
+Use the License Notifications tab to view all license-related notifications.
+Administrators group members are presented with a notification message at the time of sign in if one of the following conditions are met:
+- License file will expire within 30 days.
+- Windchill has not been configured with a valid license.
+- The configured license has expired.
+Additionally, a bell icon appears on the Windchill browser page to indicate that it will expire soon. This is similar to a permanent notification or reminder for users in the administrators group that they need to take corrective actions for renewing their license. You can navigate to the License Notifications tab by clicking the bell icon displayed on the Windchill browser page.
+
+[56] License Report
+------------------------------------------------------------
+[Image]
+You can generate a license usage report from the Report tab. Select a time duration from the Select Period list and click Generate.
+The generated LicensingReport.html report provides information about the Windchill license usage in the following format:
+- General Information section
+- Reporting Period – Specifies the date range for report generation.
+- Registered Users – Specifies the number of users who have access to Windchill based on the JNDI adapter configuration.
+- Total Active Users – Specifies the number of active users defined within the WTUser table.
+- Active Users in the past 30 days – Specifies the number of users who have logged on during the last 30 days.
+- Deleted Users
+- Disconnected Users
+- License Usage Summary – Lists the active license groups, number of users in each license group, total licenses, and the number of licenses used.
+- Detailed License Usage – Lists the types of licenses used by each active user.
+- Active Daily License Usage Summary Info – Lists the maximum number of concurrent users in a day per license group over a week.
+- Detailed Active User License Usage – Lists the usage count per user per license group over a week.
+- License Feature Usage – Provides information on the usage of license features such as license name, feature name, total license count, license available count, license type, license expiration date, or whether or not the license has expired, license group name, and license group size.
+
+[57] The License Management UI
+------------------------------------------------------------
+[Image]
+License Management utility provides a simplified way of managing licenses in Windchill.
+On the Settings tab, in the License Management utility, activate licenses using one of these options:
+- Retrieve license online – Use this option to activate your license key automatically.
+  - On the Settings tab, click the Retrieve license online option. The page gets refreshed with the required input fields such as:
+    - PTC Username – Type your PTC username.
+    - PTC Password – Type your PTC password.
+    - Retry Attempts – The maximum number of times the Windchill server will attempt to contact the PTC back end system to check for changes in license entitlement. Specify a value from 1 to 20 for maximum retry attempts. The default value for a retry attempt is 5.
+    - Retry Interval – Specifies the time (in minutes) interval between retry attempts executed by the Windchill server.
+  - Specify a value from 1 to 30 for maximum retry interval. The default value is 5 minutes. Save your settings and click the Get License button to fetch your license. The PTC backend system processes the license request and generates the response. The license is activated automatically in the Windchill system, and a new record is added to the table on the License Information tab.
+- Import license from a file – Use this option to activate your license key manually.
+  - In the manual process, you need to request a license file for your host. Navigate to eSupport > Tools tab on PTC website. In License Management, select the PTC Licensing Tool to launch the PTC License and Delivery portal and provide the necessary details.
+  - The PTC License and Delivery portal processes the request. Upon successful processing, the capability response file will be downloaded to a default location. You then upload the capability response file to activate the license in Windchill.
+
+[58] Manage Licenses for Test and Development Systems
+------------------------------------------------------------
+[Image]
+Non-production instances of Windchill, such as Test and Development systems, also require a license file to operate. The process of acquiring the license is identical.
+Based on your requirement, you can set up multiple Test or Development instances and acquire a license file for each accordingly. You can change the allocated quantities and distribute the purchased license to the number of Development and Test instances as needed. However the consumption count should not exceed the total quantity that is purchased.
+In the case of rehosting your Windchill environment, the system will be assigned a new host ID for licensing purposes. If you have set up your online retrieval environment, it will automatically get a new license file. If that is not the case, you must obtain it from the PTC License and Delivery Portal.
+
+[59] License Validation
+------------------------------------------------------------
+[Image]
+Windchill synchronizes with the PTC backend system and checks for a valid license. If the license is invalid or the subscription term has expired, then Windchill shuts down. PTC offers a 30-day grace period built into the license file.
+For example, if a customer has purchased an MPMLink for 12 months, the license file issued to them is 13 months instead of 12 months. If the customer doesn’t renew the license, Windchill will shut down at the end of the term. Additionally, a grace period of six hours is provided for obtaining and enabling the license file. If the administrator is unable to do so, then Windchill will shut down. In the case of a cluster environment, Windchill will shut down in all the nodes.
+The PTC License Management portal is referred to as the PTC backend system. In this portal, you can generate a capability response manually and manage the license life cycle.
+
+[60] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Which user group would you prefer to entitle to an Active Daily User license group?
+   ( ) Light Users Group
+   ( ) Heavy Users Group
+
+
+======================================================================
+MODULE: 4: Manage Windchill Services
+======================================================================
+
+
+[62] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Identify Windchill components and their corresponding operating system services
+
+[63] Windchill Services
+------------------------------------------------------------
+[Image]
+Windchill uses different components to store and process its data. During its installation, each of these components creates one or more operating system processes. As a system administrator, you must be aware of all the Windchill components and their corresponding operating system services. The following list represents the primary Windchill components:
+- Web Server, such as Apache
+- LDAP Server
+- Database, such as Oracle or SQL Server
+- Windchill Servers, such as Server Manager and Method Server
+When started, both the Apache web server and the LDAP Server initiate only one process or service.
+The Oracle database creates several operating system services during installation and configuration. For Windchill to function, the following Oracle services must be started successfully:
+- Oracle listener service
+- Oracle instance service
+If you are using the SQL Server database, the following services need to be started:
+- Database Engine service
+- SQL Server Agent service
+- SQL Service Browser service
+The Windchill component itself is represented by the Server Manager and Method Server. The Server Manager and Method Server represent the Windchill component itself.
+A typical production environment normally contains one or more optional components. These optional components may include but are not limited to the Solr indexing engine and Cognos Reporting Server. Your VM is installed with the Solr indexing engine.
+
+[64] Start/Stop the Apache Web Server
+------------------------------------------------------------
+[Image]
+As a system administrator, you must know the commands or the procedures to start and stop different Windchill components.
+On Microsoft Windows, Apache can be stopped by typing net stop “Windchill-Apache” in the Windchill Shell. On Microsoft Windows, Apache can also be configured to run as a Windows service. If Apache has been configured to run as a Windows service, you can access the Windows Control Panel Services to start or stop Apache.
+On UNIX systems, issue an “Apachectl start” or “Apachectl stop” command to start or stop Apache.
+
+[65] Exercise 3: Stop Windchill Services
+------------------------------------------------------------
+[Image]
+Task 1: Stop Windchill Server
+1. Click Windchill Shell on the Windows taskbar to open the Windchill Shell.
+2. Type windchill stop, then press Enter.
+3. Check for the success message that the Server Manager is stopped.
+[Image]
+Task 2: Stop Third-Party Services
+1. In the Windchill Shell, type services.msc, then press Enter to open the Services desktop app.
+2. Stop the OpenDJ Server service.
+If you receive a Services response dialog, click OK. The service is stopped.
+3. In the Services app, stop the Windchill-Apache service.
+You can also use the Windchill Shell to stop Apache. Type net stop “Windchill-Apache”.
+4. Stop the OracleOraDB19Home1TNSListener service.
+If prompted to also stop the Windchill-Start, do so and continue.
+5. Stop the OracleServiceWIND service.
+6. Wait for the Service Control window to disappear. It takes a minute or two to stop the OracleServiceWIND service.
+7. Do not close the Services app.
+In this exercise, you:
+- Stopped the Windchill server using the Windchill Shell
+- Stopped supporting services, including LDAP, Apache, and Oracle components
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[66] Start/Stop the LDAP Server
+------------------------------------------------------------
+[Image]
+LDAP startup and shutdown scripts are stored in the LDAP installation directory. The Windchill Directory Server is no longer bundled or installed with Windchill. Therefore, a third-party LDAP server is required. We have continued to use the WindchillDS directory for training purposes and have installed a third-party LDAP Server called OpenDJ.
+Use the two batch files to start and stop the Directory Server on a Windows platform:
+- <Install Directory>\WindchillDS\bat\start-ds
+- <Install Directory>\WindchillDS\bat\stop-ds
+
+[67] Start/Stop the Oracle Server
+------------------------------------------------------------
+[Image]
+Oracle services, such as the listener and the instance service, can be started or stopped by accessing the Control Panel Services panel in Windows.
+In UNIX, use the commands to start and stop the listener service:
+- lsnrctl start
+- lsnrctl stop
+Oracle also provides two UNIX scripts that assist DBAs with starting and stopping the database: dbstart and dbshut.
+The dbstart command can be added to the UNIX server's initialization or run-level scripts. This enables dbstart to be executed each time the machine is booted. The dbstart and dbshut shell scripts do not exist on a Windows platform.
+
+[68] Start/Stop SQL Server
+------------------------------------------------------------
+[Image]
+You can use the Windows Services panel to start or stop the SQL Server database services.
+The three services that should be running for Windchill to work are:
+- SQL Server (WINDCHILL) is the database engine service known as the instance service. This service gets configured during the installation and configuration of Windchill.
+- SQL Server Agent (WINDCHILL) is a Windows service that executes scheduled administrative tasks called jobs and alerts.
+- SQL Server Browser is a Windows service that listens for incoming requests for SQL Server resources and provides clients information about SQL Server instances installed on the computer.
+Alternatively, you can use the SQL Server Configuration Manager utility to start or stop database services.
+
+[69] Start/Stop Windchill
+------------------------------------------------------------
+[Image]
+After starting all other services, especially Oracle and the LDAP Server, the Windchill Server Manager and Method Server can be started by issuing the windchill start command. Similarly, the windchill stop command can be used to stop both servers.
+Both commands must be run from the Windchill Shell.
+Alternatively, a JMX client, such as JConsole, can be used to start or stop Windchill servers; however, this is not a preferred or commonly used method to start or stop Windchill.
+
+[70] Exercise 4: Start Windchill Services
+------------------------------------------------------------
+[Image]
+Task 1: Start the Apache Server
+1. In the Windchill Shell, type net start "Windchill-Apache“ and then press Enter.
+If you receive an error, close Windchill Shell, right-click the Windchill Shell Taskbar icon, then right-click again on the Windchill Shell option, and Run as administrator. Then repeat the above command.
+2. Confirm the success message in the Windchill Shell.
+[Image]
+Task 2: Start Windchill DS
+1. In the Windows Services app, start the OpenDJ Service to start the LDAP Server.
+[Image]
+Task 3: Start Oracle Services
+1. In the Windows Services app, start the OracleOraDB19Home1TNSListener service.
+2. Start the OracleServiceWIND service. This may take a minute or two.
+3. When the Service Control window disappears, close the Services app.
+[Image]
+Task 4: Start Windchill
+1. In the Windchill Shell, type windchill start.
+2. Press Enter to start the Windchill Server Manager and the Windchill Method Server.
+3. (Optional) Open the Windows Task Manager and observe the running Java processes and details.
+This process can take several minutes.
+[Image]
+Task 5: Sign in to Windchill
+1. On the desktop, double-click the WindchillClient icon.
+2. Wait for Chrome to launch. This may take up to 15 minutes.
+3. Click Sign In.
+If necessary, click the Close button first.
+4. Sign in with the username wcadmin and the password wcadmin.
+5. Go to Site > Utilities > Server Status and check the uptime of the servers.
+In this exercise, you:
+- Started Windchill services, including Apache, LDAP, Oracle, and the Windchill server
+- Signed in to Windchill and verified server status and uptime
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[71] Run Apache as a Windows Service
+------------------------------------------------------------
+[Image]
+Windchill can integrate primary and optional components. This adds an overhead to an administrator to manage these services individually. The easiest way to manage Windchill services is to run them as a Microsoft Windows service. You can configure these services to start during the server boot time.
+The Apache web server runs as an application on the Windows environment by default. Administrators can configure Apache to run as a Windows service. You can use the following two methods to convert Apache into a Windows service:
+- With Ant – Execute this command from the Apache root directory:
+  - – ant -f config.xml installService -DserviceName=<ServiceName>
+- Without Ant – Execute this command from the Apache/bin directory:
+  - – httpd -k install -n <ServiceName>
+In these commands, the <ServiceName> is a unique name to reference the Apache service.
+Once the Apache service is created, it appears in the Services section of the Windows Control Panel. Instructions to uninstall the Apache Windows service using the Apache Ant command and without the Ant command:
+- Uninstall With Ant – Execute this command from the Apache root directory:
+  - – ant -f config.xml uninstallService -DserviceName=<ServiceName>
+- Uninstall Without Ant – Execute this command from the Apache/bin directory:
+  - – httpd -k uninstall -n <ServiceName>
+
+[72] Run Windchill as a Windows Service
+------------------------------------------------------------
+[Image]
+Execute the following command from a Windchill Shell to configure Windchill to run as a Windows service. The service is automatically started when the command is executed.
+ant -buildfile <Windchill_Home>\opt\ntservice\WindchillService.xml install -DserviceName=<ServiceName>
+Windchill_Home refers to the Windchill installation directory, and ServiceName is a unique name to reference Windchill service. You can now manage (start and stop) Windchill from the Windows Services panel. The service is listed in the Services panel under the name that you provided in the above command.
+To remove Windchill as a service, execute the following command from a Windchill shell:
+ant -buildfile <Windchill_Home>\opt\ntservice\WindchillService.xml uninstall -DserviceName=<ServiceName>
+Consider the following points when running Windchill as a Windows service:
+- The environment that supports a running service that is different from the environment in which a service was launched from a console window.
+- A service running under the default system account cannot access the shared network resources. You must modify the permissions to enable access to shared network resources.
+- The server launchers require a formally installed Java Runtime Environment (JRE) to run. Formally installed indicates the JRE was installed with the JRE installer, which updates the Windows registry.
+- If you copy a JRE folder from a different source, the JavaSoft (or IBM) registry keys do not exist, and the service launcher cannot locate the JVM.
+
+[73] Automate Windchill Startup
+------------------------------------------------------------
+[Image]
+As a system administrator, you may want to create batch files or startup scripts to automate the startup or shutdown of all Windchill servers. This example displays a typical batch file for the Windows environment, where we have used NetBIOS commands to configure the automatic startup. The net start command can be issued from a command line or within the batch file to start the Windows operating system services. In this example, notice that we use start and call commands to invoke other batch files.
+You must ensure that you start the database services before starting Windchill services when starting Windchill services.
+
+[74] Automate Windchill Shutdown
+------------------------------------------------------------
+[Image]
+The net stop command can create a batch file that automates the shutdown of all the services.
+It is very important to stop Windchill servers before shutting down the database services. Failure to do so may result in abnormal disconnection and thus may corrupt the Windchill system.
+Since there is no Apache shutdown command available, the Windows native command, task kill, has been used to terminate the Apache service.
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[76] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Installation and Configuration Overview course!
+You have successfully explored the Windchill platform architecture, learned the installation process, and configured a Windchill license file. This course has equipped you with essential skills to manage Windchill components and services effectively.
+Throughout this course, you have gained several key skills and insights:
+- Understand Windchill Architecture: Discuss the multi-tier architecture and its components.
+- Installation Planning: Identify prerequisites and plan for Windchill installation.
+- Configure Windchill: Successfully configure a Windchill license file and manage user entitlements.
+- Manage Windchill Services: Start and stop various Windchill components and services.
+- Deployment Options: Evaluate on-premise, cloud, and Windchill+ deployment strategies.
+Thank you for your dedication and hard work throughout this course. Your achievement in mastering these skills will greatly enhance your capabilities as a Windchill System Administrator!
+[Image]

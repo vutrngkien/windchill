@@ -1,0 +1,957 @@
+# Windchill: Monitor and Manage Properties (course 207)
+
+
+======================================================================
+MODULE: About this course
+======================================================================
+
+
+[1] Windchill: Monitor and Manage Properties
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively "PTC") are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview This course is designed for technical professionals who want to learn about different Windchill system administration utilities and identify and modify various Windchill properties. You will review and manage the Windchill system log files and alerts. You will also configure your client environment. Intended audience System Administrators | Course prerequisites Participants should have: - Windchill: Overview Course competencies - Manage Windchill properties - Manage log files and alerts - Set up the client environment
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+
+[3] Course scenario
+------------------------------------------------------------
+You are the Windchill system administrator for your company. Your role is to configure and manage the Windchill system as a whole by using different Windchill system administration utilities and modifying Windchill properties as necessary. You also manage the Windchill system log files and alerts, as well as the Windchill end user environment.
+[Image: image]
+If you need assistance as you work through the exercises, ask for help from the PTC Community.
+Resources
+- Product lifecycle management (PLM) article on Wikipedia (https://en.wikipedia.org/wiki/Product_lifecycle)
+- Windchill Help Center home page (https://www.ptc.com/en/support/help/Windchill)
+- PTC Community forum for this course (https://community.ptc.com/ptc-university-learn-questions-426/windchill-administer-contexts-175119)
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+======================================================================
+MODULE: 1: Manage Windchill properties
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Identify system administration utilities
+- Identify major Windchill property files
+- Use JMX clients to manage Windchill properties
+- Use the xconfmanager utility to manage Windchill properties
+
+[6] System administration utilities
+------------------------------------------------------------
+[Image]
+Windchill provides several utilities to perform routine system administration activities:
+Windchill command
+Invokes various Windchill actions.
+Windchill Shell
+Sets up the correct Windchill environment variables before initiating any Windchill command or script.
+xconfmanager
+A command-line utility that you run to add, remove, or modify properties in any Windchill property file.
+Java Management Extensions (JMX)
+Provide a foundation for the management and monitoring of Java applications, such as Windchill, through the usage of MBeans.
+MBean is an abbreviated term for "managed bean."
+Windchill has its own set of MBeans used to manage and monitor the application.
+
+[7] The Windchill command
+------------------------------------------------------------
+[Image]
+PTC has provided the Windchill command to invoke Windchill actions.
+For example, you can use the command to:
+- stop and start Windchill
+- determine the status and version of the Windchill server
+- create a new shell
+- set environment variables
+You can also use the Windchill command as a Java wrapper. In that regard, it can accept a Class file as an argument, similar to Java, and execute it without a predefined environment.
+Use the Windchill command to execute any server-side Windchill Java code. This ensures that the environment in which the command is executed is properly set up.
+The Windchill command is in the /bin directory.
+
+[8] The Windchill Shell
+------------------------------------------------------------
+[Image]
+The Windchill Shell is created during the installation process.
+The installation process creates a Windchill Shell shortcut on your Desktop, Programs folder, or Start menu. You can access this shortcut and open the Windchill Shell.
+The Windchill Shell sets up the correct environment variables for various commands executed within the shell. To launch a new Windchill Shell, type the command windchill shell at the command prompt and press Enter.
+The Windchill Shell shortcut points to the following target:
+<WT_HOME>\bin\windchill.exe -w "<WT_HOME>" --java="<JAVA_HOME>\jre\bin\java.exe" shell
+<WT_HOME> and <JAVA_HOME> refer to the Windchill and Java Runtime Environment installation directories.
+PTC recommends running all server-side Windchill applications, tools, and utilities from the Windchill Shell. You can also use the Windchill Shell to set up your development environment using Java Compiler or Java.
+
+[9] Exercise 1: Execute commands using the Windchill Shell
+------------------------------------------------------------
+[Image]
+In this exercise, you will take on the role of a system administrator and execute some commands in the Windchill Shell. First, you will identify the versions of various Windchill system components. Next, you will view the status of the Windchill system. You will also list the environment variables used by the Windchill Shell before displaying help information about the available Windchill Shell commands.
+Task 1: Execute commands using the Windchill Shell
+1. Verify that Windchill has started.
+2. On the Windows taskbar, click the Windchill Shell button.
+3. Type the windchill version command and press Enter.
+
+The shell displays the versions of various Windchill system components, as well as the language packs that have been installed (under "Non-Default Locale Support").
+4. Next, you will use the Windchill Shell to view the server status information.
+5. Type windchill status and press Enter.
+
+You can also use the Windchill Shell to display the Windchill configuration property files and their settings. You will explore some property settings from the wt.properties file.
+6. Type windchill properties wt.properties?wt.env.* and press Enter to list all environment variables used by the Windchill Shell.
+
+Lastly, you will obtain information on other useful commands by getting help.
+7. Type windchill -h and press Enter to display the help information about the commands.
+8. Close the Windchill Shell.
+In this exercise, you took on the role of a system administrator and executed some commands in the Windchill Shell. First, you identified the versions of various Windchill system components. Next, you viewed the status of the Windchill system. You also listed the environment variables used by the Windchill Shell before displaying help information about the available Windchill Shell commands.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[10] Windchill configuration property files
+------------------------------------------------------------
+[Image]
+Windchill uses standard Java property files to dynamically configure many optional or site-dependent settings.
+The primary property file, wt.properties, is in the Windchill codebase directory. It contains properties that affect the client and the server Java classes.
+Although wt.properties contains most Windchill configuration settings, other property files are located under the codebase directory. These property files are also available to clients.
+Clients' property files that are not needed or should not be available to clients are stored outside the codebase. For example, the db.properties file, which contains a password to your database instance, is located outside the Windchill codebase.
+Windchill also provides the properties.html file in the codebase directory, which illustrates definitions of all Windchill properties and their corresponding values. You can access the properties.html file remotely by typing this URL in a web browser:
+http://<Host>\Windchill\properties.html
+
+[11] Exercise 2: Browse properties.html
+------------------------------------------------------------
+[Image]
+In this exercise, you will explore some of the properties contained in the properties.html file.
+Task 1: Open the properties.html file and identify some of the properties that it contains
+Many PTC Customer Support articles and Windchill Help Center topics specify when a property needs to be changed regarding a specific issue or feature.
+1. In Chrome, go to http://ptc-training.ptc.com:8181/Windchill/properties.html.
+2. If necessary, sign on with the username wcadmin and the password wcadmin.
+
+This URL is available when the Windchill Method Server is not running. However, the web server must be running to access it using the URL.
+
+If the web server is down, you can find the properties.html file on the file system at [Windchill Home]/codebase/properties.html.
+
+There are over 1,000 Windchill properties. You do not need to know them all, but you should be able to find the ones that you need. You will browse to a few examples.
+3. In Chrome, search for wt.access.enforce.
+
+Press Ctrl-F to open the search page field in Chrome.
+
+This property is useful if you have misconfigured Windchill permissions in a way that locks the administrator out of the features required to fix the misconfiguration. Setting this to false disables access control so that you can repair the configuration.
+4. In Chrome, search for .verbose.
+5. There are over 50 verbose properties. Scan a few of them.
+
+Each verbose property generates additional information to the logs if set to true. This functionality may be useful for troubleshooting. However, leaving verbose properties set to true can create many log messages, absorbing disk space and degrading Windchill performance.
+
+Verbose properties should only be set to true on a targeted basis, for short periods of time, while troubleshooting. For example, if you have an issue with running workflows, you might set wt.workflow.engine.verbose to true while working on the issue.
+6. In Chrome, search for wt.cache.size.
+
+Cache size properties are useful for Windchill performance tuning. If a specific cache is reporting too many cache misses, you may increase the size to improve performance. If it shows no cache misses, you may be able to reduce the size to conserve system memory, Windchill Method Server startup time, and improve performance.
+7. In Chrome, search for wt.fv.revaultQuerySize.
+8. The first result is in the description of another property. Go to the second result to view the wt.fv.revaultQuerySize property.
+9. Read the description for the property.
+10. Close Google Chrome.
+In this exercise, you explored some of the properties contained in the properties.html file.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[12] The site.xconf file
+------------------------------------------------------------
+[Image]
+PTC does not recommend using a text editor to edit individual Windchill property files to manage site property settings. Instead, by default, all site changes to property files are maintained in the site.xconf file located in the directory where Windchill is installed. You use the Windchill utilities to update the site.xconf file and then propagate the changes to property files.
+Making property changes through the provided Windchill utilities always updates the site.xconf file. Windchill then propagates the changes to property files using the site.xconf file and the xconf files that it maintains.
+Whenever you change a property setting using the xconfmanager or the JMX client, Windchill creates a backup of all xconf and property files updated in the .xconf-backup directory where Windchill is installed.
+Note: Windchill uses the xconf.dtd file to validate all elements in all xconf files that it uses, including the site.xconf file.
+
+[13] The JMX clients
+------------------------------------------------------------
+[Image]
+Java Management Extensions (JMX) provide a foundation for the management and monitoring of Java applications, such as Windchill, by using Java Management Beans (MBeans). Windchill has its own set of MBeans used to manage and monitor the application.
+JMX enables system administrators to monitor and manage aspects of the Windchill application that are only known by the Java Virtual Machine (JVM). For example, you can use JMX to:
+- control how notifications are sent
+- edit properties
+- email and view log files
+- start and stop Windchill servers
+You can use any JMX client to monitor Windchill's MBeans.
+JConsole is bundled with the Java Software Development Kit (SDK). JConsole uses a tree to display the MBeans, enabling you to browse to the MBean of interest. Once JConsole is started, it provides a list of Java processes running on the same machine for the current user ID that is configured to enable local JMX connections. You can also configure JConsole to work with remote servers.
+VisualVM is intended to be a complete Java troubleshooting tool. It contains well-integrated plug-ins that provide an improved version of the JConsole MBean tab and can embed any JConsole plug-in. VisualVM is bundled with the SDK, starting with Java 6, Update 7.
+JManage provides an HTML client interface to JMX. It enables you to bookmark the aspects you find important, enabling you to return to them later.
+Additionally, there are numerous other available JMX clients that you can use. You can find out more information by performing an Internet search for JMX clients.
+
+[14] Start JConsole
+------------------------------------------------------------
+[Image]
+There are two ways to start JConsole.
+The Java command | You can start JConsole using the standard Java command, jconsole.exe. This command is frequently included with the default Windchill shortcuts. When you start JConsole using the Java command, it asks you which process you want to connect to. It lists all local Java processes managed by the JVM and also enables you to connect to remote processes. However, this cannot always be used to connect to Windchill because: - if Windchill runs as a service, it may not run as the same user as the user signed in to the operating system. In this case, the local Windchill processes may not be listed. - Windchill installations are configured to prohibit remote JMX access by default. You can use the Windchill Configuration Assistant (WCA) utility to enable this access. - If Windchill runs as an application, the Method Server and Server Manager processes are listed in the Local Process list. You can select one and click Connect.
+The windchill wt.util.jmx.SMJconsole utility | You can use the windchill wt.util.jmx.SMJconsole utility to connect JConsole to Windchill from the local machine on all Windchill instances. This approach is useful when jconsole.exe cannot connect for the reasons above. Note: This situation is the case in your VM. The jconsole.exe command will not work. The SMJconsole utility connects JConsole to the Server Manager. From the Server Manager, you can navigate to com.ptc > Method Servers, and then to any Method Server running in the JVM.
+
+[15] Use JConsole to modify property values
+------------------------------------------------------------
+[Image]
+You can change the value for a property in a property file using JConsole by performing the following steps:
+1. Run the JConsole.exe file located in the Windchill shortcuts folder.
+2. If you are accessing the local machine, select your connection. If you are accessing a remote machine, specify the hostname and port number for the remote machine.
+3. Select the MBeans tab.
+4. Expand com.ptc for the Method Server.
+Note: If you connect to the Server Manager using SMJConsole, this is com.ptc > Method Servers > MethodServer.[processID] > com.ptc. However, if you used JConsole and connected directly to the Method Server instead of the Server Manager, it is just com.ptc.
+5. Expand the PropertiesManager MBean.
+6. Browse to and select the property file you want to modify.
+7. Select the Operations node.
+8. Verify the property's current value by specifying the property name and then click getProperty.
+9. Locate the setProperty button.
+10. Type the name of the property you want to modify. Ensure that you type the name as it is shown in the configuration file.
+11. Type the new value for the property.
+12. After typing the property name and value, click setProperty.
+13. When you are satisfied with your changes, click applyPendingChanges to apply the changes.
+Note: The regenerated property files set system properties when the system is next restarted.
+Note: Although you can use JConsole to manage properties, the tool is not commonly used for that purpose. The xconfmanager is commonly used. JConsole is generally used to set up and receive alerts from Windchill when certain thresholds are exceeded.
+
+[16] Exercise 3: Manage Windchill properties using JConsole
+------------------------------------------------------------
+[Image]
+Your system monitoring tools have indicated that the Windchill server is using too much memory during revaulting operations, resulting in too much garbage collection and low performance.
+To alleviate this situation, you will reduce the size of each vaulting bucket. This step will reduce memory usage, but will cause the revaulting operation to take more time overall.
+Task 1: Retrieve an existing property value
+1. In a Windchill Shell, type windchill wt.util.jmx.SMJconsole and press Enter.
+2. Click Insecure connection.
+
+This step is required because your VM is not configured to encrypt JMX communication. However, it is still fairly secure because JMX connections are only accepted from the local machine.
+3. Select the MBeans tab to open Windchill Managed Beans.
+4. Expand the com.ptc node.
+5. Expand the PropertiesManager MBean to view the Windchill property files.
+6. Expand the codebase node to view the wt.properties file.
+7. Expand the wt.properties file.
+8. Select the Operations node to view the details in the right pane.
+
+All property file changes affect both the Method Server and the Server Manager. This operation is called from the Server Manager, but the change will affect the Method Server.
+9. To the right of the getProperty button, type wt.fv.revaultQuerySize in the propertyName field.
+10. Click getProperty to get the current property value.
+
+The property is set to 1,000 in your VM.
+11. Click OK to close the Operation return value dialog.
+Task 2: Set a property value
+1. Next to the setProperty button, type wt.fv.revaultQuerySize in the propertyName field.
+2. Type 250 in the propertyValue field.
+3. Click setProperty to set the new value.
+
+A confirmation dialog appears.
+4. Click OK in the Info dialog to acknowledge the message.
+5. Click reviewPendingChanges to view the pending changes.
+6. Click OK.
+7. Click applyPendingChanges to apply the changes.
+8. Click OK in the Info dialog to acknowledge the message.
+9. To the right of the getProperty button, verify that wt.fv.revaultQuerySize is still the existing value in the propertyName field.
+10. Click getProperty to display the current property value.
+
+The confirmation message indicates that the new value has been set successfully.
+11. Click OK.
+
+The value has changed to 250.
+12. Close JConsole and the Windchill Shell.
+Your system monitoring tools indicated that the Windchill server was using too much memory during revaulting operations, resulting in too much garbage collection and low performance.
+To alleviate this situation, you reduced the size of each vaulting bucket. This step will reduce memory usage, but will cause the revaulting operation to take more time overall.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[17] The xconfmanager utility
+------------------------------------------------------------
+[Image]
+The xconfmanager is a command-line utility that you run to add, remove, or modify properties in any Windchill property file.
+PTC recommends that you not modify the property values directly using a text editing tool. Instead, use the xconfmanager to modify the properties and then propagate the changes to the property files.
+Modifications made using the xconfmanager are stored in the site.xconf file under the Windchill home directory then propagated to the actual property file, such as the wt.properties file.
+
+[18] The xconfmanager: parameters
+------------------------------------------------------------
+[Image]
+Before executing the xconfmanager command, use the Windchill Shell to set up your environment. To use the shell, type the windchill shell command on the command line and press Enter. Then type the xconfmanager command at the command prompt and press Enter.
+-s (--set)
+Identify the relevant property and specify the new property value.
+-t (--target file)
+Specify the directory location of the property file.
+-p (--propagate)
+Propagate the changes made to the xconf files into the property files being modified and keep the xconf and the property files in sync with one another.
+-F (--force)
+Ignore the cache of XCONF-to-properties file dependencies and ignore the timestamp comparison it usually does to determine which property files need to be updated.
+Using this option propagates all site-specific changes to property files.
+-d (--display)
+Display the current value of the property.
+-h (--help)
+View the help for xconfmanager.
+
+[19] The xconfmanager: example
+------------------------------------------------------------
+[Image]
+In this example, the following xconfmanager command used on a Windows system sets the property wt.fv.verbose to the true value and propagates it to the wt.properties file:
+xconfmanager -s wt.fv.verbose=true –p
+The -s flag sets and the -p flag propagates the new value. You are not using a -t flag to specify the target wt.properties file because you are only editing an existing property value.
+The xconfmanager:
+1. creates a backup of the current site.xconf file.
+2. adds the property element for wt.fv.verbose to the site.xconf file (replacing any existing property setting that had been in the site.xconf file).
+3. propagates the change to wt.properties.
+Note: When adding a new property to the property file, you must specify the -t parameter. Otherwise, it is optional.
+
+[20] The xconfmanager: validate changes
+------------------------------------------------------------
+[Image]
+You can use the xconfmanager to validate changes.
+Use the -d parameter on the xconfmanager command to list information about one or more properties. Changes to site-specific properties are recorded in site.xconf. For example, this command displays the current value of the wt.fv.verbose property:
+xconfmanager -d wt.fv.verbose
+To specify multiple properties in the parameter, separate the properties using a comma. The resulting output includes the current value of each property and the location of the files where each property is set.
+Note: You can make manual updates to site.xconf and then propagate them to the correct property file using the xconfmanager -p option.
+
+[21] Properties managed by Windchill Configuration Assistant (WCA)
+------------------------------------------------------------
+[Image]
+The Windchill Configuration Assistant (WCA) examines the system resource information for the server on which Windchill is installed and then recommends values for Windchill properties to take maximum advantage of available memory and CPU resources. You can use the WCA to:
+- calculate recommended values for Windchill properties and Embedded Servlet Engine (Tomcat) configuration options.
+- restore original values set before the assistant propagated recommended values.
+Windchill Configuration Assistant (WCA) is used to automatically tune several Windchill properties for best performance. You can run WCA interactively, which allows you to accept or override recommended values. You can also run WCA in a calculation-only mode, where it only calculates recommended values and does not update any property files.
+The WCA property values are stored in a separate XCONF file located at <Windchill_Home>/utilities/wca/conf/windchill/windchillconfigurator.xconf, where <Windchill_Home> is the Windchill installation directory. To view the properties set by the WCA, open the XCONF file in a text editor.
+The WCA installation adds the ConfigurationRef element to the site.xconf file. This establishes the link between the site-managed property values and those set as a result of running the WCA.
+When propagating values from the site.xconf file, the xconfmanager utility sets the values in the order they appear in the site.xconf file. When referencing the WCA ConfigurationRef element, it sets the values identified in the windchillconfigurator.xconf file and then goes on to the next element in the site.xconf file.
+If properties you set manually through the site.xconf file are the same as properties set by the WCA, the location of the manual setting in the site.xconf file determines which value is set when the site.xconf file propagation completes:
+- If the manual property setting comes after the ConfigurationRef element for the windchillconfigurator.xconf file, then the manual setting overrides the value set through the WCA.
+- If the manual property setting comes before the ConfigurationRef element for the windchillconfigurator.xconf file, then the value set through the WCA overrides the manual setting.
+
+[22] Create a custom xconf file
+------------------------------------------------------------
+[Image]
+It is best to establish your own xconf file, such as mysettings.xconf, and link it to the bottom of the site.xconf file using a ConfigurationRef element. Your custom settings are then separate from all of the existing site.xconf values. With this type of implementation, you can easily identify and disable the changes you made without affecting the other site.xconf values.
+To update a value, edit the value in the custom xconf file using a text editor, and then run the xconfmanager -p command to propagate the changes.
+
+[23] Exercise 4: Modify properties using the xconfmanager
+------------------------------------------------------------
+[Image]
+In this exercise, you will take on the system administrator's role and use the xconfmanager utility to modify Windchill properties.
+The wt.fv.verbose property controls whether Windchill file vaulting activity is logged. You will set this property to true to log file vaulting activity, then turn it back to its default setting of false.
+Task 1: Execute commands using the Windchill Shell
+1. Start Windchill Shell (if necessary).
+2. Type xconfmanager -d wt.home and then press Enter to view the Windchill home directory information.
+3. Type xconfmanager -d wt.fv.revaultQuerySize.
+4. (Optional) Open both referenced files in Notepad++ and go to the referenced line numbers.
+
+The wt.properties.xconf file contains the default value for the property: 1,000. However, in a previous exercise, you used JMX to edit the property. This action added the entry to the site.xconf file, containing your site-specific property value. The site.xconf file shows the modified value: 250.
+5. Type xconfmanager -d wt.fv.verbose and then press Enter to view the value of the property.
+6. Type xconfmanager -t codebase/wt.properties -s wt.fv.verbose=true -p and then press Enter to set and propagate the value of the property.
+
+Next, you will confirm the change. The -d flag lists the current value of the property.
+7. Type xconfmanager -d wt.fv.verbose and press Enter.
+
+Next, you will reset the value of the wt.fv.verbose property back to its default.
+8. Type xconfmanager --reset wt.fv.verbose -p.
+
+This command includes two hyphens, not a single dash.
+9. Press Enter to reset the property to the default value.
+10. Type xconfmanager -h and then press Enter to view xconfmanager commands.
+11. Type exit and then press Enter to exit.
+In this exercise, you took on the system administrator's role and used the xconfmanager utility to modify Windchill properties.
+The wt.fv.verbose property controls whether Windchill file vaulting activity is logged. You set this property to true to log file vaulting activity, then turned it back to its default setting of false.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[24] Knowledge Check  (QUIZ)
+------------------------------------------------------------
+Q1: Which xconfmanager parameter would you use to specify the directory location of the file for which you want to modify properties?
+   ( ) -t
+   ( ) -s
+   ( ) -p
+   ( ) -h
+Q2: What does the Windchill Shell do?
+   ( ) Edits the site.xconf file directly
+   ( ) Monitors Java applications using MBeans
+   ( ) Displays Windchill property values in a browser
+   ( ) Sets up environment variables for Windchill commands
+Q3: Where is the primary Windchill property file, wt.properties, located?
+   ( ) In the Java Runtime Environment directory
+   ( ) In the Windchill codebase directory
+   ( ) In the Programs folder
+   ( ) In the .xconf-backup directory
+Q4: What is a typical use of JConsole in Windchill management?
+   ( ) Setting up and receiving alerts for threshold breaches
+   ( ) Providing an HTML interface
+   ( ) Propagating changes to site.xconf
+   ( ) Directly editing property files
+Q5: What is the purpose of creating a custom xconf file and linking it to site.xconf?
+   ( ) To disable the Windchill Configuration Assistant
+   ( ) To keep custom settings separate and easily managed
+   ( ) To update the Windchill installation directory
+   ( ) To override all Windchill properties automatically
+
+
+======================================================================
+MODULE: 2: Manage log files and alerts
+======================================================================
+
+
+[26] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Manage Windchill server logs
+- Set up database alerts
+- Manage web server logs
+
+[27] Explain the Windchill logging mechanism
+------------------------------------------------------------
+[Image]
+Apache Log4j, an open-source standard, is used for placing log statements into the Windchill application.
+With log4j, you can enable logging at runtime without modifying the application binary. Apache Log4j is now being used as the primary mechanism for managing and issuing Windchill log messages.
+For descriptions of the out-of-the-box (OOTB) Windchill loggers that produce entries in log files, view the loggers.html file in the Windchill/codebase directory.
+The property settings that affect Windchill logging are stored in the wt.properties file. For information about these properties, view the properties.html file in the Windchill/codebase directory.
+Additional property settings that affect the log4j logging are in these property files, located in Windchill/codebase/WEB-INF:
+log4jMethodServer.properties
+Controls Method Server log4j logging, including all Info*Engine server messages when one or more Windchill solutions are installed.
+log4jServerManager.properties
+Controls Server Manager log4j logging.
+log4jWebApp.properties
+Controls log4j logging for the Windchill web applications running in the servlet engine.
+
+[28] Windchill log properties
+------------------------------------------------------------
+[Image]
+The wt.properties configuration file contains properties that control the Windchill logging. These two properties control the general log settings:
+- wt.logs.enabled – a switch for enabling logging.
+- wt.logs.dir – represents the directory where log files are to be written.
+The log4jMethodServer.properties file identifies the name of the file specifying log4j configuration of the Method Server. This file is in the <Windchill>\codebase\WEB-INF directory.
+Note: Out-of-the-box (OOTB) settings for the Server Manager are also available.
+
+[29] Set Windchill log levels
+------------------------------------------------------------
+[Image]
+By default, Windchill stores only ERROR and FATAL log events (except where the configuration has already been extended to output other log events) in Windchill log files. Therefore, you must usually change the configuration to view other log events, such as ALL, TRACE, DEBUG, INFO, or WARN.
+You can turn on a given logging level for all loggers or adjust the logging level to a more specific level. You can browse to the Log Levels link by clicking Site > Utilities > Server Status. From the Server Status page, click Monitoring Tools. You can select a specific logger from the Log Levels page and view or update the logger level.
+You can also turn on a given logging level for all loggers. You do this by finding the log4j.rootLogger property in the appropriate property file and changing the existing value to the preferred logging level value.
+Turning on logging for all loggers usually results in too much data in the log output. Therefore, adjusting the logging level at a more specific logger level is a better approach. To do this, you can find the appropriate property file and add the following:
+log4j.logger.[TargetLoggerName]=[DesiredLogLevel]
+where TargetLoggerName is the name of the logger and DesiredLogLevel is the log level.
+The wt.util.jmx.SetLogLevel command-line utility also enables you to set or reset logger verbosity levels for specified loggers in specified server processes. View the Windchill help for more details about the command.
+
+[30] Populate JMX-Administrators
+------------------------------------------------------------
+[Image]
+Windchill's application tier has a built-in notification mechanism that is very useful for administrators. It can indicate when errors occur or when certain performance thresholds are exceeded.
+The email address for the JMX-Administrators list and the SMTP server hostname are not populated during installation. This step must be done as a post-installation activity. PTC recommends using an email list address for your administrators rather than individual email addresses in each Windchill component.
+To populate the JMX-Administrators list for the Server Manager and Method Servers on a specific system, you can use the ant script shown below.
+From a Windchill Shell, browse to the Windchill codebase directory and type in the following command:
+ant -f modifyMBeanConfig.xml setEmailList -DemailAddresses="admin1@mycompany.com,admin2@mycompany.com,..."
+Additionally, you can manage the JMX-Administrators lists individually through the MBean interface. From JConsole, browse to the Emailer, EmailLists, and then JMX-Administrators MBean.
+Note: You can also use the Windchill Configuration Assistant (WCA) to add the email address to the JMX-Administrator account.
+
+[31] Exercise 5: Populate JMX-Administrators
+------------------------------------------------------------
+[Image]
+In this exercise, you will take on the role of a system administrator and add a name to the JMX-Administrators list so that you are notified when errors occur or when certain performance thresholds are exceeded.
+Task 1: Use JConsole to Populate the JMX-Administrators list
+1. In a Windchill Shell, type windchill wt.util.jmx.SMJconsole and press Enter.
+2. Click Insecure connection.
+3. Select the MBeans tab to access Windchill managed beans.
+4. Browse to the com.ptc > Emailer > EmailLists > JMX-Administrators node.
+
+This is the JMX Administrators list for the Server Manager. To set the list for the Method Server, you would browse to com.ptc > MethodServers > MethodServer.[processID] > com.ptc > Emailer > EmailLists > JMX-Administrators. JMX administrators for either the Server Manager or the Method Server do not affect both.
+5. Select the Operations node to view details in the right pane.
+6. Next to the addAddresses button, type wcadmin@ptc-training.ptc.com in the addressesToAdd field.
+7. Click addAddresses to add the email address to the list, and then click OK in the confirmation dialog.
+8. Verify the change by selecting the Attributes node to view the entire JMX-Administrators list.
+Task 2: Save the information
+Any information that has been updated is only valid for the current session of the Windchill server. Once you restart Windchill, the email address will be removed. To permanently save the information, you must access the Loader node and save the newly added email address.
+1. Expand the Loader node.
+2. Select Operations.
+3. In the right pane, click Save, then click OK in the Info dialog.
+4. Close JConsole and Windchill Shell.
+In this exercise, you took on the role of a system administrator and added a name to the JMX-Administrators list so that you will be notified when errors occur or when certain performance thresholds are exceeded.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[32] View Windchill log files
+------------------------------------------------------------
+[Image]
+The Windchill log files are stored in the logs directory, under the Windchill installation directory. The most important log file is for the Method Server.
+You can use these three methods to view log files:
+- a text editor
+- Log File Viewer
+- a JMX Client, such as JConsole
+The text editor and the Log File Viewer are commonly used to view the log files. The Log File Viewer offers several advantages over a standard text editor, including searching and highlighting certain keywords in the log files and remote access to the log files.
+You can access the Log File Viewer from the Site-level Utilities page. Click the Server Status page and then select the Monitoring Tools link.
+By default, Windchill automatically deletes log files that have not been opened after 15 days. This is done through the LogsDirViewer Mbean, and the timing is configurable.
+Note: Although you can use a JMX client such as JConsole to view and manage log files, the tool is more commonly used to set notification alerts in the Windchill system.
+
+[33] Exercise 6: View Windchill log files using Log File Viewer
+------------------------------------------------------------
+[Image]
+In this exercise, you will take on the role of a system administrator and use the Log File Viewer to view Windchill log files.
+Task 1: View Windchill log files
+1. Open Google Chrome.
+2. Sign on to Windchill as the site administrator (wcadmin/wcadmin).
+3. Browse to Site > Utilities.
+4. Under System Administration, click the Server Status link.
+
+The Server Status page displays important statistics about the Windchill system, such as the CPU and memory utilization.
+5. Click the Monitoring Tools link in the upper-right corner of the page.
+6. Select Log File Viewer.
+
+First, you want to view the Windchill Server logs.
+7. Select the wt.logs.dir checkbox.
+8. Click OK to list all log files in the log directory.
+
+The system returns all log files. You will refine your search criteria and include a file name pattern. You want to display only the Method Server logs.
+9. In the Filename Pattern field, type MethodServer.
+10. Select Starts With.
+11. Click OK to launch the search for file names starting with the string "MethodServer".
+
+You can search within the log files. You will specify a search keyword that may exist in the Method Server log files.
+12. In the Content Search String field, type error.
+13. Click OK to launch the content search.
+
+The system opens all log files where the keyword "error" is found. You will specify another keyword.
+14. Select the existing value in the Content Search String field.
+15. Type failed in the Content Search String field and click OK to launch the search for the keyword "failed".
+16. Select the Highlight Matches checkbox and click OK to highlight the keyword "matches".
+
+Notice that the keywords are now highlighted and visible.
+17. Scroll down to view more information.
+18. Close the Log File Viewer and Google Chrome.
+In this exercise, you took on the role of a system administrator and used the Log File Viewer to view Windchill log files.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[34] Manage log files using JConsole
+------------------------------------------------------------
+[Image]
+You can use the LogsDirViewers node to view and email logs.
+From JConsole, complete these steps to email all logs in the Windchill system logs directory:
+1. Start JConsole and select the connection for the Windchill method manager.
+2. Select com.ptc from the tree.
+3. Open the LogsDirViewers node.
+4. Select wt.logs.dir.
+5. Select the Operations tab.
+To email all log files, first locate the emailFiles button. Then type the recipient addresses and subject information and click emailFiles.
+The refresh button creates an MBean to represent each log file stored in the Windchill logs directory. You can then select the individual log file and perform various actions, such as email or view.
+
+[35] Exercise 7: Manage Windchill logs using JConsole
+------------------------------------------------------------
+[Image]
+In this exercise, you will take on the role of the system administrator and use JConsole to view and manage Windchill log files.
+Task 1: View the Windchill logs directory and log files
+1. In a Windchill Shell, type windchill wt.util.jmx.SMJconsole and press Enter.
+2. Click Insecure connection.
+3. Select the MBeans tab to access Windchill managed beans.
+4. Select com.ptc > LogsDirViewers > wt.logs.dir > Attributes to view the Windchill logs directory path information.
+
+The Server Manager and Method Server share the same logs directory, so you can view them from either JMX process.
+5. Select the Operations node to view details in the right pane.
+6. In the right pane, click the refresh button to display individual log files from the log's directory in the left panel.
+7. Click OK in the info dialog.
+
+Maximize the JConsole window and widen the left panel.
+8. Expand the first Method Server log4j file.
+
+You may need to scroll down. There are a lot of historical BackgroundMethodServer logs before the first MethodServer log.
+9. Select the Operations node under the Method Server log file.
+10. In the right pane, click the first viewFile operation to open the file.
+11. Click OK to close the Method Server log file.
+12. Close JConsole and Windchill Shell.
+In this exercise, you took on the role of the system administrator and used JConsole to view and manage Windchill log files.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[36] System error reporting
+------------------------------------------------------------
+[Image]
+Windchill includes system error reporting capabilities that make it easier for users to forward an error report and associated data to site administrators. The forwarded data makes it easier for an administrator to locate log entries that assist the debugging process.
+Windchill users can easily forward error reports to site administrators. Windchill users can forward error reports to site administrators by performing the following steps:
+1. The error report page includes a mail-to link.
+2. The resulting email is sent to the email account that has been configured for the Windchill JMX administrator.
+3. The email subject contains an ID that uniquely associates the email thread with the occurrence of the reported error.
+Windchill site administrators can find log record entries directly related to a reported error more easily. Here are some methods to find log entries related to a reported error:
+- The forwarded error report includes the servlet request ID for the failed operation. The request ID is shown as a link in the Windchill event log manager, enabling the administrator to immediately browse to the relevant entry.
+- The data in the event log, with the servlet request ID, enables the administrator to access the appropriate log. The log directly links the administrator to the relevant log entry for the specific occurrence of the reported error. You do not have to search through the log file and attempt to correlate logged data with the user and time of the reported error.
+- You can use a site configuration setting to prevent users from viewing stack traces in reported errors. To turn off the inclusion of the stack trace, set the wt.servlet.errorPage.omitStackTrace property in wt.properties to true.
+- The stack trace data is still available to the administrator if the user forwards the error report.
+
+[37] Use the persisted log events page
+------------------------------------------------------------
+[Image]
+If an end user clicks Send on the prepared end-user error email, administrators listed in the To field receive the email. The email received contains the following information:
+- email subject containing Windchill Error! Servlet request id: followed by the ID.
+- email body containing a URL to the user error report page. This report page contains the title.
+Use the URL provided in the body of the email to open the Persisted Log Events page. If the URL is presented as a link, you can click the link to open the page. If it is not a link, copy the URL from the email and paste it into a browser address field.
+The Persisted Log Events page contains these categories of information:
+- General information about the user error, including age, severity, type, and servlet request ID.
+- An OK button that can be used if you update the details in the input fields. Clicking OK re-executes the query based on the values in the fields. The results of the query are displayed in the table.
+- A link to Monitoring Tools.
+- A table containing the specific details about the error. The columns include the time, level, type, JVM, link to details through the Details icon, and Synopsis column.
+  - Clicking the Details icon opens a Log Event Details page.
+  - The Synopsis column contains the stack trace related to the error.
+The Log Event Details page provides additional tracing information. You can select the log event timestamp to view the relevant portion of the detailed log data from the page.
+From the Persisted Log Events page, clicking the Details icon opens a Log Event Details page. The Log Event Details page provides additional tracing information. You can select the log event timestamp to view the relevant portion of the detailed log data from the page.
+Click the Log Event Timestamp link from the Log Event Details page to open the Log File Viewer page. Once this page is opened, pertinent information is listed in the fields, and details from the identified log file are displayed.
+Clicking the highlighted link opens the log file and positions the viewer so that you can view the first occurrence of the log event timestamp. Upon investigating where the error occurred, you can decide what action should be taken.
+
+[38] Administration actions after receiving error reports
+------------------------------------------------------------
+[Image]
+When you receive emails from end users reporting errors that they have encountered, you should have a set of site-defined actions performed to work with the users to fix their issues and diagnose why the errors occur.
+PTC recommends that you include these actions:
+- Acknowledge the receipt of the email.
+- Follow the links in the set of pages to browse to the place in the log file where the error was recorded and attempt to determine the cause of the error.
+- If you can fix the problem, inform the user of the fix.
+- If you cannot determine the cause of the error with the information provided through the links, use any other tool that your site has available to do more research into the cause for the error.
+- If you determine that the error relates to a problem in the standard Windchill application, contact PTC Technical Support.
+- If the error comes from custom code, contact your internal support to pursue a fix.
+- If you need help to determine the cause of the error, contact PTC Technical Support.
+Windchill administrative tools include:
+- the System Configuration Collector
+- the monitoring tools available from the Server Status page
+
+[39] System Configuration Collector
+------------------------------------------------------------
+Collect system information
+ System Configuration Collector Categories (examples)
+Name | Description
+Customization | Collects data for customization issues, such as those pertaining to extending or altering Windchill source code.
+Enterprise Systems / Integration | Collects data for ESI-related issues, such as failures or errors when publishing Part, BOM, or ECN information to targets that can be ERP systems, file locations, or Message Oriented Middleware (MOM).
+File Vaulting and Content / Replication | Collects site and vault configurations, vaulting rules, content replication records, and cache vault synchronization operation records.
+General System Information | Collects basic Windchill and third-party application information, including Windchill and site-specific property settings, logs, and MBean values.
+Performance | Collects data for performance issues with Windchill and third-party applications, such as slow query responses, database optimization issues, and request time issues.
+The System Administrators group members can gather system configuration information and then optionally send it to PTC Technical Support.
+The System Configuration Collector page consists of the:
+- Collect System Information tab
+- Send Saved System Information tab
+From the Collect System Information tab, select the information to gather by first selecting one or more categories of information from the System Configuration Collector Categories table.
+For example, assume that there is an issue with background queues. You are working with PTC Technical Support, and the support engineer requests that you collect information related to the issue. In this case, there is a Workflow and Queues category that you can select.
+You can create a new custom category if the existing categories do not meet your needs. As part of the collection process, you must select one of the following:
+- Collect information, save the information locally, and immediately send the collected information.
+- Only collect and save the information locally.
+If you decide to save the information, you can send the gathered information later using the Send Saved System Information tab.
+The actual System Configuration Collector directory is Windchill/utilities/SystemConfigurationCollector. The collection information is saved under that directory. For example, the PTC_Logs subdirectory holds all Windchill log files that are collected.
+Include managing the size of the System Configuration Collector directory in your weekly or monthly maintenance activities, depending on how active your usage of the System Configuration Collector is. PTC recommends keeping a copy of the collected files until you have resolved the issue that initially prompted you to collect information. After the issue is resolved, clean up your directories and delete related files.
+The SCC is accessible only at the site level.
+
+[40] Windchill Performance Advisor
+------------------------------------------------------------
+[Image]
+You can use the Windchill Performance Advisor utility to collect and send diagnostic data to PTC.
+Windchill Performance Advisor validates the user identity using the Service Contract Number (SCN) and PTC sign on credentials. You can then configure the utility to collect diagnostic data periodically and send it to PTC. You can also download the data locally and review it before sending the data to PTC.
+The utility collects these types of data:
+- Windchill System Information
+- License Reporting
+Windchill Performance Advisor includes these benefits:
+Customers can use license usage data to ensure compliance with PTC usage agreements.
+License usage data enables customers to understand how their employees use PTC products and services:
+- increases customers' transparency into software expenditures
+- enables customers to optimize their software cost and feature needs
+Customization analysis enables customers to identify components of PTC products that have been altered:
+- facilitates the proactive detection and resolution of performance issues
+- identifies customers' susceptibility to performance degradation
+Customers will receive recommendation on the optimal levels of customization that is required to maximize PTC product performance.
+
+[41] Index administration
+------------------------------------------------------------
+[Image]
+The Indexing Administration utility is a table that provides an overview of the index status, categorized by type. The Indexing Administration utility is available on the Utilities page of the Site context:
+These table views are available:
+Indexable Windchill objects categorized by type.
+- Processed—Number of objects have successfully been added to the Windchill search index.
+- Remaining—Number of objects that have not been processed yet by the bulk indexing tool.
+- No Policy—Number of objects that are not indexed because the object type does not have an associated indexing policy.
+- Failed—Number of objects that could not be indexed due to errors.
+- Total—Total number of objects combined.
+A list of objects that were not indexed due to an error:
+- Object Id—The Solr indexing ID for each object.
+- Error Message—The corresponding error message reporting the failure.
+Hover over the error message to see the full message content. You can also export the table for easier viewing.
+A list of objects that are not indexed because the object type does not have an indexing policy.
+- Object Id—The Solr indexing ID for each object.
+If an object does not have an indexing policy, it is not indexed and is not available to use with Windchill Index Search.
+A list of content holder objects that have been indexed, but indexing failed when processing the file content. The corresponding error message appears next to each object.
+- Object Id—The Solr indexing ID for each object.
+- Error Message—The corresponding error message reporting the failure.
+Hover over the error message to see the full message content. You can also export the table for easier viewing.
+
+[42] SQL Server Log File Viewer
+------------------------------------------------------------
+[Image]
+You can use Log File Viewer in SQL Server Management Studio to access information about errors and events captured in these logs:
+- Audit Collection
+- Data Collection
+- Database Mail
+- Job History
+- SQL Server
+- SQL Server Agent
+- Windows Events
+To launch Log File Viewer:
+1. In Object Explorer, expand the node for the instance you want to view the log files.
+2. Expand the Management node.
+3. Right-click a log file under SQL Server Logs and select View SQL Server Log.
+Note: As of SQL Server 2012, you can use Registered Servers to view SQL Server log files from local or remote instances of SQL Server.
+Note: To access log files for instances of SQL Server that are online, you must be a member of the securityadmin fixed server role, from the SQL Server Management Studio.
+
+[43] Set up SQL Server alert notifications
+------------------------------------------------------------
+[Image]
+You can use the SQL Server Management Studio to configure SQL Server alert notifications.
+To configure Database Mail using a wizard, perform the following steps:
+1. In Object Explorer, expand the node for the instance you want to configure Database Mail.
+2. Expand the Management node.
+3. Right-click Database Mail, and then click Configure Database Mail.
+The Database Mail Configuration Wizard enables you to perform these tasks:
+- Create a new email profile and specify its SMTP accounts.
+- Specify profile security.
+- Configure system parameters.
+Note: To configure Database Mail, you must be a member of the sysadmin fixed server role. To send Database Mail, you must be a member of the DatabaseMailUserRole database role in the msdb database.
+
+[44] Monitor the Oracle database
+------------------------------------------------------------
+[Image]
+Oracle alerts help you monitor your Oracle database.
+Most alerts notify you when particular metric thresholds are exceeded. For each alert, you can set critical and warning threshold values. These threshold values are meant to be boundary values that, when exceeded, indicate that the system is in an undesirable state. For example, it can be considered undesirable when a tablespace becomes 97 percent full, and the Oracle database generates a critical alert.
+You can use the database home page to monitor the state and workload of your database. It provides a central place for general database state information and is updated periodically. Oracle alerts are available under the Alerts and Related Alerts section.
+
+[45] Set up a mail server for Oracle alerts
+------------------------------------------------------------
+[Image]
+Many IT organizations require that email notifications (including email-to-page notifications) be sent to the appropriate administrators when an Oracle alert is detected.
+The first step involves setting up your mail servers. Using the Enterprise Manager (EM) super administrator account, log on to the EM Console, click the global Setup link at the top, and click the Notification Methods link. The Mail Server section of the Notification Methods page enables you to define these settings for your mail server:
+- Outgoing Mail Server
+- Mail Server Credentials
+- Identify Sender As
+- Sender’s Email Address
+If there are delivery problems, EM sends information about the problems to the email address specified in the Sender's Email Address field.
+Finally, to verify your setup is working correctly, click the Test Mail Servers button and ensure that an email message from Enterprise Manager was sent to the address specified in the Sender's Email Address field.
+
+[46] Set up direct Oracle alert notifications
+------------------------------------------------------------
+[Image]
+By default, alerts in critical state, such as DB Down, Generic Alert Log Error Status, and Tablespace Space Used, are set up for notification.
+However, you must set up your email information to receive these notifications. Each administrator should have their own Enterprise Manager (EM) user account. Once you have been given an EM user account, log on to the EM Console and customize your notification settings as follows:
+1. In the Preferences area of the console, specify all email addresses used to send you notifications.
+2. Next, you need to define your notification schedule, which represents your on-call schedule. EM does not send email notifications if you do not have a schedule defined or if you have an empty slot in the schedule.
+3. The final step involves setting up Notification Rules. Notification Rules instruct EM on which notifications to send when certain types of alerts are detected.
+Subscribe to receive notifications for the appropriate out-of-the-box (OOTB) rules by selecting the rule and selecting the Subscribe checkbox. If none of the predefined rules cover your requirements, you can create your own rules to cover the types of alerts you are interested in.
+
+[47] Set metric thresholds for Oracle alerts
+------------------------------------------------------------
+[Image]
+Oracle tracks cumulative statistics on segments and services.
+A metric is defined as the rate of change in some cumulative statistic. Metrics are computed and stored in Automatic Workload Repository (AWR) within Oracle and are displayed on the All Metrics page. You can view this page from the Database home page by clicking the All Metrics link.
+The Oracle database provides a set of predefined metrics, some of which have predefined thresholds. There may be times when you want to set thresholds for other metrics or alter existing threshold settings.
+To set metric thresholds, perform these steps:
+1. Access the Database home page.
+2. Under the Related Links heading, click Metric and Policy Settings.
+The Metric and Policy Settings page appears. This page displays the existing thresholds for metrics and any response actions that have been specified.
+3. To set or modify a threshold for a particular metric, type the value in the Warning Threshold or Critical Threshold field for that metric. You can also click the Edit (pencil) icon to access more advanced options.
+
+[48] Manage web server logs
+------------------------------------------------------------
+[Image]
+The Apache server error log is the most important log file. This is the location where Apache httpd sends diagnostic information and records any errors it encounters in processing requests. It is the first place to look when a problem occurs with starting the server or with the operation of the server since it often contains details of what went wrong and how to fix it.
+The error log is usually written to a file, typically error_log on UNIX systems and error.log on Windows. The log files are located in the HTTPServer\logs directory.
+In addition to the error log, you can also check mod_jk logs for error messages related to thread issues or missing or outdated jar files.
+The access.log file records every client request – including requests for static resources (for example, .gif, .class) and dynamic content (for example, JSP, HTML).
+Note: You can also use the Log File Viewer to view web server logs.
+
+[49] Java process information
+------------------------------------------------------------
+[Image]
+Click the Java Process Information link to display a page where you can view persisted status information for historic and active server processes.
+Use this page to search for processes. For example, you can locate information about a Method Server that recently died by clicking OK to display a list of recent processes.
+If you do not enter a time interval, the default interval is the last three days.
+To limit the search to a specific host, you can enter the following string in the JVM field:
+*@<hostname>
+After locating a process from the list displayed, click the corresponding link to display persisted information about the process, such as the JVM arguments for the process and various charts containing information like what is seen on the Server Status page for active processes.
+Note: The Monitoring Tools link displays a page that has links to additional monitoring tools.
+
+[50] Client usage report
+------------------------------------------------------------
+[Image]
+Click the Client User-Agent Usage link to display a table that lists the users who accessed the system during a period of time and the corresponding agent that was used. The agents include browser versions and Java plugins.
+
+[51] Knowledge Check  (QUIZ)
+------------------------------------------------------------
+Q1: Where are the Windchill log files stored?
+   ( ) Windchill/codebase/bin directory
+   ( ) Windchill/codebase/WEB-INF directory
+   ( ) Windchill/config/PTC_Logs directory
+   ( ) logs directory under the Windchill installation directory
+Q2: You are a Windchill administrator troubleshooting a recurring issue. You want to adjust the logging level for a specific logger to capture more detailed information without generating too much unnecessary data in the log output.
+
+What is the best way to adjust the logging level for just one logger?
+   ( ) Set log4j.rootLogger to ALL in the property file
+   ( ) Restart the server and use the Log File Viewer
+   ( ) Change wt.logs.enabled to TRUE in wt.properties
+   ( ) Edit the property file to add log4j.logger.[TargetLoggerName]=[DesiredLogLevel]
+Q3: You are tasked with ensuring compliance with PTC software usage agreements for your organization. You want to use a tool that provides license usage data and helps optimize software expenditures.
+
+Which utility should you use to collect and analyze this data?
+   ( ) System Configuration Collector
+   ( ) Windchill Performance Advisor
+   ( ) SQL Server Log File Viewer
+   ( ) Indexing Administration utility
+
+
+======================================================================
+MODULE: 3: Set up the client environment
+======================================================================
+
+
+[53] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Configure various browser settings
+- Configure Java applet memory
+- Identify Creo View and desktop integration requirements
+- Standardize Windchill home page for all users
+
+[54] Set up your web browser
+------------------------------------------------------------
+Client software | Bundled | Windows | macOS 15.5+
+Firefox 142+ | No | Yes | No
+Google Chrome 140+ | No | Yes | No
+Microsoft Edge 140+ | No | Yes | No
+Safari 18.6 | No | No | Yes
+To properly set up your web browser, ensure that you use a browser and Java plug-in version that Windchill supports. Supported browsers and plug-ins are listed in PTC Release Advisor. This tool lists the combinations of platforms, operating systems, and third-party products certified for use with a release on Windows and UNIX operating systems.
+Note: If you have enabled Java Web Start using the Preference Management utility and run Windchill on a UNIX platform, you may be prompted to select a helper application when launching an explorer. If so, select javaws.
+
+[55] Pop-up blocker interference
+------------------------------------------------------------
+[Image]
+Many web browsers and third-party applications offer pop-up blocker capabilities to prevent unwanted pop-ups from opening on your local machine. This functionality can interfere with some Windchill operations that automatically open new windows, preventing you from completing certain functions, such as downloading object content. For example, if you receive an error when viewing the content file of a Windchill document, you may have to modify your pop-up blocker settings. Consult the documentation for your web browser for specific instructions on how to block pop-ups.
+
+[56] Browser locale settings
+------------------------------------------------------------
+Country | Locale Description | Windchill Language | Windchill Locale Value
+United States | English | English | en_US
+Great Britain | English | English | en_GB
+Japan | Japanese | Japanese | ja
+Taiwan | Traditional Chinese | Chinese | zh_TW
+China (PRC) | Simplified Chinese | Chinese | zh_CN
+Korea | Simplified Korean | Korean | ko
+Italy | Italian | Italian | it
+France | French | French | fr
+Germany | German | German | de
+Spain | Castilian Spanish | Spanish | es
+Brazil | Brazilian Portuguese | Brazilian Portuguese | pt_BR
+Country | Locale Description | Windchill Language | Windchill Locale Value
+To set your browser locale, follow the instructions for your specific browser.
+
+[57] User language configuration
+------------------------------------------------------------
+[Image]
+Windchill provides a mechanism whereby you can set your Windchill system's user interface language as per your choice or business requirement, irrespective of the language set on the browser.
+With this functionality, the same system can provide a user interface in different languages to different users as per their choice. To set the UI language, you can browse to Quick Links > My Settings > Language Settings.
+
+[58] Install PTC Product View
+------------------------------------------------------------
+[Image]
+Windchill Visualization Services (WVS) converts CAD, XML, document, and other data formats into a neutral file format during a process called publishing. The converted, published data is stored as a representation.
+Representations can be viewed as thumbnail images displayed on part information pages and listings throughout Windchill. Selecting a thumbnail image launches PTC Product View, a data viewing and visualization tool in which you can view the files and properties related to the selected thumbnail and create annotations of the data. You can create annotations and measure distances between various elements within the view.
+You must download and install a PTC Product View client from the Software Downloads page to use PTC Product View functionality.
+
+[59] Install Windchill Desktop Integration (DTI)
+------------------------------------------------------------
+[Image]
+You can install Windchill Desktop Integration (DTI) from the Software Downloads page. With Windchill Desktop Integration, you can access and save Microsoft Word documents, Microsoft Excel spreadsheets, Microsoft PowerPoint presentations, and Microsoft Outlook meetings stored in Windchill without having to open Windchill in a web browser.
+Windchill menus are inserted into MS Office products and Windows File Explorer. When Windchill Desktop Integration is installed on your computer, a new Windchill Documents system folder appears in your Windows File Explorer folder browser, enabling you to browse to the files that you want to access in Windchill.
+Once Windchill Desktop Integration is installed, you can access Windchill actions by right-clicking an MS Office file from Windows File Explorer or your desktop.
+
+[60] Set your preferred file server site
+------------------------------------------------------------
+[Image]
+Companies that have set up Windchill file servers in their environment and have replicated content to one or more of them use multiple sites for this purpose.
+If one of these replicated sites is most convenient for you to use, you can set a preferred file server site to access the replicated content and upload content to the preferred server.
+If the specified site does not hold the content, the content is downloaded from the main site. If your preferred site is a replica site for uploads, the content is uploaded (cached) to that site. Otherwise, the content is uploaded to the main site and, depending on the settings, is saved in a database or a cache vault.
+
+[61] Access Creo View WebGL Viewer preferences
+------------------------------------------------------------
+[Image]
+Web browsers are moving away from plug-in support. Google Chrome, Firefox and Microsoft Edge no longer support plug-ins.
+A new mechanism, WebGL, may be implemented in your enterprise to view representations in applications such as the Thumbnail Navigator, Thumbnail Viewer, and Visualization tab.
+To open the Creo View WebGL Preferences dialog box, navigate to the Visualization tab and press Shift+P on the keyboard. Administrators can configure the properties using the wvs.properties file. The default viewer preferences are applied as per the initial wvs.properties configuration.
+The Creo View WebGL Viewer is a JavaScript-based 3D viewer that you can use to load Creo View data in an HTML browser. It is based on the standard WebGL APIs, which support modern browsers in desktop applications and mobile devices. The Creo View WebGL Viewer is used in the Embedded Browser UI for Creo or Windchill Workgroup Manager when browsing Windchill.
+This viewer is embedded in the Visualization tab of the Part Structure Browser, Manufacturing Associative Part Structure Browser, and Operation Plan Browser.
+
+[62] Configure the Windchill home page
+------------------------------------------------------------
+[Image]
+Administrators can configure a standard Windchill home page for all users. When you log on as an administrator and access your home page, these tabs are available:
+Private tab
+Represents settings for your own home page.
+Public tab
+Enables you to configure a standard home page for all users.
+Changes you make to the Public tab are carried forward to the home pages of all users on your site except those users who have already modified their home pages.
+By default, the Windchill home page has three tables:
+- Tasks
+- Updates
+- Checked Out Work
+You can use the Customize tab in the upper-right corner of the home page to add additional tables or remove existing tables. You can also rearrange the display order of these tables.
+Users always have the option to override the initially configured home page to best suit their work environment.
+
+[63] Exercise 8: Configure the Windchill home page for all users
+------------------------------------------------------------
+[Image]
+In this exercise, you will take on the role of a system administrator and standardize the Windchill home page for all users at your site. Specifically, you will add two tables to the Windchill home page.
+Task 1: Add the Discussions and Notebook tables to the Windchill home page
+1. If necessary, open Google Chrome and sign in to Windchill as the Windchill administrator (wcadmin/wcadmin).
+2. If necessary, click Home to go to the Administrator’s home page.
+3. Select the Public tab to view the public home page.
+4. Click the Customize menu to view all available tables.
+5. Select the Discussions and Notebook checkboxes.
+6. You can change the order of the tables by dragging the table names under the Public tab, if necessary.
+7. Close the browser to end the browser session.
+Task 2: Sign in as a user and verify the changes
+1. Open Google Chrome.
+2. Click Sign In.
+3. Sign in with the username dbrown and the password ptc.
+4. Click the Home icon to access the home page.
+The Windchill home page opens. Notice that the My Discussions and the My Notebook tables are available by default.
+In this exercise, you took on the role of a system administrator and standardized the Windchill home page for all users at your site. Specifically, you added two tables to the Windchill home page.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[64] Knowledge Check  (QUIZ)
+------------------------------------------------------------
+Q1: From which page can you install Creo View?
+   ( ) Customization
+   ( ) Software Downloads
+   ( ) Home Page
+   ( ) Site Preferences
+Q2: You are tasked with ensuring that users in your organization can work with Microsoft Office documents that are stored in Windchill directly from Windows File Explorer, without having to open Windchill in a browser. You want Windchill menus to appear in MS Office products and File Explorer.
+
+Which software should you install to achieve this integration?
+   ( ) PTC Release Advisor
+   ( ) Creo View client
+   ( ) Windchill Desktop Integration
+   ( ) WebGL Viewer
+
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[66] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Monitor and Manage Properties course!
+In this course, you learned essential skills for managing Windchill properties and system administration utilities. You explored tools like the Windchill Shell, JConsole, and the xconfmanager, and learned how to manage log files and alerts, as well as how to configure your client environment.
+Throughout this course, you've gained several key skills and insights:
+- Modify and propagate Windchill property settings using the xconfmanager and JConsole
+- Manage Windchill log files and web server logs
+- Administer indexing and set up database alerts
+- Use diagnostic tools like the System Configuration Collector and Windchill Performance Advisor for troubleshooting and performance optimization
+- Standardize user environments by configuring browser settings, language preferences, and the Windchill home page for all users
+Thank you for your dedication to mastering Windchill system administration! Your achievement in this course will greatly enhance your ability to manage and support your organization's Windchill environment effectively.
+[Image]
