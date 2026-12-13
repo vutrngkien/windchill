@@ -1,0 +1,717 @@
+# Windchill: Prepare for BOM Transformation (course 125)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Prepare for BOM Transformation
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview Learn how Windchill can help you address the challenges of Manufacturing Process Management (MPM). Use Windchill to prepare an eBOM for mBOM transformation. Access and navigate the Windchill MPM environment, manage information, and use Windchill’s visualization tools. Course audience Manufacturing engineer | Course prerequisites Participants should have: - Windchill: Explore Part Management Course competencies - Describe manufacturing processes - Identify the need for different BOM types - Describe the advantages of implementing Windchill MPMLink - Describe Windchill MPMLink architecture and processes
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+
+[3] Course scenario
+------------------------------------------------------------
+[Image]
+You will take on the persona of Louise Renaud, a manufacturing engineer at PTC Motors, a leading company in the fictional automotive industry.
+You are a member of the motorcycle production team. The product designers have just finished designing the newest model, and the manufacturing engineers are now planning the manufacturing steps.
+To prepare for manufacturing, you will need to transform the eBOM into an mBOM. This narrative will continue through each exercise of the course.
+If you need assistance as you work through the exercises, ask for help from the PTC Community.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+[4] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab tab and follow the steps to provision your VM.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient desktop icon to start Windchill. The Windchill Client command window will open.
+Please wait while Windchill starts. After around ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+
+======================================================================
+MODULE: 1: Introduction to Manufacturing Process Management
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+As a project moves from product design to manufacturing design, teams need to share data easily. Windchill helps by managing this data in one place, improving Manufacturing Process Management (MPM).
+This section explains the basics of MPM, the challenges faced in MPM, and how concurrent product and process development with Windchill addresses these issues.
+By the end of this section, you will be able to:
+- Explain how BOM transformation supports design and manufacturing workflows.
+- Identify key differences between Design BOMs (eBOMs) and Manufacturing BOMs (mBOMs).
+- Navigate the Windchill MPMLink environment to locate essential BOM structure tools.
+
+[6] Manufacturing Process Management (MPM) overview
+------------------------------------------------------------
+Manufacturing Process Management (MPM) is the process of defining and managing the manufacturing processes to fabricate parts, assemble final products, and perform inspections.
+MPM begins in the early stages of product planning and continues throughout its lifespan. MPM is the bridge between the virtual product and its physical existence.
+[Image]
+To translate the virtual product into manufacturing processes for building the product, the MPM team must provide answers to the following three questions:
+- What is the product that will be produced?
+- How will the product be manufactured to meet the requirements of cost, time, and quality?
+- Where and when will these products need to be produced, and what is the required quantity?
+
+[7] Five stages of MPM
+------------------------------------------------------------
+[Image]
+MPM can be broadly summarized in five stages.
+Stage 1: Define manufacturing strategy
+- Evaluate design and program requirements
+- Evaluate manufacturing capability and capacity
+- Select manufacturing partner (internal or outsourced)
+- Identify manufacturing risk (including long-lead items)
+Stage 2: Advanced manufacturing planning
+- Transform engineering bill of materials (eBOM) into manufacturing bill of materials (mBOM)
+- Create process plans
+- Initiate tooling and factory equipment requests
+- Produce time, cost, and material estimates, and provide feedback to design
+Stage 3: Optimize process plan
+- Analyze process alternatives
+- Balance activities across work cells and lines
+- Simulate work cells and perform ergonomic studies
+- Initiate any design change requests
+Stage 4: Finalize and document process plan
+- Finalize NC tool path (tool and die) and CMM (coordinate measuring machine) programs
+- Ensure process plan definition is complete
+- Dynamically generate graphical work instructions
+Stage 5: Preproduction and production
+- Release parts, mBOMs, and routings to production (ERP/MES systems)
+- Deliver printed or electronic work instructions to the shop floor
+- Collect operator feedback: as-built information, quality information
+- Monitor quality, evaluate deviations, and issue change requests
+
+[8] MPM challenges
+------------------------------------------------------------
+There are many challenges regarding MPM, To address these challenges, Windchill PDMLink can be expanded with the MPMLink module.
+First, as a manufacturing engineer, you do not typically have easy access to ongoing design information; you may not review the product data until the engineering release. However, the opposite is also true. Engineering teams lack visibility into the manufacturing best practices. This results in designs being too expensive to manufacture and changes to the product that need to be made before production can begin. To help overcome these issues, both teams use Windchill concurrently, providing all engineers with real-time access to the same data.
+Second, you may use a manual process consisting of mostly manual tools (Microsoft Excel, Word, and PowerPoint) and other disconnected tools for creating visuals. Manual tools make it difficult to reuse plans or standardize processes, so it takes too long to move from design to volume production. Windchill provides specialized tools for creating your digital visuals, with controlled-access storage and integrated approval procedures.
+Third, data management is typically absent from process planning information, making it difficult to control and reuse data from process plans. It is difficult to manage resources and standard libraries, and it is laborious to coordinate outsourced manufacturing. Again, since Windchill is the same system used at every stage of the process, the same data management and project collaboration tools are available to you.
+Fourth, the change processes between engineering and manufacturing are disconnected. It is difficult for engineering to understand the impact of a design change on manufacturing deliverables. Manufacturing-initiated change requests are very expensive since they occur late in the life cycle. Other issues include late or inaccurate work instructions and manufacturing information. Windchill's ability to associate the eBOM with an mBOM allows engineering to easily view the impact of a design change.
+The fifth issue is the lack of integration between PDM and ERP systems. Even if you release all your deliverables in an ERP system, you still require a preliminary environment (provided by Windchill) to create them in. The environment must be tightly integrated with the design system environment.
+The final challenge of MPM is enabling manufacturing to meet its targeted production costs despite the production startup taking longer than expected. The causes of overrun production costs include manufacturing issues, high scrap rates, and rework resulting from inaccurate or outdated work instructions. Windchill supports this situation by providing additional cycle-time reduction, enabling you to transition to full-scale production sooner.
+
+[9] Concurrent product and process development
+------------------------------------------------------------
+[Image]
+As previously discussed, using Windchill throughout the entire manufacturing process addresses challenges that arise in a typical MPM process.
+The timeline on the slide depicts concurrent product and process development, which allows a large increase in the number of changes that occur earlier in the product development process compared to the traditional method. With the traditional method, many of these changes did not begin until after the engineering release. The sooner manufacturing is involved in the product development process, the greater the chance they have to influence design for manufacturability, reduce time-to-market, and reduce costs.
+The key objective of Windchill is to enable concurrent product and process development. One way this is accomplished is through the development of the eBOM into an mBOM.
+
+[10] MPM roles
+------------------------------------------------------------
+[Image]
+Every organization varies in how it divides roles and responsibilities for MPM. Depending on the size of your company, you may have multiple roles and work within a larger team. Windchill has out-of-the-box roles that work for most scenarios. Even then, these roles can be altered to best fit your organization’s needs.
+As the manufacturing engineer, you are the primary user of Windchill. In Windchill, the Manufacturing Engineer role is capable of the following:
+- Create mBOM and manufacturing parts using BOM Transformer
+- Restructure mBOMs
+- Create Process Plans
+- Create and organize Operations and Sequences
+- Allocate parts and resources
+- Create and manage Standard Operations
+- Create Work Instructions
+The tasks of the manufacturing engineer include:
+- Assess manufacturing producibility
+- Define the manufacturing strategy
+- Design, optimize, and document process plans
+- Estimate time and cost
+- Write and publish work instructions
+- Support production to ensure stability, repeatability, and quality
+The other roles included in the MPMLink General Product template are the Manufacturing Engineering Manager and the Manufacturing Manager. When it comes to access control, the roles above have been granted:
+- Full control of all MPMLink objects (except parts) at all life cycle states
+- Revise and New View Version on parts at any life cycle state
+Lastly, you will work with design engineers. The Design Engineer role can use Windchill to store 3D models, drawings, and manufacturing requirements, and to create the eBOM.
+
+[11] End-to-end process planning with Windchill
+------------------------------------------------------------
+Using Windchill for MPM, the following steps are involved:
+1. Evaluate design (eBOM)
+2. Create/restructure mBOM (with visualization)
+3. Create process plan
+4. Allocate parts and resources
+5. Create work instructions
+6. Validate and release mBOM
+7. Send to production, ERP/MES
+This course focuses on mBOM preparation (steps 1 and 2) and acts as a foundation for more advanced mBOM transformation. You have already become familiar with MPM. Next, you’ll learn the basic functions of Windchill and its application in the context of MPM. You’ll explore the Windchill MPM environment, create and manage mBOMs with Windchill, and use Windchill’s visualization tools. The process steps related to the manufacturing process definition will not be covered.
+
+[12] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: What is the key benefit of using Windchill for MPM?
+   ( ) 3D visualization of CAD models
+   ( ) Concurrent product and process development
+   ( ) Data analytics and reporting
+   ( ) Simplified access to data
+
+Answer: b
+
+======================================================================
+MODULE: 2: Introduction to the Windchill MPM environment
+======================================================================
+
+
+[13] Objectives
+------------------------------------------------------------
+This section covers the purpose and features of Windchill objects and the Windchill MPM environment.
+Through a fictional scenario as a member of a product team, you’ll access the Windchill MPM environment. You’ll explore the different ways to view a product structure, including the Product Structure Browser, BOM Transformer, and PTC Product View (formerly Creo View).
+By the end of this section, you will be able to:
+- Describe the key components and architecture of the Windchill MPM environment.
+- Navigate and explore product structures using the BOM Transformer tool.
+- View and inspect Windchill objects using the Visualization tab and PTC Product View (formerly Creo View).
+- Identify different Windchill object types, licenses, and container templates.
+
+[14] Instructor demonstration: Present an eBOM with its related mBOM
+------------------------------------------------------------
+Instructor demonstration
+Instructor demonstrations are tasks performed only by a live instructor.
+In this instructor demonstration:
+- An mBOM is viewed in BOM Transformer
+Task 1: Show the large-onroad_standalone mBOM within BOM Transformer
+1. Sign in as Louise Renaud.
+2. Search for the large-onroad_standalone Windchill part.
+3. In the Search Results table, right-click the large-onroad_standalone part (Design or Manufacturing view).
+4. From the action menu, select Open In > Open in BOM Transformer.
+5. Visually compare the eBOM structure displayed in the left panel and the mBOM structure displayed in the right panel.
+6. Notice the Phantom parts represented with a different icon are used for the two manufacturing assemblies created in the mBOM.
+7. Select the rear_wheel_24 part in the left panel and select the Equivalent Parts tab.
+8. Notice that an equivalent link exists between the Design and Manufacturing views.
+9. Close BOM Transformer.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[15] Windchill MPM environment
+------------------------------------------------------------
+[Image]
+Because Windchill is part of the 3D engineering environment, you can perform the following actions:
+- Visualize engineering design
+- Select parts from the 3D design to create the Manufacturing bill of materials (mBOM) and allocate those parts to process plan operations
+- Dynamically generate 3D representations of the mBOM, process plan, and operations
+- Perform 3D annotation and markup
+Windchill helps you to easily transform the Engineering bill of materials (eBOM) into multiple mBOMs while maintaining associativity through traceability links and provides part reconciliation with visual indicators. Windchill also provides a bill of materials (BOM) Compare functionality, based on associativity links, that allows you to compare your eBOM and mBOM and highlight any discrepancies.
+Windchill enables you to digitally define and manage plant-specific process plans with alternate and parallel sequences of operations and suboperations. It also allows you to fully define process plan operations, including parts, resources, standard procedures, documents, and time breakdowns. It enables dynamic generation of visual work instructions and comprehensive change management, covering both engineering and manufacturing information. You can also digitally define and manage manufacturing resources and standards libraries.
+
+[16] Windchill architecture
+------------------------------------------------------------
+[Image]
+MPMLink is the core product of the PTC solution strategy for addressing the MPM arena. This package allows you to create the as-planned product concept, the mBOM, process plans, and work instructions. Because MPMLink is built as a Windchill module, all mechanisms, such as access control and change management, are available. MPMLink shares the same database as PDMLink, so you have direct access to the PDMLink information.
+The complete engineering definition of the product is available immediately after it’s checked into PDMLink. You can provide feedback very early in the process, which improves productivity. All manufacturing requirements and product manufacturing information (PMI), including tolerances, surface finish, and annotations, are accessible within MPMLink.
+Since MPMLink installs into the Windchill environment and works alongside PDMLink, both use common Windchill system services, such as the viewing tool (Creo View), a common change and document management system, and a common workflow and access control system. This common architecture promotes the sharing and reuse of data throughout the product design and manufacturing process.
+
+[17] Windchill licenses
+------------------------------------------------------------
+[Image]
+In Windchill MPMLink 11.0 and earlier, no additional licenses are required to access MPMLink capabilities. Starting from Windchill MPMLink 11.1, licenses needed for MPMLink are as follows:
+PTC BOM Transformation License:
+- Needed for building downstream structures (mBOMs) from upstream structures (eBOMs)
+- Allows access to the BOM Transformer
+PTC Manufacturing License:
+- Needed for creation and modifications of process plans
+- Allows access to:
+  - BOM Transformer – up to Windchill MPMLink 12.1.2 only
+  - Manufacturing Resource Browser (MRB) – up to Windchill MPMLink 12.1.2
+  - Process Plan Browser (PPB) – all Windchill MPMLink versions
+- Refer to the help center article 399095 for further technical details on the intended change of capabilities offered by this licensing profile starting from Windchill MPMLink 13.0.2
+PTC MPMLink Module License:
+- Needed to access all MPMLink functionalities
+- Includes all access listed above and other advanced capabilities, like assignment of plants and publication of augmented reality experience
+
+[18] Windchill container templates
+------------------------------------------------------------
+[Image]
+The MPMLink container templates are identical to the PDMLink templates, except for the following exceptions:
+- Additional roles:
+  - Manufacturing Engineer
+  - Manufacturing Engineering Manager
+  - Manufacturing Manager
+- Access control – The roles above have been granted:
+  - Full control of all Windchill
+objects (except parts) at all life cycle states
+  - Revise and New View Version access control on parts at any life cycle state
+The MPMLink Product with Advanced Lifecycle Management template allows you to use object initialization rules to specify a different life-cycle template based on the selected view when a new part is created.
+
+[19] Windchill object types
+------------------------------------------------------------
+[Image]
+Extending Windchill for MPM adds the object types displayed to accommodate the MPM processes. These 12 object types enable you to build relationships among them to create process plans. These object types will be explained in further detail as the course progresses.
+
+[20] Lifecycle and configuration management
+------------------------------------------------------------
+[Image]
+Windchill automates many business processes. The processes always represent your company’s best product development practices. A life cycle establishes the stages or states in which an object, such as a part, can exist. Each of the objects mentioned, except the link, can be managed through a life cycle that defines its evolutionary path. These processes are automated using combinations of Windchill life cycles, workflows, and teams.
+The gray boxes in the diagram represent the three states: In Work, Released, and Canceled. Each of these states (and the gates that follow them, depicted as yellow boxes) uses a workflow to automatically route the appropriate development and review tasks to the correct people. As major milestones in the development are completed, the workflows route the part to the appropriate state. The final piece of the automated processes in Windchill is the team. Windchill sends a task to the appropriate individual based on their role within the team. Most often, the administrators create these processes. You participate by accepting and completing the tasks assigned to you.
+For example, you are looking for tooling in the resource's library. You discover that the jig needed for an operation in a process plan does not exist. So, you add this jig to the resources and submit a tooling request to have it designed. The tooling designer would receive the request to design the jig in CAD. Once completed, the tooling designer checks the jig CAD document into the library and initiates the workflow. You receive a notice indicating that the tooling designer has completed his task. Then you review and, if acceptable, release the jig to production.
+All Windchill objects support the following configurations:
+- Latest – Represents the latest versions and iteration combinations within a structure
+- Effectivity – Indicates when a change goes to production based on a date, serial number, block number, and so on
+- Baselines – Represents a snapshot of a product structure at a particular point in time during development
+
+[21] Windchill data structure
+------------------------------------------------------------
+[Image]
+You can use product structure modeling to model product structures and associate product definition data to parts in the structure tree. This part structure can be expanded and displayed according to the filter criteria contained in the configuration specification. This includes expanding the tree by life cycle states, such as Released, and by structure views, such as Manufacturing, effectiveness, and specified structure baselines.
+To create and manage the mBOM, Windchill provides BOM Transformer. BOM Transformer is explained in more detail later in the course.
+Views have a hierarchy. The Manufacturing view is a downstream view of the Design view, and the Design view is an upstream view of the Manufacturing view. There can be multiple levels of this view hierarchy. If a downstream view of a part is requested, but the qualified view does not exist, the nearest upstream view that contains the part is displayed. This occurs until the common part is reached if required.
+To view the parts, all manufacturing objects created in Windchill should be in a downstream view of the eBOM, and the structure configuration specification filter should be set to this view (unless you want to view the eBOM, in which case it should be set to Design).
+The primary objective of Windchill is to provide you with a tool that uses engineering information to create and store processes for manufacturing the product. Windchill recognizes the same object types used to create the eBOM (documents, parts, end items, links, and change items) to be readily accessible to you. This figure shows the natural evolution of data in Windchill, beginning with a CAD document structure that serves as the initial low-level structure of the eBOM. This structure is used to develop the mBOM and to define process plans to build it. Finally, manufacturing resources are allocated to the operations outlined in the process plan.
+
+[22] Exercise 1: Explore Windchill and BOM Transformer
+------------------------------------------------------------
+To begin the process of transforming the eBOM into an mBOM, you’ll need to get a better understanding of product structure and BOM Transformer in Windchill.
+Explore the existing motorcycle model product structure in Windchill, then display the part in BOM Transformer.
+Open the BOM Transformer online help center page for reference as you navigate the new tool.
+[Image]
+Task 1: Sign in to Windchill
+1. Select Louise Renaud from the sign-in page.
+If you do not see the sign-in page, make sure to complete the training environment set up located at the beginning of this course.
+[Image]
+Task 2: Access PTC Motorcycle product
+1. Click the Browse tab in the Navigator panel, then expand the PTC Motorcycle product to reveal the available navigation options.
+2. Click the Folders link in the Browse pane.
+3. Select the mBOMs folder.
+4. Click the View information icon next to the large-onroad_standalone Windchill part to open the Information page.
+5. Select the History tab. Note the Design and Manufacturing versions.
+6. Select the Details tab. Note the entries in the Equivalence Network.
+7. Select the Structure tab. Note there are 9 objects in the structure.
+8. Select the Details tab again, and then click the Design link in the Equivalence Network.
+9. Note the thumbnail has updated, and then select the Structure tab.
+10. Note there are now 13 objects in the structure.
+[Image]
+Task 3: Examine BOM Transformer
+1. On the Information page, click the Actions menu and select Open in > BOM Transformer.
+2. In the upstream pane, select the Uses tab to view the subcomponents.
+3. Select the Equivalent Parts task tab to view the downstream equivalent objects.
+4. Examine the rest of the tabs in turn.
+5. Close BOM Transformer.
+In this exercise, you:
+- Opened the upstream engineering structure in Windchill MPMLink
+- Displayed both structures side-by-side for comparison
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[23] BOM Transformer
+------------------------------------------------------------
+[Image]
+BOM Transformer creates and manages the downstream part structure (mBOM). It can be used to simultaneously review the upstream and downstream BOMs for equivalent product structures. BOM Transformer displays the structure of a selected object in the upstream and downstream structure panel according to the filter. The available action on each panel allows you to modify the structure.
+The tool bar at the top of the upstream and downstream structure panels is referred to as the associative structure browser. This is where you can manage extended data and add parts to the structure. The task tabs located at the bottom of the upstream and downstream structure panels display information pertinent to the part selected in the product structure located directly above. The Visualization tab enables simultaneous viewing of the eBOM and mBOM in 3D. Each structure panel has its own set of actions and configurable columns.
+BOM Transformer is used to perform many tasks, such as:
+- Add parts to the structure
+- View and edit equivalent links
+- Manage enterprise data
+- Work with a visualization representation of the object
+- Add documents, process plans, and alternate BOMs
+The right-click actions for parts and assemblies enables you to perform the following operations to create an equivalent link and complete the BOM transformation:
+- Copy/Paste as a New Part – Used to create an equivalent downstream part with a new number of the selected upstream and paste it in the downstream tree
+- Copy/Paste as a New Branch – Used to create an equivalent downstream branch of the selected upstream branch and paste it in the downstream tree
+- Copy/Paste – Used to reuse the selected upstream as-is and paste it in the downstream tree
+- Cut/Paste – Used to cut items and move them under different parents within the same BOM tree
+- Duplicate – Used to duplicate selected nodes
+
+[24] BOM Transformer task tabs
+------------------------------------------------------------
+BOM Transformer contains task tabs to display the selected part's product structure information for the eBOM and mBOM. Depending on configuration, BOM Transformer may contain the following task tabs:
+- Attributes – Displays the attributes of the selected part.
+- Uses – Displays the table of child parts to the part selected in the structure panel. An action icon at the top of the Uses table allows you to modify the structure by adding existing parts, adding new parts, or removing parts.
+- Visualization – Displays the visual representation of the selected part in the structure.
+- Equivalent Parts – Displays and modifies the equivalent part information of the object selected in the structure tree.
+- Equivalent Occurrences – Displays and modifies the equivalent occurrence information of the object selected in the structure tree.
+- Documentation – Displays the associated documents to the selected part.
+- Process Plan – Displays and edits the process plan association.
+- Plants – Manages the association of a plant data with the object selected in the structure tree.
+- Alternate BOM – Displays the list of all the alternate BOMs for the selected part in the main tree.
+- Control Characteristics – Manages the resources allocated to a control characteristic.
+- Made From – This tab is used to view and manage the associations between raw-material, semi-finished, and finished parts. You can also manage co-produce objects associated with the selected parts.
+- Departments – This tab is used to manage the association of a department data object with the plant data object selected in the structure tree.
+
+[25] Exercise 2: View the product structure
+------------------------------------------------------------
+With PDMLink, MPMLink, and Creo View, there are multiple ways you can view the product structure of part as you work on it.
+First use the Product Structure Browser (PSB). Then use BOM Transformer and apply a path filter.
+Lastly, use Creo View to display product structure and its graphical representation.
+[Image]
+Task 1: Examine product structure in PSB
+You should be signed in to Windchill as lrenaud/ptc.
+1. Start by viewing the large-onroad_standalone Windchill part Information page (Design view).
+2. Select the Structure tab and review the product structure.
+3. If necessary, select the Visualization tab in the right panel.
+4. Examine the filter using the Edit Filter icon from the filter section of the ribbon. Note that the current filter is the Latest version of the Design, Working view.
+5. Close the Edit Filter window.
+[Image]
+Task 2: Use the Visualization tab in BOM Transformer
+1. Open the large-onroad_standalone in BOM Transformer using the right-click context menu.
+2. Select the Visualization tab in the upstream panel.
+3. Click the Toggle the automatic selection preference icon to view the preferences.
+4. Click the Automatically Select from Structure to Visualization preference.
+5. Click the Toggle the automatic selection preference icon again.
+6. Click the Automatically Select from Visualization to Structure preference.
+7. Select the lg_rear_shock part in the upstream panel.
+8. Select the motor_bracket part in the upstream Visualization tab.
+9. Cycle through the following visualization options using the following icons:
+  - Show only selected
+  - Show all
+  - Hide Selected
+10. Click the Show all icon to show all assembly parts in the Visualization tab.
+11. Click the Path Filter icon from the Visualization toolbar. Select Apply Path Filter from the list. Note the path to the motor_bracket is applied.
+12. Click the Path Filter icon and select Disable Path Filter from the list.
+[Image]
+Task 3: View eBOM using Creo View
+1. In the upstream pane, use the right-click context menu to open the lg_rear_shock part in Creo View.
+2. Minimize BOM Transformer and click Open Creo® View – launch_pvagent.exe in the resulting response dialog.
+3. Authenticate with the username lrenaud and password ptc.
+4. Click OK.
+5. Maximize the Creo View window.
+6. Select the lg_rear_shock checkbox in the primary panel to load the model.
+7. In the Creo View graphics window, select the lg_spring part.
+8. Observe the part highlights in the Creo View structure window.
+9. Close Creo View.
+10. Close BOM Transformer.
+In this exercise, you:
+- Examined a product structure in the Product Structure Browser
+- Viewed product data in the BOM Transformer Visualization tab
+- Applied and removed a path filter
+- Opened product data in Creo View
+- Compared graphical and structure-based views of a product
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[26] View Windchill objects in the Visualization tab
+------------------------------------------------------------
+[Image]
+Creo View is embedded within BOM Transformer. The Visualization tab displays visual representation for the items in a part list. It can communicate with them bidirectionally. The Visualization tab enables simultaneous viewing of 3D for eBOM and mBOM for the selected part in either of the structures. Change in the structure panel dynamically refreshes the 3D View in the Visualization tab.
+Along with the standard Creo View actions (such as Orientation, Rendering, and Transform Modes), the Visualization tab enables you to perform the following actions within the tab:
+- Display Options – Enable or Disable Consumption Status Rendering in the upstream or the downstream BOM.
+- Selection Preferences – Determine whether or not selecting an object in the structure panel highlights the same object in the Visualization tab and vice versa.
+- Edit Path Filters – Enable filtering the display of large assemblies so that only the subassemblies that you are currently working on are displayed.
+- Selection Assistance – Quickly navigates to related and parent parts.
+- Disable Path Filter – Disables the path filter, which is in effect.
+
+[27] View Windchill objects in PTC Product View
+------------------------------------------------------------
+[Image]
+For viewing capabilities, PTC Product View Lite is embedded out of the box within Windchill. Windchill objects can be viewed in PTC Product View and can then be annotated. Viewing these objects is useful if, for example, you would like to perform a manufacturing analysis or to explore different manufacturing options. It displays both a graphics window and a product structure window of the item being displayed. It has all the functionality of the standard PTC Product View Lite, plus some additional features.
+PTC Product View can unite viewables from different sources without a common parent, and it can be used to create representations of the parts.
+A richer 3D manufacturing process design environment can be provided in PTC Product View by embedding PTC Product View MCAD.
+During this course, PTC Product View refers to either the MCAD or Lite edition that is being used. A separate license is required to use PTC Product View MCAD with MPMLink. Only PTC Product View Lite comes standard with MPMLink.
+
+[28] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Which tool is used to create and manage the downstream part structure (mBOM)?
+   ( ) BOM Transformer
+   ( ) Product Structure Browser (PSB)
+   ( ) Creo View
+   ( ) Windchill PDMLink
+
+Answer: a
+
+======================================================================
+MODULE: 3: BOM transformation tools and concepts
+======================================================================
+
+
+[29] Objectives
+------------------------------------------------------------
+The factors that determine how an engineering product definition (eBOM) transforms into a manufacturing product definition(mBOM) varies for every organization. Knowing how these factors impact what actions you need to take in Windchill is the first step in approaching MPM.
+The relationships that define product structures (eBOM and mBOM), common part attributes, and views are tools that can help you define and manage an mBOM.
+By the end of this section, you will be able to:
+- Create a manufacturing bill of materials (mBOM) from an engineering bill of materials (eBOM).
+- Connect equivalent parts between upstream engineering structures and downstream manufacturing structures.
+- Update and manage equivalent links when parts or assemblies change.
+- Set manufacturing process management preferences in Windchill to support BOM transformation.
+
+[30] Understand the mBOM
+------------------------------------------------------------
+[Image]
+An mBOM is a collection of parts from the manufacturing perspective (as-planned), which, many occurrences of the parts may be different from the eBOM design perspective (function). An mBOM incorporates the as-planned manufacturing strategy of the assemblies into the product structure.
+In the example shown in the figure, an engineer creates an assembly with an axle shaft with two wheels.
+However, the manufacturing facility does not have a machine that can accommodate assembling both wheels on the axle simultaneously. Therefore, the manufacturing team devises a strategy where they assemble one wheel on the axle in the first step, and then in the second step, they assemble the second wheel on the axle.
+To support this strategy, you transform the eBOM into an mBOM. The mBOM is necessary because, typically, the eBOM structure does not reflect how the product is manufactured, which is what the mBOM represents to the ERP system and the shop floor. Manufacturing engineers transform the eBOM into the mBOM by:
+- Removing (collapsing) engineering subassemblies; this signifies that parts in the collapsed subassembly will be assembled simultaneously as the parts in the next higher assembly.
+- Adding subassemblies; this denotes the engineering assembly will be manufactured in at least two separate processes.
+- Splitting quantities; this is performed to reflect that parts on a line item will be assembled during two different steps of the same process.
+- Adding items, for example, raw materials or paint.
+A manufacturing engineer is required to ensure the following when transforming a BOM:
+- The mBOM is complete, meaning it includes all the components from the eBOM (thus building the full product), and no extra parts are included (unless necessary).
+- The mBOM is up-to-date with the correct (generally latest) eBOM.
+To manage two different BOMs for the same part number, Windchill uses the View concept, which enables the following:
+- Managing different values for the same attribute of the same part.
+- Separate configuration and approval between eBOM and mBOM for the same part.
+- Concurrent work on eBOM and mBOM for the same part.
+- Reuse of eBOM parts into mBOM assemblies.
+- Traceability on the revision level between eBOM and mBOM using the revision label.
+However, the view mechanism used alone has traceability limitations, which Windchill alleviates with the creation of an equivalent link.
+
+[31] Understand views
+------------------------------------------------------------
+[Image]
+A view is a hierarchical perspective of a part or parts. The combination of the view, the BOM type, and the attribute is used to uniquely identify a branch of the part. Windchill uses the view and branch concept to manage mBOM parts and enables:
+- Management of different BOMs for the same part (eBOM versus mBOM).
+- Support of different mBOM compositions for different BOM types within the same view.
+- Support for the definition of alternates because of various manufacturing constraints such as lot size.
+- Management of different values for the same attribute of the same part.
+- Separate configuration and approval between eBOM and mBOM for the same part.
+- Concurrent work on the eBOM and mBOM for the same part.
+- Reuse of eBOM parts into the mBOM based on a view hierarchy.
+- Traceability at the revision level between the eBOM and mBOM using the revision field.
+There are two views provided out-of-the-box with Windchill: Design and Manufacturing. It is common to extend these views to manage:
+- One context for each plant. Plant views provide information on which plant a part is manufactured.
+- Contexts for various types of BOMs managed by the business: Logistics, Maintenance, Repair, Provisioning.
+There are some limitations to what views on their own can accomplish when creating the mBOM, such as:
+- Assembly splitting – When an assembly is split, new part numbers need to be created for the mBOM. The View mechanism alone cannot ensure traceability based on part number.
+- Renumbering – When renumbering design parts used in the mBOM (for example, eBOM part numbers are based on CAD model, and the ERP assigns mBOM part numbers), the View mechanism alone cannot ensure traceability based on part number.
+- Concurrent Product and Process – The ability to trace design modifications is required when managing the concurrent Product and Process (engineering and manufacturing). The View mechanism alone cannot ensure traceability on the iteration level.
+- Revision Schema – The View mechanism relates parts through the revision scheme (by prefixing the downstream revision with the upstream revision). However, even the revision schema can become obsolete.
+Therefore, Windchill introduces the equivalent link to provide for the gaps that would be present if solely using the View mechanism for creating mBOMs from eBOMs.
+
+[32] Equivalent links
+------------------------------------------------------------
+[Image]
+The view mechanism alone cannot ensure traceability on the iteration level. For example, if the eBOM parts are renumbered or an eBOM assembly is split, the view mechanism is insufficient to ensure traceability. Therefore, the equivalent link was developed to provide associativity between an upstream part (eBOM) and the equivalent downstream iteration.
+An equivalent, or equivalence, link relates an iteration of an upstream part (eBOM) to the equivalent iteration of a downstream part (mBOM). It is defined by:
+- An upstream part iteration
+- An upstream context (view)
+- A downstream part iteration
+- A downstream context (view)
+This supports:
+- Traceability and conformity
+- Change processes
+- Concurrent product and process development
+The equivalent link relates the parts instead of relating the revisions. Having an equivalent link between a Manufacturing part and a Design part means:
+- This specific part manufactures the design.
+- If they are assemblies, this is a level where BOM completeness can/should be assessed.
+- Any change to this design should be reflected in this downstream manufacturing part.
+When an equivalent link is created, the following information is carried over from upstream to downstream automatically:
+- Viewables (representations)
+- Attributes:
+  - From the Common attributes:
+Default Unit
+  - From the Part: Source, Part Type, Container, Document Links, and Classification
+The list of attributes carried over at the time of creation and updated is defined in the mpmlink.properties file.
+
+[33] Equivalent link example
+------------------------------------------------------------
+[Image]
+The same upstream part can have multiple equivalent downstream parts, depending on where it is used in the mBOM. The engineering team modeled the brake system as a single assembly in the example. However, the manufacturing team was required to split the assembly into two assemblies: the front and rear brake assemblies. The equivalent links maintain the associative relationship of the engineering brake assembly to the manufacturing brake assemblies.
+[Image]
+The example in the figure highlights that the equivalent link captures the context for which it has been created. A single design part is being used in different plants with different mBOMs. It links the upstream context (Design view) to the downstream context (manufacturing view). The upstream context can be the same or different from the downstream context. The upstream context may also be empty.
+
+[34] Exercise 3: Create an mBOM
+------------------------------------------------------------
+After agreeing on a manufacturing strategy with your team, it is time to begin the mBOM transformation process for the new motorcycle.
+Use BOM Transformer to create a manufacturing view the small-offroad_standalone assembly.
+[Image]
+Task 1: Open part in BOM Transformer
+You should be signed in to Windchill as lrenaud/ptc.
+1. Confirm that the BOM Transformer is closed.
+2. Navigate to the PTC Motorcycle Windchill Parts folder.
+3. Locate the small-offroad_standalone part in the Windchill Parts folder content table.
+4. Open the small-offroad_standalone part in BOM Transformer using the right-click context menu.
+[Image]
+Task 2: Create a new downstream branch
+1. Notice the status indicators in the upstream panel.
+2. Right-click the top-level small-offroad_standalone part and select New Downstream Branch.
+3. Change the Downstream Location to /PTC Motorcycle/mBOMs.
+4. Click OK. Notice the equivalent link status for small-offroad_standalone has changed.
+5. Select the Equivalent Parts tab in both panes. Notice the Upstream and Downstream Equivalent Objects tables are populated.
+6. Close BOM Transformer.
+In this exercise, you:
+- Opened a part in BOM Transformer
+- Created a new downstream manufacturing branch
+- Generated an equivalent link between eBOM and mBOM parts
+- Reviewed equivalent objects in both structures
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[35] BOM Transformer Equivalent Parts tab
+------------------------------------------------------------
+[Image]
+The Equivalent Parts tab is used to display and manage parts equivalent to the selected node. The upstream and downstream task tabs consist of two tables.
+Downstream task tables
+- Upstream Equivalent Objects table – Displays items that have been defined as equivalent to the selected node. For example, if an mBOM part is selected, the table displays the equivalent eBOM part.
+- Latest non-linked iteration of upstream equivalent objects matching the filter table – Displays any iteration of the upstream part that has been created for the selected downstream part but is not linked to the downstream part.
+Upstream task tables
+- Downstream Equivalent Objects table (read-only) – Displays items that have been defined as equivalent to the selected node. For example, if an eBOM part is selected, the table displays the equivalent mBOM part.
+- Latest non-linked iteration of downstream equivalent objects matching the filter table – Displays any iteration of the downstream part that has been created for the selected upstream part but is not linked to the upstream part.
+Equivalent links are created automatically when:
+- Using a new Downstream Part
+- Performing an associative paste between two BOMs
+- Iterating or revising the downstream part
+- Using the out-of-date indicator icon
+
+[36] Status indicator values
+------------------------------------------------------------
+[Image]
+
+Indicators in BOM Transformer are used to assess the status of the equivalent links.
+The equivalent status indicators will display one of the following values:
+- Link exists, and it is up to date
+- Link does not exist
+- Link is out of date
+The default upstream configuration specification is determined by the View preference. The default downstream configuration specification is determined by the view of the part that was initially opened.
+
+[37] Exercise 4: Set Windchill preferences
+------------------------------------------------------------
+Instead of defining the location each time you create a new downstream part, you’ve decided to set the default values in Windchill preferences. This will make the process more efficient and save you time as you do your work.
+Modify your user preferences to tailor the BOM Transformer user interface to retain your usual setup. Define the default location of the manufacturing parts.
+[Image]
+Task 1: Navigate to Preferences
+You should be signed in to Windchill as lrenaud/ptc.
+1. Ensure that no other Windchill browsers are open.
+2. Click the Quick Links list in the upper-right corner of the browser.
+3. Hover over the My Settings option to view more options.
+4. Select the Preferences option.
+[Image]
+Task 2: Set the default location
+1. Click the + icon to the left of the Associativity category to view the available preferences.
+2. Click the + icon to the left of the Downstream Creation.
+3. Right-click the Context preference.
+4. Select the Set Preference option.
+5. Type PTC Motorcycle in the value field.
+This field is case sensitive.
+6. Click OK to set the preference.
+7. Set the Location preference to /PTC Motorcycle/mBOMs.
+This field is case sensitive.
+8. Click the Home icon to return to the Home page.
+In this exercise, you:
+- Accessed Windchill preferences
+- Configured default downstream creation settings
+- Defined a default manufacturing context
+- Defined a default manufacturing location
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[38] MPM preferences
+------------------------------------------------------------
+You set MPM-specific preferences to specify default values used during BOM transformation. You can find them in the Preference Management utility under the Associativity node.
+This topic provides an example of the preferences for the Windchill browser. The most important preferences that you want to specify that is set in your Configuration Specification filter are listed below.
+ MPM-specific preference settings
+Associativity > Filter > Upstream > View | Value is set to Design so that the Upstream displays the eBOM
+Associativity > Filter > Downstream > View | Value is set to Manufacturing so that the Downstream displays the mBOM
+Associativity > Downstream Creation > Context | Creates default context for new downstream iterations
+Associativity > Downstream Creation > Location | Creates default location for new downstream iterations
+Associativity > Downstream Creation > Use Suffix Based Numbering for New Parts | Determines whether Suffix Based numbering will be used for newly created downstream iterations
+Associativity > Structure Transformation Actions > Child Structure Option | Defines how the child structures should be handled during the specific Structure transformation action
+The child structure options to be used when performing the transformation are:
+- Do not duplicate:
+  - No usage links to the children of the upstream iteration are duplicated on the downstream iteration
+  - Top downstream structure is generated with no children
+- Duplicate with propagating:
+  - All usage links to the children of the upstream iteration are duplicated on the downstream iteration
+  - Branch attributes are propagated to the new downstream child iterations according to configuration
+- Duplicate without propagating:
+  - All usage links to the children of the upstream iteration are duplicated on the downstream iteration
+  - With this approach:
+    - Children with no existing equivalent link in upstream structures reused in downstream structures
+    - Branch attributes are not propagated to the new downstream child iterations (because same object reused in both upstream and downstream structures)
+
+[39] Exercise 5: Complete the mBOM
+------------------------------------------------------------
+Now that you’ve set the appropriate preferences in Windchill, finish creating the mBOM for the new motorcycle.
+Drag and drop the child parts of the small-offroad_standalone assembly from the upstream panel to the downstream panel in BOM Transformer.
+[Image]
+Task 1: Open part in BOM Transformer
+You should be signed in to Windchill as lrenaud/ptc.
+1. Check that no other Windchill browsers are open.
+2. Navigate to the PTC Motorcycle mBOMs folder. Notice the new small-offroad_standalone part.
+3. Open the small-offroad_standalone part in BOM Transformer using the right-click context menu.
+[Image]
+Task 2: Complete the mBOM
+1. Notice the status indicators for the child nodes in the upstream panel.
+2. Select all the child nodes in the upstream panel.
+3. Drag the child nodes to the downstream panel parent node, small-offroad_standalone, A.1 (Manufacturing).
+4. Notice the parent node is automatically checked out, and the equivalent link statuses are now all up to date.
+5. Select the fueltank node in the upstream and downstream panes.
+6. Select the Equivalent Parts tab in both panes. Notice the Upstream and Downstream Equivalent Objects tables are populated.
+7. Check in the downstream small-offroad_standalone, A.1 (Manufacturing) node.
+8. Close BOM Transformer.
+In this exercise, you:
+- Opened a manufacturing structure in BOM Transformer
+- Added child parts to the downstream structure
+- Completed the mBOM transformation
+- Verified equivalent link relationships
+- Checked in the completed manufacturing assembly
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[40] View equivalent links
+------------------------------------------------------------
+[Image]
+There are many characteristics of the equivalent link, including:
+- The link has a direction, and the downstream iteration owns it. Therefore, the downstream iteration must be checked out to add or remove links.
+- The link has a (1 to N) relationship, meaning one upstream iteration can have multiple downstream equivalent parts. The part is manufactured differently in different contexts.
+- The upstream versus downstream contexts should follow the view hierarchy network so that it is possible to reuse upstream parts in downstream BOMs.
+- Downstream (Manufacturing) parts should not be used in upstream (Design) BOMs.
+The equivalent link creates a network of equivalent parts between different views in the view hierarchy network.
+
+[41] Iterate parts with equivalent links
+------------------------------------------------------------
+[Image]
+When a new iteration of a linked downstream part is generated, the equivalent link is duplicated or passed on to the new iteration. When a new iteration of a linked upstream part is generated, the equivalent link is not duplicated and automatically passed on to the new upstream iteration. The downstream part is now considered out-of-date, and the link on the downstream part displays an out-of-date status.
+
+[42] Update equivalent links
+------------------------------------------------------------
+[Image]
+The equivalent link is always updated from the downstream part because the downstream part owns the link. The Equivalent tab displays the latest non-linked upstream iteration and the currently linked iteration for the highlighted node. To update the equivalent link, right-click downstream part and select Update to Current Upstream Equivalent Object option. When an equivalent link is updated, a new equivalent link is created to the latest upstream iteration that is valid for the defined upstream configuration specification.
+
+[43] Revise a downstream part with equivalent links
+------------------------------------------------------------
+[Image]
+If you revise a downstream part that is not linked to the latest iteration of the upstream part, the Windchill Revise with Current Link option updates an equivalent link with the latest non-linked iteration of the upstream object.
+In the example shown, when the equivalent link to the downstream part, Part 222 B.1, is created, Windchill Revise with Current Link option updates an equivalent link with the latest non-linked iteration of the upstream object.
+[Image]
+You can have the system display the downstream equivalent part history of an upstream part at any time. Old equivalent links are not removed.
+
+[44] Equivalent occurrence link
+------------------------------------------------------------
+[Image]
+The equivalent occurrence link relates an occurrence (specific use of a single component) in an upstream context to its equivalent occurrence in a downstream context. This allows monitoring parts on the occurrence level between a downstream BOM and its upstream equivalent. Equivalent occurrence links are created automatically between child occurrences when copying and pasting between two equivalent parent parts.
+By cutting an occurrence from the mBOM and pasting it elsewhere in the mBOM, Windchill maintains and updates the occurrence link to the part that has been cut and pasted to a different position in the mBOM.
+
+[45] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: What was developed to provide associativity between an upstream part (eBOM) and the equivalent downstream iteration?
+   ( ) Reference links
+   ( ) Occurrences
+   ( ) Equivalent links
+   ( ) Views
+
+Answer: c
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[46] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Prepare for BOM Transformation course!
+You have successfully navigated the complexities of transforming an engineering bill of materials (eBOM) into a manufacturing bill of materials (mBOM) using Windchill. This course has equipped you with essential skills for managing manufacturing processes and optimizing workflows in a collaborative environment.
+Throughout this course, you have gained several key skills and insights:
+- Navigate the Windchill MPM environment to access and manage product structures effectively.
+- Transform eBOMs into mBOMs by utilizing the BOM Transformer tool for efficient manufacturing planning.
+- Understand the role of equivalent links in maintaining traceability between upstream and downstream parts.
+- Utilize visualization tools to enhance collaboration and communication among engineering and manufacturing teams.
+Thank you for your dedication and hard work throughout this course. Your achievement in mastering Windchill for MPM will significantly contribute to your success as a manufacturing engineer. Keep up the great work!
+[Image]

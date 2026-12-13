@@ -1,0 +1,719 @@
+# Windchill: Explore Options, Choices, and Configurable Products (course 334)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Explore Options, Choices, and Configurable Products
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course Overview You start by discussing business approaches to configurable products and review options and variants terminology. You will then investigate options and variants rules. Finally, you will explore option sets. Intended Audience This course is for Engineering Product Configuration Manager, or anyone with an interest or need to better understand configurable products. | Course prerequisites Participants should have: Windchill: Explore Document Management Windchill: Explore Change Management Windchill: Explore Part Management Course Competencies - Introduce configurable products - Review Windchill options and variants - Investigate options and variants rules - Explore option sets
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+
+[3] Course scenario
+------------------------------------------------------------
+[Image: image]
+As Anna Chen, Product Manager, you are responsible for maintaining and expanding the configurable product capabilities for the PTC Motorcycle product family. During your work, you investigate existing options and choices, create new product options and configurable modules, review system preferences that support configurable products, and define business rules that control valid product configurations. You also create and manage option sets, assign expressions to configurable structures, and apply option filters to generate and evaluate specific product configurations. Throughout these activities, you ensure that product variability is accurately represented and that configuration rules support the intended motorcycle variants.
+If you need assistance as you work through the exercises, ask for help from the PTC Community.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+[4] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab tab and follow the steps to provision your VM.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient desktop icon to start Windchill. The Windchill Client command window will open.
+Please wait while Windchill starts. After around ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+
+======================================================================
+MODULE: 1: Introduce Configurable Products
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Examine business strategies for product variability,
+- Discuss considerations for product platforms and product variants.
+- Examine product configuration approaches using Windchill.
+
+[6] Examine Product Variability Strategies
+------------------------------------------------------------
+[Image]
+The following list provides an overview of the most basic principles that characterize the typical business approaches to delivering products with optional and customizable components and features.
+Assemble-to-order – A strategy to design products with a finite list of discrete option choices for key product features. Once the product design has been completed, the processes of customer ordering and manufacturing of the product are executed without the involvement from the product development team. This strategy is commonly used in many industries such as passenger vehicles, large and heavy equipment, and computers, as well as in other products manufactured in large volumes. This strategy is also sometimes known as build-to-order.
+Configure-to-order – A strategy to design flexible products, which can be configured or customized to fit the unique needs of each customer’s order. Typically, a configure-to-order product order is created with a configurator that applies rules and variable customer requirements to create a unique version of the product. The product development team defines the general product and often maintains the configurator logic for creating orders. The product development team typically has no involvement in processing or approving each specific customer order. This technique is common in industries such as industrial products as well as with automotive and aerospace suppliers.
+Engineer-to-order – A strategy similar to configure-to-order, which involves fitting a general product to unique customer requirements. The engineer-to-order process requires some involvement from the product development team before the product design is complete. Typically, an engineer-to-order process involves the product development team defining and validating each product configuration before manufacturing. As with the configure-to-order process, the engineer-to-order strategy is also common in industries such as industrial products, as well as with automotive and aerospace suppliers.
+Assemble-to-stock – A strategy to design a general product with several or many discrete variations with small changes in features to address individual market or sales channel needs. This strategy is commonly used in the consumer products industries, where a product may be mass-produced in several colors, sizes, or with varying levels of key features in the product.
+Contract Product Development – A strategy to custom design and custom manufacture a product to fulfill the unique requirements of a specific customer. This strategy is commonly used in some parts of the aerospace industry and extensively in the defense industry among others, where most product requirements are defined by the customer, and all phases of development are funded by the contracting organization. Strict traceability of design deliverables with the as-built product is often a fundamental component of these contracts.
+
+[7] Explore Generic Platform Design
+------------------------------------------------------------
+[Image]
+The following steps are typically performed during the platform design phase.
+1. Analyze platform optionality requirements – Analyze the requirements of the new product and initially identify options to satisfy these requirements.
+2. Assess current products for reuse – Investigate existing variant designs for reuse and review new concepts.
+3. Create generic product definition – Develop the framework to support the product optionality. Reuse existing parts, options, and rules. Define the new rules and logic needed to select the product options. As necessary, evaluate and iterate the designs, rules, and product structure.
+4. Release and maintain platform – Upon successful design and validation of the generic platform, it is released to manufacturing planning or to manufacturing. Any changes to the platform are managed and the platform is modified as needed.
+
+[8] Discuss the Specific Variant Generation Phase
+------------------------------------------------------------
+[Image]
+The following steps are typically performed during the variant generation phase.
+1. Analyze specific variant requirements – Analyze market-specific or customer-specific needs.
+2. Assess current platforms for reuse – Evaluate the existing generic platforms to select the platform best suited for the requirements.
+3. Create variant definition – Define the configuration for the variant and generate initial deliverables such as part structures and other required documentation. The specific variant design is modified, as necessary.
+4. Release and maintain variant – Once the specific variant is generated and approved, it is released to manufacturing. The variant definition is maintained and modified, as required.
+
+[9] Manage Configurable Products
+------------------------------------------------------------
+[Image]
+To facilitate the Variant Design and Generation process, companies have adopted some common industry practices to manage their product information.
+Modular product structure
+During the Generic Platform Design phase, the product is typically decomposed into modular sections to support specific functions or subsets of functions of the product. The designs and some modular sections of the product may be associated with more than one product.
+Overloaded product structure
+To support a range of options in the product, some sections of the product structure contain multiple designs to satisfy specific levels of capabilities needed for that function.
+Option management
+To create a version of the product, a set of options and choices are defined to identify the product features that vary in the product family.
+- The choices for each option are assigned to the designs in each overloaded section of the product to control which designs are selected when an order of the product is created.
+- Rules are created between the option choices to constrain when certain combinations of options can be supported in the product.
+Order structure
+A part structure with no additional product options is created to reflect a sales order. The order structure is analyzed, tested, and validated.
+
+[10] Examine Product Configuration Approaches to Windchill
+------------------------------------------------------------
+[Image]
+You can use Windchill to establish a product configuration process that supports your business strategy for a specific product family. This table provides suggestions on how a business strategy for delivering product variants can be mapped to Windchill product configuration capabilities.
+The following four business approach related capabilities are supported by Windchill.
+Assemble-to-order and Assemble-to-stock
+Options and choices are used for filtering an overloaded product structure. For Assemble-to-order, product orders are typically created using a Sales configurator outside of Windchill. For Assemble-to-stock, the creation of the individual product variants may be created in Windchill.
+Configure-to-order and Engineer-to-order
+List-based options are used for filtering an overloaded product structure, while parameters provide advanced selection logic for additional configuration of the variant part structures for each order. Typically, the option and parameter logic along with variant specifications are maintained in Windchill.
+
+[11] Exercise 1: Examine the Existing Options and Choices in the PTC Motorcycle Option Pool
+------------------------------------------------------------
+You sign in as Anna Chen, Product Manager, and navigate to the PTC Motorcycle option pool. There, you examine existing options.
+[Image: A blue and white motorcycle Description automatically generated]
+Task 1: Access the PTC Motorcycle Option Pool
+1. Select Anna Chen from the sign-in page.
+If you do not see the sign-in page, make sure to complete the training environment set up located at the beginning of this course.
+2. Click the Navigator Browse link.
+3. Expand the PTC Motorcycle Product.
+4. Select Details.
+5. Click the Option Pool tab.
+
+The Design Option tab is active, shown on the right. It includes the current available options. It also includes columns for a description, if the option is required, if the option is a single selection, and the available option choices.
+6. Click the View Information icon for Engine Size option in the Options table.
+7. The Details tab appears. Note the Choices table showing the existing option choices. Click the Navigator Browse link.
+8. Select the PTC Motorcycle Folders link.
+9. Select the Engineering folder.
+10. Type small in the table search field, and press Enter.
+11. Click the View Information icon for the 0000000068 part.
+12. Click the Structure tab. Note the product structure and visualization.
+13. Select the 0000000131, saddle-bag, A.1 (Design) part. The saddle bag is an option more suited to an on-road motorcycle.
+[Image]
+In this exercise, you:
+- Navigated to the PTC Motorcycle Option Pool and reviewed design options
+- Examined option details and available option choices
+- Located and explored a product structure with option-related parts
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[12] Examine Options and Variants Capabilities
+------------------------------------------------------------
+[Image]
+Companies use a variety of business strategies to deliver products with multiple configurations and that share a base model that can be produced with optional components and features. To understand how your business processes can be implemented using Windchill, you need to define the preferred logical workflow to produce configurable products, and then align it to Windchill capabilities that support variability.
+Windchill offers the following capabilities to support product variability and variant generation.
+Configurable product structure
+To provide capabilities to manage modular and overloaded product structures, Windchill parts can be defined to be configurable. Using configurable parts, you can designate the sections of the product that are intended to have multiple designs, which can be selected by configuring the part or by filtering the display of the product structure.
+Options for filtering selection logic
+You can use Windchill to define a list of fixed options and choices to describe discrete configurations within a product family. These option definitions can be reused across multiple product families. Initially, you create definitions of options that are supported by one or several product families and then manage these options in option sets. As variations of the optional components are defined, you can assign option choices to the appropriate parts in the product structure. To validate this selection logic, you can filter the product structure using filtering criteria based on choices assigned to variable components. Finally, to create a sales order, you can use the Configure action on the overloaded product structure to select valid designs and create a variant part structure.
+Parameters for advanced selection logic
+For some Configure-to-order and Engineer-to-order strategies, more advanced selection logic may be needed to select the appropriate designs or create order-specific designs for portions of the product. Using a configurable part, you can define parameters to capture non-discrete options, such as a length dimension or an output cooling capacity of the product. These parameters can also be used to define variable constraints and case tables for selection of parts, or to call an external application to aid in the selection process.
+Combining filtering and advanced selection capabilities
+A company may select a variant design and generation process that includes both list-based options and parameters for advanced selection logic, depending on the level of product configurability needed. With these capabilities combined, you can first filter an overloaded product structure to include the necessary makeup of the product. Then, you can continue to configure the order by providing user inputs based on predefined selection logic to create a variant of the product.
+Variant generation and reuse
+Windchill provides the capabilities to create and update variants of the product, called the configure process, by using filtering and selection logic to reduce an overloaded product structure to the appropriate configuration. A variant is a part structure that is created from the configurable part structure. Windchill records the option choices and parameter inputs that were used to create the variant in a variant specification and associates it with the variant. During the variant generation step, Windchill searches existing variants and so that you can reuse an existing variant in lieu of creating a new variant.
+
+[13] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Which statement correctly reflects a configure-to-order business approach?
+   ( ) A strategy to design products with a finite list of discrete option choices for key product features.
+   ( ) A strategy to design flexible products, which can be configured or customized to fit the unique needs of each customer order.
+   ( ) A strategy that involves fitting a general product to unique customer requirements.
+   ( ) A strategy to custom design and custom manufacture a product to fulfill the unique requirements of a specific customer.
+
+
+======================================================================
+MODULE: 2: Review Windchill Options and Variants
+======================================================================
+
+
+[14] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Examine options and variants terminology.
+- Discuss options and choices.
+- Explore Windchill preferences that govern configurable products.
+- Create a new option and create a configurable module.
+
+[15] Examine Options and Variants Terminology
+------------------------------------------------------------
+The following terms are used in the Options and Variants functional area.
+[Image]
+- Advanced expression – These expressions include choices, operators, and functions. These can be assigned to parts and part usage links to specify the conditions when a component should be included in the product structure.
+- Advanced selection logic – Logic developed for a configurable module that uses parameters and constraints to guide a user’s input during the part configuration process. This logic can be used to define customizable aspects of a configurable module.
+- Basic expression – These expressions are the option choices that you can assign to parts and part usage links to specify the conditions when a component should be included in the product structure.
+- Conditional rule – These rules use the “IF” and “THEN” statements to specify when certain option choices should be included, turned on, or turned off based on the choice selections in the Option filter.
+- Configurable module – A Windchill part that may have one or more child parts, which represent variations in the design and configuration of a component or a functional unit. Windchill uses configurable modules to build variability into a product structure.
+- Configurable product structure – A product structure that includes configurable modules to support the ability to create multiple product variants from the same product structure.
+[Image]
+- Enable rule – Makes only specific choices appear for selection once a certain target choice is selected.
+- Exclude rule – Restricts the selection of incompatible choices. For example, if the option Voltage has the choice 110 Volts selected, then the option Frequency cannot have the choice 50 Hz selected. An exclude rule may be created between two or more option choices.
+- Include rule – Associates a selection of one option choice to one or more related option choices. For example, if the option Country has the choice United States selected, then the option Voltage should have the choice of 110 Volts automatically selected.
+- Option Filter – A set of criteria used to filter the product structure based on choices assigned to parts and the usage of a part in a structure.
+- Option Manager – A Windchill context role with an authority to create options and choices and maintain option sets and other related information.
+- Parameter – An attribute defined locally within the context of a configurable module to support advanced selection logic. A parameter may be an integer, real, Boolean, string, or other type of variable. A parameter may have constraints for its values based upon other parameters, case tables, and input expressions. The value of a selected option choice can be mapped to a parameter value and used during the configure process.
+[Image]
+- Product family – A set of related products that offer a range of capabilities and share a substantial percentage of the same parts. In Windchill, a product family is defined by an option set and the associated configurable product structure.
+- Variant – A part or part structure representing a specific configuration of a configurable product structure and is a type of deliverable created during a configure process. The inputs used to create this variant are stored in the variant specification. A variant is a type of deliverable created during a configure process.
+- Variant specification – A record of user inputs of option choices and parameter values provided during a configure process, which is used by the system to generate a variant part structure. A variant specification is a type of deliverable created during a configure process.
+
+[16] Exercise 2: Create a New Option and Configurable Module
+------------------------------------------------------------
+After signing in as achen, you next create a new option and configurable module.
+[Image]
+Task 1: Create a New Option
+1. Confirm you are still signed in as Anna Chen (achen). Click the Navigator Browse link.
+2. Expand the PTC Motorcycle product, if necessary. Click the Details link.
+3. Click the Option Pool tab, if necessary.
+4. Ensure the Design Option tab is active and select the top-level node.
+5. Select the New Option icon.
+6. The New Option window appears. Click in the first Name field.
+7. Type Motorcycle Type.
+8. Select the Required checkbox and click OK.
+9. Select Motorcycle Type in the Option Pool.
+10. Select the Design Choice tab, if necessary.
+11. Click the Actions menu, found in the Design Choice tab, and select New Choice.
+12. In the first Name field, type Off Road.
+13. In the second Name field, type On Road/Street Legal.
+14. Click OK.
+15. Expand the Motorcycle Type option in the option pool. Note the new choices.
+[Image]
+Task 2: Create a New Choice
+1. Right-click the Saddle Bag Location choice and select New Choice.
+2. Type Not Used in the first Name field.
+3. Click OK.
+[Image]
+Task 3: Create the Configurable Module
+1. Click the PTC Motorcycle breadcrumb in the upper left.
+2. Click the Engineering folder link.
+3. Type small in the table search field, if necessary.
+4. Click the View Information icon for the small-offroad_standalone part.
+5. Click the Actions menu and select Edit Common Attributes.
+6. The Edit Common Attributes window appears. Edit End Item to Yes.
+7. Edit Configurable Module to Yes.
+8. Click OK.
+The structure icon changes to that of a configurable module/end item.
+9. Close the browser.
+[Image]
+End of Step Seven
+In this exercise, you:
+- Created a new required option and added design choices
+- Added a new choice to an existing option
+- Updated a part to function as a configurable module
+- Enabled end item and configurable module attributes for the part
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[17] Discuss Options and Choices
+------------------------------------------------------------
+[Image]
+An option denotes a particular product feature. This feature can be a required feature, meaning you cannot configure a product without it. A feature can also be a single selection option, meaning you can only select one choice in that option upon assignment. Each option has one or more choices. As you see in the image, the Valve option include three choices.
+Options and choices are managed in an option pool.
+An option set is a collection of options, choices, and rules used to define configurations within a product family or functional module. As you see in the image, the option set is a subset of the option pool, including the value choices, the crankshaft, and the engine block.
+
+[18] Review Elements of a Configurable Structure
+------------------------------------------------------------
+[Image]
+A configurable structure can contain standard and optional parts or components. Product variations are built into a configurable structure using the following configurable objects.
+Configurable product
+This is a top-level end item that represents a collection of product variations. An example is a product family with different models, in which some standard components are shared among the models, and some are unique to each product model.
+Configurable module
+This is a configurable component of a configurable product. A configurable module captures variability on a component level. In Windchill, it is represented by an overloaded structure that includes all possible design variations of that component. In the process of creating a variant, a configurable module is replaced by the specific parts (module variants) that are selected from the optional parts and components based on the selection criteria that you specify, and the choices assigned to parts and components.
+
+[19] Review Example of a Top-Down Configuration Approach
+------------------------------------------------------------
+[Image]
+In a top-down scenario you start with a part structure in Windchill. You then propagate information on options and choices to the CAD structure in Creo.
+In Windchill:
+- Create an option pool.
+- Create an option set for the configurable product.
+- Use configurable modules to capture variations.
+- Assign choices to child parts of configurable modules.
+- Generate a CAD structure from the configurable product structure.
+- Configure the part structure to generate a variant.
+In Creo:
+- Open the configurable product and review the placement of configurable modules.
+- Check in the configurable product.
+- Configure the product using a variant specification that was created in Windchill.
+- Check in the variant product.
+- Associate the product variant assembly (created in Creo) with the product variant part structure (created in Windchill).
+Note: Only basic expressions are passed to Creo.
+
+[20] Review Example of a Bottom-Up Configuration Approach
+------------------------------------------------------------
+[Image]
+In a bottom-up approach, you start with a configurable product in Creo. You then create an associated configurable product structure in Windchill.
+In Creo:
+- Open an overloaded assembly in Creo and review its configurable modules.
+- Check in the configurable product in Windchill.
+In Windchill:
+- Define options and choices in an option pool.
+- Create and assign an option set to a top-level item.
+- Designate the top-level configurable module as the configurable product.
+- Assign choices to configurable modules and part usage links.
+- Configure the product to generate a product variant.
+- Propagate choice assignments on parts to the CAD documents.
+In Creo:
+- Open the configurable product in Creo, review choice assignments, and check in the configurable product.
+- Configure a variant product CAD assembly.
+- Check in the product variant to Windchill.
+In Windchill:
+- Verify the newly created variant structures.
+
+[21] Exercise 3: Review Options and Variants Preferences
+------------------------------------------------------------
+You sign in as multiple users to investigate the current Options and Variants preferences.
+[Image]
+Task 1: Access Windchill
+1. Launch the browser.
+2. Click the Sign In button.
+3. Sign in as wcadmin/wcadmin.
+[Image]
+Task 2: Access Preferences as wcadmin
+1. Click the Navigator Browse link.
+2. Click the Site icon.
+3. Select the Utilities link.
+4. Click Preference Management.
+5. Expand the Option and Variants preferences.
+The Configurable Module Support preference is set to Yes, allowing use of Options and Variants.
+6. Close the browser.
+[Image]
+End of Step Five
+Task 3: Access Windchill
+1. Launch the browser.
+2. Select Anna Chen to sign in.
+[Image]
+Task 4: Access Preferences as Anna Chen
+1. Click the Navigator Browse link.
+2. Expand the PTC Motorcycle Product.
+3. Select Utilities.
+4. Click Preference Management.
+5. Expand the Option and Variants preferences.
+The Configurable Module Support preference inherits from higher-level contexts. It can be locked or overridden at lower context levels.
+6. Close the browser.
+[Image]
+End of Step Five
+In this exercise, you:
+- Opened Preference Management at the site and product levels
+- Reviewed the Option and Variants preference settings
+- Verified configurable module support and preference inheritance settings
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[22] Examine Option and Variants Preferences
+------------------------------------------------------------
+[Image]
+The ability to create optional product structures is controlled by the Windchill preference Configurable Module Support. By default, this preference is set to No. If this functionality is turned off (Configurable Module Support preference is set to No), configurable modules and option assignments are not supported, and the Option Filter is not available for filtering the product structure.
+The following roles can change this preference:
+- The Site administrator (for the entire site)
+- The Organization administrator (for the entire organization)
+- The Product Manager (for a product container)
+- The Library Manager (for a library container)
+The Configurable Module Support preference is inherited from a higher-level container, and it can be locked at a container level or overwritten at a lower container level.
+
+[23] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Which of the following describes an option?
+   ( ) It enables actions to be performed on the options within the option pool.
+   ( ) It enables control of desired behavior, through IF THEN constructions, for the choice selection process in the Option filter.
+   ( ) It captures a logical association between product features, ensuring the correct choices are selected when a product structure is filtered.
+   ( ) It is a particular product feature.
+
+
+======================================================================
+MODULE: 3: Investigate Options and Variants Rules
+======================================================================
+
+
+[24] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Examine how to create an include rule and an exclude rule.
+- Review a conditional rule and then explore an enable rule.
+- Investigate an expression alias.
+
+[25] Investigate Rule Types
+------------------------------------------------------------
+[Image]
+There are four types of rules:
+- Include rule – Associates a selection of one option choice to one or more related option choices. For example, if the option Country has the choice United States selected, then the option Voltage should have the choice of 110 Volts automatically selected.
+- Exclude rule – Restricts the selection of incompatible choices. For example, if the option Voltage has the choice 110 Volts selected, then the option Frequency cannot have the choice 50 Hz selected. An exclude rule may be created between two or more option choices.
+- Enable rule – You can use this rule to make only specific choices appear for selection once a certain target choice is selected.
+- Conditional rule – These rules use the “IF” and “THEN” statements to specify when certain option choices should be included, turned on, or turned off based on the choice selections in the Option filter.
+
+[26] Discuss Business Logic
+------------------------------------------------------------
+[Image]
+There are several ways to further define the rules that regulate which combinations of choices can be allowed for the assignment on a part and for part usage in the product structure. These include the following methods:
+- Design option – Allows actions to be performed on the options within the option pool.
+- Conditional rules – Allows control of desired behavior, through IF THEN constructions, for choice selection process in the Option filter.
+- Include rules – Capture a logical association between product features, ensuring that the correct choices are selected when a product structure is filtered. For example, you can require a certain vehicle trim level to include only certain types of interior fabric.
+- Exclude rules – Captures incompatible choices that should not be selected together. For example, you can exclude certain types of interior fabric choices when choosing a certain vehicle trim level.
+- Enable rules – Enable rules control which option choices are available for selection, depending on a particular condition. For example, you might have an option for truck choices by bed length. The choices are 4-foot, 6-foot, and 8-foot. You can create an enable rule so that when you select bed length = 8-foot, the only truck cab configuration available is two door, disabling four door or two door with rocker doors.
+
+[27] Discuss Rule Validation
+------------------------------------------------------------
+[Image]
+Windchill verifies that new rules do not cause a conflict or duplicate existing rules.
+Rule validation includes:
+- Checking for duplicate include rules (global and local).
+- Checking for duplicate exclude rules (global and local).
+- Checking for duplicate enable rules (global and local).
+- Verifying global exclude rules do not conflict with include rules.
+- Verifying local exclude rules do not conflict with:
+  - Existing global include rules.
+  - Existing local exclude rules within the same option set.
+- Verifying enable rules do not conflict with:
+  - Include rules.
+  - Exclude rules.
+
+[28] Define an Include Rule
+------------------------------------------------------------
+[Image]
+An include rule identifies the target choices that are selected automatically once the source choice is selected.
+In the example, selecting Choice 1 automatically selects and includes choices 7 and 13.
+
+[29] Define an Exclude Rule
+------------------------------------------------------------
+[Image]
+Exclude rules define the incompatible choices.
+In this example, if Choice 1 is selected, Choice 9 is disallowed.
+
+[30] Exercise 4: Create Include and Exclude Rules
+------------------------------------------------------------
+Anna creates a new include rule and a new exclude rule. However, Anna notices a problem with the choices in a current option. Anna needs to edit an option and its choices before completing the rules.
+[Image]
+Task 1: Access Windchill
+1. Launch the browser.
+2. Select Anna Chen to sign in.
+[Image]
+
+Task 2: Create an Include Rule
+1. Navigate to and click the Details link for the PTC Motorcycle product.
+2. Select the Option Pool tab.
+3. Expand the Motorcycle Type option in the Option Pool, if necessary.
+4. Right-click the Off Road choice within the Motorcycle Type option and select New Include Rule.
+5. The New Include Rule window opens. Select the Wheels design option.
+6. Try to select both Off Road Front, () and Off Road Rear, ().
+These choices were created as single selection, so you must edit these choices to complete the Include Rule.
+7. Click Cancel.
+[Image]
+End of Step Six
+Task 3: Edit the Wheels Design Option and Create the Include Rule
+1. Right-click the Wheels design option and select Edit.
+2. To the right of the Single Selection option, select the No radio button.
+3. Click OK.
+4. Right-click the Off Road choice within Motorcycle Type and select New Include Rule.
+5. Select the Wheels design option.
+6. Select both the Off Road Front, () and Off Road Rear, () choices.
+7. Click OK.
+[Image]
+End of Step Six
+Task 4: Create an Exclude Rule
+1. Select the top-level PTC Motorcycle in the Option Pool.
+2. Select the Exclude Rules tab.
+3. Click the New Exclude Rule icon.
+4. The New Exclude Rule window opens. Select the Motorcycle Type option.
+5. Select the Off Road, () choice.
+6. Select the Wheels option.
+7. Select the On Road Front, () and On Road Rear, () choices.
+8. Click OK.
+[Image]
+In this exercise, you:
+- Accessed the Option Pool and created a new include rule
+- Modified a design option to allow multiple choice selections
+- Created an include rule linking motorcycle and wheel choices
+- Created an exclude rule to prevent incompatible option combinations
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[31] Define a Conditional Rule
+------------------------------------------------------------
+[Image]
+A conditional rule uses IF THEN statements to specify when certain choices are turned on or turned off.
+The example shows IF you select Choices 1 and 4, Choices 7, 8, and 13 are turned off. This leaves only Choices 9 and 12 as potential selections.
+
+[32] Define an Enable Rule
+------------------------------------------------------------
+[Image]
+Enable rules control which option choices are available for selection once the source choice is selected.
+In the example, after selecting Choice 1, Choices 7, 8, and 13 become turned on. Choices 12 and 9 become turned off.
+
+[33] Discuss an Expression Alias
+------------------------------------------------------------
+[Image]
+Aliases represent logical statements. These statements can be used when authoring conditional rules, advanced assigned expressions, and other aliases.
+Typically, there are some common definitions that are reused in the configuration of the product. You can capture these common definitions as aliases and manage them globally for the product. For example, you can create an alias BigTires and define it as 48IN/50IN/52IN/54IN/56IN by referencing the selected choices from the option TIRE. Next time you create an expression for a conditional rule or for an assigned expression, you can include the alias BigTires instead of listing all acceptable tire choices.
+You may or may not have the ability to create and manage aliases. It is an advanced capability subject to a separate license entitlement.
+
+[34] Knowledge Check  (QUIZ)
+------------------------------------------------------------
+Q1: Which of the following describes an
+enable rule?
+   ( ) It identifies the target choices that are selected automatically once the source choice is selected.
+   ( ) It defines incompatible choices.
+   ( ) It uses IF THEN statements to specify when certain choices are turned on or turned off.
+   ( ) It controls which option choices are available for selection once the source choice is selected.
+
+
+======================================================================
+MODULE: 4: Explore Option Sets
+======================================================================
+
+
+[35] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Define an option set.
+- Explore an option set and discuss option set change management.
+- Assign an option set.
+- Apply an option set to a product.
+
+[36] Define an Option Set
+------------------------------------------------------------
+[Image]
+You create an option set and then add choices from existing option pools.
+An option set:
+- Includes a subset of options and choices.
+- Is used to define variations within a product family.
+- Can be referenced from one or more option pools.
+Note: The Help Center describes each option set characteristic if further information is required.
+
+[37] Discuss Change Management and Option Sets
+------------------------------------------------------------
+[Image]
+Option sets are change managed objects. Windchill has an out-of-the-box data model defined for the change management process.
+These items capture the information that is routed through the change process.
+- The problem report can be completed by anyone suggesting a change or reporting a problem with an option set. Typically, problem reports are used to document problems submitted in testing.
+- The change request can be used to gather common problem reports and submit a formal request for a change. A change request can be initiated without any problem reports.
+- A change notice can be used to assign tasks that complete the implementation plan and implement the changes.
+- A variance is an authorization to depart from the designed configuration for a specific number of units or specified time. Variances consist of deviations and waivers. A deviation is a planned departure from the as-designed configuration before the part is built. A waiver is a written acceptance of nonconformance.
+
+[38] Explore Assigning an Option Set
+------------------------------------------------------------
+[Image]
+You can assign option sets to products, libraries, configurable products, or configurable modules.
+You can assign an option set from any context to which you have access, and you can only assign one option set to an object. You assign an option set from the Details page of the product or library context, and you need to add a new tab and new table to the Details page. The new table you need to add is the Assigned Option Set table.
+There are specific rules Windchill follows to understand which option set to use. These rules are followed in a specific order.
+1. Windchill checks if the configurable module has the assigned option set.
+2. If not found, Windchill checks if the configurable module’s context has the assigned option set.
+3. If not found, Windchill checks if the root configurable module has the assigned option set.
+4. If not found, Windchill checks if the root configurable module’s context has the assigned option set.
+There are also rules for when Windchill determines which option set to use for assigning item choices on parts. Windchill looks for the assigned option set in the following order:
+1. Windchill checks if the configurable module has the assigned option set.
+2. If not found, Windchill checks if the configurable module’s context has the assigned option set.
+
+[39] View an Assigned Option Set
+------------------------------------------------------------
+[Image]
+The assigned option set is displayed in the Assigned Option Set table.
+To access the Assigned Option Set table, the following actions must first take place.
+1. Add a new tab to the Details page of a given product or library context.
+2. Add a new table to the new tab.
+Ensure you either add a new assigned option set or add an existing assigned option set to the table.
+
+[40] Remove an Assigned Option Set
+------------------------------------------------------------
+[Image]
+When an assigned option set is removed, it is preserved in the list of available option sets.
+When removing an option set:
+- Choices assigned to part usage links and parts are retained.
+- The option set is not deleted.
+To unassign an option set, complete the following steps.
+1. In the Assigned Option Set table, right-click the option set and select Un-assign.
+2. A warning appears informing you that the option set for this product will be removed. Click OK to proceed.
+
+[41] Exercise 5: Assign an Option Set and Apply an Option Filter
+------------------------------------------------------------
+Anna Chen is still signed in. You will next assign an option set and apply an option filter.
+[Image]
+Task 1: Assign the Option Set
+1. Click the Details tab for the PTC Motorcycle product.
+2. Click the New Tab icon.
+3. Right-click New Tab 1 and select Rename Tab.
+4. Type Option Sets and click OK.
+5. Click Customize in the upper right of your screen.
+6. Select General > Assigned Option Set and Option Sets.
+7. In the Option Sets table, click the New Option Set icon.
+8. In the Name field, type Off Road Options.
+9. Select Yes to Allow Assignment of Exclude Choices.
+10. Click OK.
+11. In the Assigned Option Set table, click the Assign Option Set icon.
+12. The Assign Option Set window appears. The Off Road Options option set is active in the menu. Select In Work from the Life cycle state menu.
+13. Click OK.
+14. In the Assigned Option Set table, click the View Information icon for the Off Road Options option set.
+15. Select the Structure tab.
+16. Click the Manage Choices icon in the upper left of your screen.
+17. The Manage Choices window appears. Below the Actions menu, select the Select All Rows checkbox and click OK.
+[Image]
+Task 2: Assign an Expression and apply an Option Filter
+1. Click the PTC Motorcycle breadcrumb in the upper left of your screen.
+2. Click the Engineering folder link.
+3. Use the table search to locate the small-offroad_standalone part.
+4. Click the View Information icon for the small-offroad_standalone part.
+5. Select the Structure tab.
+6. Select the Uses tab.
+7. Right-click the saddle-bag part and select Assign Expression.
+You may have to repeat this action, as the top-level structure is initially checked out upon assigning the expression.
+8. The Assign Basic Expression window appears. Select the Saddle Bag Location option.
+9. Select the Exclude checkbox and select the Not Used choice.
+10. Click OK.
+11. From the toolbar ribbon, click the Edit Filter icon.
+12. Select the Option Filter tab.
+13. Select the Motorcycle Type option.
+14. Select the Off Road, () choice.
+The Include Rule included the off road wheels automatically.
+15. Select the Wheels option.
+The Exclude Rule excludes choosing the On Road tires.
+16. Click the Saddle Bag Location option.
+17. Click the Not Used choice.
+18. Click OK.
+19. Select the Visualization tab. Note the saddle bag no longer appears.
+[Image]
+In this exercise, you:
+- Created and assigned the Off Road Options option set
+- Added available choices to the option set
+- Assigned an expression to exclude the saddle bag
+- Applied an option filter and reviewed the filtered motorcycle structure
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[42] Change the Options within an Option Set
+------------------------------------------------------------
+[Image]
+You change the options from within an option set by accessing the option set’s Structure tab. This Structure tab is found on the option set’s information page.
+Only the current context is available. You can search other contexts for other available option sets if required. Once you add an option, the option’s choices are made available. A panel with the choices appears on the right where you can select the desired choices. Once your desired options and choices are added you can review your choices or review and manage option rules using the rest of the available tabs. You can also check for duplicates or preview the option set.
+
+[43] Manage an Option Set
+------------------------------------------------------------
+[Image]
+You manage option sets from the option sets table. This involves adding choices, reviewing the options, checking the options, and previewing, if necessary.
+The following actions may be performed on option sets:
+- Copy
+- Delete
+- Create new
+- Add to package
+- Save As
+- Edit
+Managing option sets includes the following potential tasks:
+- Adding choices
+- Reviewing include/exclude rules
+- Checking for duplicates rules
+- Previewing available choices
+- Rename
+- Subscribe
+
+[44] Assign Expressions
+------------------------------------------------------------
+[Image]
+To specify conditions that determine whether an interchangeable or optional component is included in the product structure, you can assign expressions to parts or to their usage links in an overloaded product structure. These expressions are then matched with the criteria selected for the Option Filter to produce a desired configuration of the product structure by excluding or including certain variable components.
+Expressions that can be assigned to parts and their usage links are contained in the assigned option set. The assigned option set must be present to support expression assignment and filtering.
+You can assign expressions to the part usage links of the children of a configurable module. Consider the following prerequisites for assigning expressions to a part usage in the product structure.
+- An option set must first be assigned to the part, or the part’s context, or to the root part, or the root part’s context. The context could be a product or library to which this part belongs.
+- The selected part is a child of a configurable module.
+To assign expressions to a part usage link:
+1. Navigate to the Uses tab (found in the Structure tab of a part’s information page).
+2. Select a child of a configurable module and use the Assign Expression action. This opens the Assign Basic Expression window, which lists the options and expressions that are defined in the assigned option set (indicated at the top of the window).
+3. Select either the Sales Choice or Design Choice tab, if available.
+4. Select the expressions by selecting checkboxes. You may need to scroll down to view all options with available expressions. The expressions that you select are listed in the Summary section of the window.
+5. If the assignment of exclude rules is supported, you can select the exclusion expressions (which if matched with the expressions on the part cause the part to be excluded). The excluded expressions are added to the Summary section and are listed with the ≠ sign.
+
+[45] Apply Options Filter
+------------------------------------------------------------
+[Image]
+After expressions have been assigned to parts and part usage links in an overloaded product structure, you can apply the Option Filter to the part structure to include or exclude parts based on their assigned expressions. After the filtering criteria are applied, the resulting product structure represents a specific configuration of that product. When a part is filtered from the product structure, all children of that part are also excluded.
+In the image, you see the options allow a configurable product, and then the option filter is applied.
+
+[46] Exercise 6: Course Review
+------------------------------------------------------------
+In this exercise, you review this course’s major exercise and conceptual topics.
+There are no step-by-step instructions for this exercise.
+[Image: image]
+Task 1: Course review
+- Access the Option Pool tab for the PTC Motorcycle product.
+- Add a choice to the Saddle Bag Location option named Used.
+- Unassign the Off Road Options assigned option set and delete the Off Road Options option set from the Option Sets tab.
+- Create and assign the New Off Road Options option set to the PTC Motorcycle product in the Option Sets tab. Be sure to allow assignment of exclude choices and set the lifecycle state to In Work. Ensure you apply the choices to the assigned option set.
+- Apply the New Off Road Options option set as an option filter to the large-onroad_standalone part and set the Saddle Bag option to Not Used.
+You will not see a change in the product structure. What do you need to do to see a change in the product structure?
+In this exercise, you:
+- Reviewed key option and variant management concepts
+- Modified option choices and managed assigned option sets
+- Created and assigned a new option set with selected choices
+- Applied an option filter and evaluated its effect on the product structure
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[47] Knowledge Check  (QUIZ)
+------------------------------------------------------------
+Q1: Which of the following describes an option set?
+   ( ) It represents logical statements.
+   ( ) It is a change managed object.
+   ( ) It uses IF THEN statements to specify when certain choices are turned on or turned off.
+   ( ) It verifies that new rules do not cause a conflict.
+
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[48] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Explore Options, Choices, and Configurable Products course!
+You have successfully explored business strategies, terminology, and rules associated with options and variants, as well as the practical application of option sets in Windchill. This course has equipped you with the skills to effectively manage and implement configurable product structures.
+Throughout this course, you've gained several key skills and insights:
+- Understand business strategies for delivering configurable products, including assemble-to-order and configure-to-order approaches.
+- Review and apply options and variants terminology in product configuration.
+- Investigate and implement options and variants rules to control product configurations.
+- Create and manage option sets to define variations within product families.
+Thank you for your commitment to learning! Your achievement in mastering these concepts will greatly enhance your ability to manage configurable products effectively. Keep up the great work!
+[Image]

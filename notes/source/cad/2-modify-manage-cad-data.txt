@@ -1,0 +1,854 @@
+# Windchill: Modify and Manage CAD Data (course 188)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Modify and Manage CAD Data
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview Continue working with the Windchill Creo Parametric data management solution. Learn the process for managing design development and CAD data. Modify and update your existing Creo Parametric designs using Windchill. Intended audience Design engineer. | Course prerequisites Participants should have: - Windchill: Creo Parametric Data Management 1 - Windchill: Fundamentals Overview - Windchill: Fundamentals of Creating and Managing Work - Creo: Fundamentals of Solid Modeling 1 Course competencies - Describe the Windchill CAD data management process - Locate and verify existing CAD data - Add existing CAD data to the workspace - Edit CAD data and check for updates - Manage and work with CAD data
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+
+[3] Course scenario
+------------------------------------------------------------
+You will take on the persona of Casey Johnson, a mechanical engineer for the belt sander production team at PTC Tools.
+Your team lead, Katya Petrova, has tasked you with making a design change to the existing table component of the Belt Sander product and creating a new table design for the Eco Belt Sander product. You and Katya are also working together to finalize the redesign of the Belt Sander motor assembly.
+You will locate the existing designs in the Windchill database, add them to your workspace, check out designs to make any necessary modifications, and then check the updated designs back into Windchill.
+[Image]
+If you need assistance as you follow the course, ask for help from the PTC Community.
+Demonstration videos
+A short demonstration video is available at the end of each exercise. Complete the exercise first, and then use the video to review or clarify steps.
+
+[4] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab tab and follow the steps to provision your VM.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient desktop icon to start Windchill. The Windchill Client command window will open.
+Please wait while Windchill starts. After around ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course.
+
+======================================================================
+MODULE: 1: Windchill CAD data management process
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+By the end of this section, you should be able to:
+- Identify the key steps of the Windchill CAD data management process
+- Explain how Windchill manages design development workflows
+
+[6] Process Overview
+------------------------------------------------------------
+[Image]
+Windchill functions as a CAD data management system, intended to address information control and development processes. In its simplest case, CAD data management in Windchill helps you store and retrieve CAD files as you work on them. Windchill can manage data for many different CAD systems (such as CATIA V5, NX, SOLIDWORKS, or Inventor). But this course is specific to Creo Parametric data and focuses on retrieving, editing, and managing Creo Parametric design files.
+There are two high-level steps of Windchill CAD data management:
+1. Manage Design Data – Enables the creation and management of CAD data from various CAD authoring tools integrated with the Windchill capabilities. This step is discussed in the Windchill: Creo Parametric Data Management 1 course.
+2. Manage Design Development – Manages the concurrent development of CAD designs from concept through retirement, ensuring that participants have access to the required information. This step is discussed in the Windchill: Creo Parametric Data Management 2 course.
+
+[7] Process overview - Manage design development
+------------------------------------------------------------
+[Image]
+The goal of the Manage Design Development step of the Windchill CAD data management process is to retrieve and edit existing design data while collaborating with other designers. After editing the existing designs, check the data back in to Windchill to share your updates with your team. You can then use the checked-in data for various downstream product development activities.
+The Manage Design Development step involves the following:
+1. Locate an existing design in the Windchill database – Use the Windchill Search utility or Browse to navigate to the existing CAD document you want to update.
+2. Verify the design – Using viewable representations, verify that the located CAD document is indeed the design you are trying to find.
+3. Add to workspace – Add the CAD document from Windchill commonspace to your local workspace. Perform an Add to Workspace action to add a read-only copy. You can then examine the CAD document without locking it. Use collection tools to find and include objects related to your selected CAD document. You can also add a read-only copy of a CAD document to the workspace by using the Open in Creo action from the embedded browser, or from Creo Parametric, select File > Open, search for or browse to the CAD document, select it, and click Open to download the object to your workspace and open it in Creo Parametric. If you attempt to modify the design in Creo Parametric, the system prompts you to check it out.
+4. Make necessary changes to the existing design – To make modifications to the design in Creo Parametric, you must use the Checkout command to reserve a modifiable (working) copy of the CAD document in your workspace. A lock is placed on the CAD document in the Windchill database, preventing other users from modifying it while you have it checked out. Open the checked-out design in Creo Parametric to make the necessary modifications.
+5. Check for updates – Check Windchill for any changes to the design data currently stored in your workspace. Other users may have made changes to a design that you have added to your workspace. You can check for any outdated designs in your workspace and update them to their latest versions.
+6. Initiate a check-in – When you have completed modifying the working copy of the checked-out design, Check In the data to share your updates with others and unlock any check-out locks.
+7. Set the storage location – Specify a Windchill storage location for the CAD document during check-in or via your workspace preferences.
+8. Manage data conflicts – Resolve any data conflicts, such as incomplete objects or regeneration failures, if they arise.
+9. Complete the check-in – The edited design is checked back into Windchill, storing a new iteration of the CAD document and making your design changes visible to other users. The Check In action removes the lock on your checked-out CAD document, making it available for checkout by other users and enabling group collaboration.
+10. Initiate the release process – Once the appropriate design reviews are complete, begin releasing your updated CAD document. This typically entails creating a Promotion Request or completing the Change Task for the edited design.
+Note: The Manage Design Data step of the CAD data management process (creating and checking in new CAD data) is discussed in the Windchill: Manage Workspaces for Creating CAD Data course.
+
+======================================================================
+MODULE: 2: Locate and verify existing CAD data
+======================================================================
+
+
+[8] Objectives
+------------------------------------------------------------
+By the end of this section, you should be able to:
+- Locate CAD documents using Windchill menus and folder browsers
+- Preview and verify design information using the embedded browser
+
+[9] Exercise 1: Locate and verify CAD documents
+------------------------------------------------------------
+[Image]
+Before you begin work on the belt sander table and motor design changes, locate and preview the existing designs stored in the Windchill database.
+Use the Creo Parametric embedded browser to search and browse for the table and belt sander designs.
+Verify the designs using published representations in the Information and mini information pages.
+[Image: image]
+Task 1: Use the Creo Parametric Folder Browser to browse for an existing assembly design
+1. Double-click the Creo Parametric icon on your desktop to launch Creo Parametric.
+2. Select Creo Parametric connected to Windchill (cjohnson) in the Select a Creo Parametric startup configuration window and click Start.
+3. Sign in as Casey Johnson (cjohnson/ptc) from the Enter Credentials dialog.
+If the Enter Credentials dialog is hidden behind a Creo Parametric window, use the Windows taskbar to bring it to the foreground.
+4. Create and activate a new workspace named Table associated with the Belt Sander (Product) context.
+Click File > Manage Session > Server Management. In the Server Management dialog, select Workspace > New.
+5. Display the active Workspace in the Creo Parametric embedded browser. Notice the workspace is empty.
+In the Folder Browser, click the Windchill Workspace node to display the active workspace.
+6. In the Folder Browser, click the Windchill Commonspace node to display the Folder Contents table of the Belt Sander Product context.
+7. Click the CAD Documents folder link to view its contents.
+8. Type sander.asm in the Search in table field and press Enter.
+9. Click View information for the BELT_SANDER.ASM assembly to view its details.
+[Image: image]
+Task 2: Review the design using the Information page
+1. From the Details tab, interact with the thumbnail image to review the design. Hover over the thumbnail image and:
+  - Right-click and drag to spin the image.
+  - Use the mouse wheel to zoom in and out on the image.
+  - Press Ctrl, right-click, and drag to pan the image.
+  - Double right-click to re-fit the image.
+2. From the Structure tab, click the Visualization tab to display the visualization image.
+3. In the Visualization tab toolbar, click Toggle the automatic selection preference > Automatically Select from Structure to Visualization.
+When Automatically Select from Structure to Visualization is selected, selecting a component in the part structure pane highlights the corresponding component in the Visualization tab window.
+4. From the part structure pane, select MOTOR_ASSY.ASM and then select TABLE.PRT. Notice the selected components highlighted in the Visualization tab window.
+5. From the Visualization tab toolbar, click Zoom selected to zoom in on the component selected in the structure pane. Click Zoom all to re-fit the assembly to the window.
+6. From the visualization tab window, hover over the visualization image and:
+  - Right-click and drag to spin the image.
+  - Use the mouse wheel to zoom in and out on the image.
+  - Press Ctrl, right-click, and drag to pan the image.
+[Image: image]
+Task 3: Search in the Creo Parametric embedded browser for an existing design
+1. Click Commonspace from the Folder Browser.
+2. In the embedded browser, type TABLE.PRT in the global Search field and press Enter.
+A global search includes all contexts by default.
+3. The Search Results table displays in the Navigator panel.
+[Image: image]
+Task 4: Preview the design using the mini information page
+1. From the Search Results table, hover over the thumbnail image for the TABLE.PRT CAD part to open the mini information page.
+2. From the mini information page, hover over the thumbnail to interact with the image.
+  - Right-click and drag to spin the image.
+  - Use the mouse wheel to zoom in and out on the image.
+  - Press Ctrl, right-click, and drag to pan the image.
+  - Right-click and select Zoom All to re-fit the image.
+3. Close the mini information page.
+In this exercise, you:
+- Located design files in Windchill using search tools
+- Verified design details and previewed CAD models
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[10] Locating design information
+------------------------------------------------------------
+[Image]
+CAD menus
+Browsing and basic searching are supported in the File Open dialog for a server-registered Creo Parametric session. Access the File Open dialog using the File > Open menu. From the File Open dialog, navigate to the storage location in which you would like to search, type your keyword in the Search field or File name field, select an optional object Type and Sub-type, and press Enter. The file pane then lists the search results. You can also browse for existing data in the Workspace and Commonspace contexts (to which you have access) by selecting the appropriate folder node from the Look In list on the left side of the File Open dialog. Once selected, the contents of your workspace and contexts are visible in the file pane. Select the object you want to download and click Open. The object downloads into Creo Parametric and opens.
+Note: The File Open search returns only the first object that meets the search criteria. The basic global search from the embedded browser returns all objects that meet the search criteria.
+[Image: image]
+
+Folder browser
+The Creo Parametric Folder Browser provides two Windchill nodes: one for the active Windchill server (Commonspace) and one for the active workspace (Workspace).
+Use these nodes to browse Windchill for design information. The contents of a selected node in the Folder Browser will appear in the embedded browser. For example, select Workspace from the Folder Browser to display the contents of the active workspace in the embedded browser. Selecting Commonspace from the Folder Browser displays the contents of the registered server’s product and library contexts (to which you have access) in the embedded browser.
+[Image: image]
+
+Embedded browser
+To search or browse for existing CAD data in the Windchill database from the Creo Parametric embedded browser, you can:
+- Use the global keyword Search field at the upper-right corner of most browser pages – Select a specific object Type, type a keyword, and press Enter. This opens the Navigator’s Advanced Search panel, populated with your keyword, object Type, and search results. You can save this search result for future use by clicking Save This Search from the Advanced Search panel. Note: The list of available object types can be modified by changing the Search > Global Search Default Types List preference. Access the Preference Management utility by clicking the Quick Links > My Settings > Preferences menu from the right side of the embedded browser.
+- Click the Search link in the Navigator pane. The Navigator displays the most recently used searches in either Search or Advanced Search mode, as well as any saved searches. Using Advanced Search, specify additional search criteria, including keywords and attributes.
+- Click the Browse link in the Navigator pane – Navigate among and within the Windchill contexts (libraries and products to which you have access) to locate existing CAD data. When you select any folder, cabinet, or workspace in the hierarchy, the appropriate information for that level of the structure appears in the embedded browser. Note: Using Browse, the first time you attempt to view the contents of a context, you will need to click the View All link.
+- Use the Search in table field at the top of most tables – Type a text fragment into the field to search for design data within the contents of a table.
+- Use the breadcrumb trail at the top of the browser page – To the right of the Home icon, the breadcrumb displays the navigation hierarchy of the table or object you are viewing. Click a link in the breadcrumb to navigate to a different area in Windchill.
+Note: It is considered a best practice to locate objects in Windchill using the Search tools.
+
+[11] Preview and verify designs
+------------------------------------------------------------
+[Image]
+After you locate a CAD document in Windchill, you can preview its information before adding it to your workspace to ensure it meets your requirements. Use the CAD document’s Information page or mini information page to verify the design.
+Information page
+Navigate to an Information page either by clicking the View information icon when it appears next to a CAD document or by selecting View Information from the right-click actions menu in a table row.
+From the Information page, you can view a CAD document’s attributes and any related information:
+- Details tab – Provides a thumbnail image along with any attribute values. You can launch Creo View by clicking the thumbnail image, and then you can view and query the viewable.
+- Structure tab – Displays a CAD assembly’s model structure, the Uses (dependencies) with any Uses attribute values, and a Visualization tool highlighting models in the visualization and model structure panes.
+- Content tab – Displays the primary content CAD file, attachments, and representations/annotations. An administrator can configure the representations/annotations table to make it visible to all users. You can launch Creo View by clicking a representation’s thumbnail image.
+- Related Objects tab – Displays information about where an object is used in various structures and displays any associated Windchill parts.
+- Changes tab – Displays any related change objects.
+- History tab – Displays all iterations of the CAD document.
+Mini information page
+View a mini information page by hovering over the mini thumbnail images next to CAD documents displayed in tables, such as the Folder Contents and Search Results tables.
+From the mini information page of a CAD document, you can:
+- View and interact with the thumbnail
+- View object attributes
+- Complete actions
+- View relationship information
+- Navigate a structure (CAD or Windchill part)
+Note: By default, mini thumbnails appear in the column to the right of the object type icon column. The parameters of your site determine whether mini thumbnails display.
+Thumbnail image overview
+You can find thumbnail images in lists and on the Information and mini information pages. While a thumbnail can provide quick verification that the CAD document you are viewing is indeed the CAD document you are trying to locate, you can also click the thumbnail to open the object in Creo View for review.
+To interact with a thumbnail:
+- Hover over – Highlights objects
+- Right-click and drag – Rotates the image
+- Press Ctrl, right-click, and drag – Pans the image
+- Spin the mouse wheel – Zooms in or out
+- Right-click and select Zoom All, or double right-click – Zooms to fit the entire image to the area
+Note: Thumbnail images generate automatically when you save CAD parts and assemblies in a Windchill server-registered session of Creo Parametric. If thumbnail images do not appear, your system may not be properly configured to publish representations. Contact your system administrator for more information.
+Creo View
+Windchill can automatically publish CAD data in a lightweight format for visualization at check-in. You can view this data in Creo View and in the Windchill user interface. It can also publish documents and XML. You can monitor the publishing process in the Windchill Visualization Services (WVS) Job Monitor utility.
+You can create annotations from the viewable file when it is opened in Creo. You can access them from Creo View, the annotations/representations tab in the content tab (for CAD documents and Windchill parts). Annotations can be associated with a change notice.
+You can also use Creo View to adjust component locations of an assembly. The locations can be saved back to Windchill using the following steps:
+- Open the viewable in Creo View.
+- In the Home tab, capture the location data (you can also manipulate occurrences and make measurements here).
+- Use the Save Part Location command in Creo View. This saves your physical location, and position changes directly to Windchill without creating a new iteration of the object.
+You can also use the viewable to filter a CAD Document or Windchill part structure through a spatial filter. Spatial filters are available in the filter window. There are three types of spatial filters: Box, Sphere, and Proximity.
+
+[12] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: With a server-registered Creo Parametric session, you can browse Windchill for existing design information using which of the following?
+   ( ) The Windchill Commonspace link from the Folder Browser
+   ( ) The global Search field
+   ( ) The Search in table field
+   ( ) The Browse link from the Navigator pane
+   ( ) You cannot browse Windchill from Creo Parametric
+
+Answer: a
+
+======================================================================
+MODULE: 3: Add existing CAD data to the workspace
+======================================================================
+
+
+[13] Objectives
+------------------------------------------------------------
+By the end of this section, you should be able to:
+- Add existing CAD documents from the commonspace to your workspace.
+- Check out CAD documents to prepare them for modification.
+- Create new designs using the Save As feature in your workspace.
+- Manage CAD file dependencies when adding or saving designs.
+
+[14] Exercise 2: Add CAD documents to the workspace
+------------------------------------------------------------
+[Image]
+Now that you have located the existing sander and table designs, you can add the belt sander assembly to your active workspace.
+The Add to Workspace action adds a read-only copy of the assembly and its components to your workspace, allowing you to examine the design without placing a check-out lock on it.
+While adding the assembly to your workspace, you will also Check Out its table component so you can make a necessary design change later.
+[Image: image]
+Task 1: Add CAD documents to your active workspace
+Confirm that you have an open Creo Parametric session connected to Windchill and are signed in as Casey Johnson (cjohnson/ptc).
+1. Display the active Workspace in the Creo Parametric embedded web browser. Verify that the Table workspace is the Primary Active Workspace, and notice that the workspace is empty.
+2. Type BELT_SANDER.ASM in the global Search field and press Enter.
+3. In the Search Results table, select the BELT_SANDER.ASM checkbox.
+4. Click the Add to Workspace icon.
+You can also access Add to Workspace from the Actions menu of the Search Results table or by right-clicking the appropriate table row.
+5. Select the Advanced tab and notice the BELT_SANDER.ASM and its collected dependent components.
+6. Select the TABLE.PRT checkbox and click the Set selected objects for Check Out icon from the toolbar. Notice the Action Status column for TABLE.PRT shows the Set selected objects for Check Out icon.
+You can also select the TABLE.PRT checkbox and click the Edit > Set for Check Out menu.
+7. Click OK from the Add to Workspace page to download the belt sander assembly and check out the TABLE.PRT CAD document.
+A working (modifiable) copy of the table component is checked out to your workspace, and read-only copies of the belt sander assembly and its remaining components are added to your workspace.
+8. Collapse the Navigator. Notice the belt sander assembly and its components are added to your active workspace and the TABLE.PRT CAD document appears as checked out by you in the General status column.
+In this exercise, you:
+- Added CAD files from the commonspace to your workspace
+- Checked out specific components for editing
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[15] Add to workspace
+------------------------------------------------------------
+[Image]
+Often, you need to work with existing design information stored in the Windchill database (commonspace). There are multiple methods of adding existing CAD documents to a workspace:
+- The Open in Creo option, available from an object's Actions menu or in the Navigator search results, retrieves the design information in Creo Parametric. Performing this action automatically adds the required CAD documents to the active workspace and downloads the files needed to open the design in Creo Parametric.
+- The Add to Workspace action, available from an object's Actions menu and toolbar in various tables, adds objects to a workspace from the commonspace or an Information page. To complete the action, you first select the desired workspace. Next, use the Basic or Advanced collection pages to gather the required objects and set actions performed during the add operation.
+When adding objects to the workspace, use the Edit filter to set the Configuration Specification for the dependency processing of the objects you are adding. The available options are:
+- Latest
+- Baseline
+- Promotion Request
+- As Stored
+When selecting the latest CAD document version to add to a workspace, Windchill automatically applies the Latest configuration specification to any dependencies. When selecting a non-latest CAD document to add to a workspace, Windchill automatically applies the As Stored configuration specification to any dependencies.
+
+[16] Check Out CAD documents
+------------------------------------------------------------
+[Image]
+The primary purpose of the Check Out command is to inform other users of your intention to modify objects and to add working copies of those objects to your workspace.
+The process of modifying design information begins with a Check Out operation. You can check out a CAD document using either Creo Parametric or Windchill. From Creo Parametric, there are three places you can initiate a check-out: Creo Parametric's File menu, the right-click menu in the Model Tree, and the on-the-fly method. You can use the on-the-fly method to open a CAD document in Creo Parametric without first checking the object out.
+Once you attempt to make any modifications to the model in Creo Parametric, a Conflicts dialog prompts you to take one of four actions:
+- Check out now – Checks out the CAD document so you can continue with the modifications.
+- Revise and Check out now – Revises and performs a checkout of the CAD document so you can continue with the modifications (not available in ProjectLink).Note: The Revise and Check out option does not revise the CAD document's associated Windchill part.
+- Continue – Continue with the modification without checking out the CAD document. Only use this option in special situations, such as when you intend to perform a Save As or when you are testing a modification and will not be checking the modified object back into Windchill. Trying to check in modifications while using this option may be difficult or cause conflicts at check-in. Also, the system does not notify other users when you modify this CAD document.
+- Make Read-only – Aborts the modification and locks the object in this workspace.
+In Windchill, you can initiate a checkout from the workspace or the commonspace. You can add all desired objects to the workspace first, then check out selected objects using the workspace icons or menus. You can also check out a CAD document directly from the commonspace. A direct checkout from the commonspace initiates the Check Out and Add to Workspace utility, which collects objects and selects the workspace to which they are added.
+
+[17] Compare Download and Link
+------------------------------------------------------------
+[Image]
+The download function's primary purpose is to retrieve content from the server and write it to the local workspace cache. This improves your CAD application’s performance by serving requests from cache. The primary action lines indicate where the Windchill-to-CAD application integration is optimized to enable multiple operations with a single end-user action.
+For example, suppose a user selects the command to open a CAD document in Creo Parametric from the commonspace. In that case, objects are added to the server-side workspace for the active workspace, downloaded to the corresponding local workspace cache, and opened in the user’s Creo Parametric session.
+In Windchill, the Link action (or setting) prevents the primary content files (the actual CAD models) from being cached locally when you download or add objects to a workspace. Instead, only the object metadata is loaded, and a URL is created that connects the workspace to the commonspace.
+
+[18] Exercise 3: Initiate a new design using Save As in the workspace
+------------------------------------------------------------
+[Image]
+You have been tasked to create the new table design for the Eco Belt Sander product.
+The Eco Belt Sander table is to be based on the existing Belt Sander table design.
+Use the Save As action on the Belt Sander table in your workspace to create a new table design for the Eco Belt Sander.
+[Image: image]
+Task 1: Use the Save As action to create a new CAD part in the workspace
+Confirm that you have an open Creo Parametric session connected to Windchill and are signed in as Casey Johnson (cjohnson/ptc).
+1. Display the active Workspace in the Creo Parametric embedded browser.
+2. Right-click the TABLE.PRT CAD document and select Save As to open the Workspace Save As page.
+You can also select the TABLE.PRT checkbox and select the File > Save As menu.
+3. In the Collect Objects to Copy step dialog, type TABLE_NEW.PRT in the New File Name and New Name fields.
+4. From the Location column, click the Set Location icon, select Eco Belt Sander from the Context menu, select the CAD Documents from the Folder list, and click OK.
+5. Click Next to proceed to the Update Parents step.
+6. Select the checkbox for the BELT_SANDER.ASM CAD document in the Parents List. Notice in the Action status column that BELT_SANDER.ASM is set to reuse the original copy of TABLE.PRT.
+If you want to replace the original (TABLE.PRT) with the new copy (TABLE_NEW.PRT) in the parent belt sander assembly, click the Check out the parent icon, then select Replaces the original with the new copy for the selected parent icon from the toolbar.
+7. Click Finish.
+The new TABLE_NEW.PRT CAD document has been added to the workspace.
+In this exercise, you:
+- Created a new design using the workspace Save As tool
+- Handled file dependencies for the new design files
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[19] Introduce new design information to Workspace
+------------------------------------------------------------
+[Image: image]
+There are several methods of introducing new design information into the workspace:
+- Initiate new models by clicking New from the Creo Parametric Quick Access toolbar and then Save to the workspace.
+- The Save a Copy command on the Creo Parametric File > Save As menu creates a new design based on the currently open Creo Parametric model.
+- Use the New CAD Document action to create a CAD document that uses a Windchill CAD document template as initial content.
+- The Save As command on the workspace File menu creates new designs based on CAD documents in your workspace.
+- The Import to Workspace command on the workspace Tools menu loads CAD data into your workspace without explicitly retrieving it in your CAD tool.
+
+[20] Use workspace Save As to create new designs
+------------------------------------------------------------
+[Image]
+The workspace Save As command enables users to copy objects from the workspace and save them as new objects. These newly created objects are not committed to the commonspace until you perform a check-in action. You can modify, evaluate, and, if necessary, discard the new CAD documents without creating unwanted or redundant database iterations. Workspace Save As can also update a dependency from an existing parent object to the newly duplicated object. Therefore, you can replace an old component with a newly duplicated component without involving your CAD application. In addition, circular dependencies can be detected and managed.
+Save As supports the inline attribute edition. It is possible to save multiple object types and edit their attributes in one single action. Attributes can be set either on multiple objects or in individual cells. Local, global, and master attributes can be set on Windchill parts, CAD documents, and documents.
+Using workspace Save As
+Workspace Save As is available from the workspace File menu, the workspace Information page Actions menu, and the workspace Structure tab toolbar.
+The Save As command opens the Workspace Save As page, which has two steps:
+- The Collect Objects To Copy step collects the desired objects, which you can use to conduct the Workspace Save As operation. You can apply different configurations or select various dependencies to include or exclude objects from the list, such as any associated Windchill parts. When performing the Workspace Save As operation on a parent and its dependents, you can select whether to reuse or create a new copy for each dependent.
+- The Update Parents step updates a dependency from a parent object that was not selected for the Workspace Save As, so that a newly saved-as object can be the child of an existing parent. For each copied object, valid parents are determined. If the parent is in the workspace and not being copied, it is valid. By default, all parents are set to reuse their original members. This step is not available in the commonspace Save As action (Save As action in a product/library context).
+Two options control how a parent object is handled during the Update Parents step:
+- If you want the parent to keep its original dependents, click the Reuses the original copy for the selected parent icon to set the parent's Action status column to Reuse.
+- If you want the parent to use the Workspace Save As copy to replace the original, click the icon for the selected parent labeled "Replaces the original with the new copy" to set the parent's Action status column to Use Copy.
+- The Check out the parent option initiates a simple, immediate checkout of the parent object to enable the modification of its dependents.
+Note: For the parent object to be eligible for reuse in the Workspace Save As copy, it must be checked out. In the case of circular dependents, you must either include both objects or exclude both from the Workspace Save As operation; you cannot reuse a circular dependent. To collect a CAD document's associated Windchill part during the Workspace Save As operation, the Windchill part must be added to the workspace beforehand. The Workspace Save As operation creates copies of the CAD document and Windchill part. But the associativity is not established until it is manually set in the workspace or automatically established with Auto Associate at check-in.
+
+[21] Dependency processing
+------------------------------------------------------------
+Dependency processing refers to the relationships between objects that are considered for inclusion in the configuration you specify when collecting objects for an action (for example, Save As). The two most important types of dependency processing when working with CAD data are part-centric and CAD document.
+Part-centric processing traces a part structure for dependencies (Part Dependency Processing), while CAD document-centric processing traces a CAD document model structure (CAD Dependency Processing).
+Windchill also supports Document Dependency Processing for Windchill documents.
+By default, when an object is initially selected for an action, the dependency processing is based on the type of the initially selected object, as described in the following table:
+Initially selected objects | Default dependency processing
+CAD documents | CAD Dependency Processing
+Windchill parts | Part Dependency Processing
+Windchill documents | Document Dependency Processing
+Mixed set of objects containing one or more CAD documents | CAD Dependency Processing
+Mixed set of objects containing one or more parts and no CAD documents | Part Dependency Processing
+The dependency processing type specified for the current action page is displayed in the Current Filter window. It is accessed by clicking the current filter icon.
+The following displays CAD Dependency Processing:
+ [Image: image]
+| [Image]
+You can also specify the type of dependency processing to be used—regardless of the type of the initially selected object—by first enabling explicit selection of a dependency processing type, and then editing the configuration specification filter for the action. Specifying dependency processing by either part or CAD document structure is enabled by setting the preference Display > Configuration Specification > Enable Dependency Processing Type to Yes in the Preference Management utility. When set to Yes (default is No), this preference adds a field to the Edit Filter window on the action page.
+ [Image]
+| [Image]
+Either method can be selected, regardless of whether the initially selected object is a part or a CAD document, as long as there is an active association between the part and the CAD document. For example, if Part Structure is selected as the dependency processing type and a part object is initially selected, the configuration includes that part object's children. But if the initially selected object is a CAD document, then Part Structure processing first finds the associated part for that CAD document. It then traces the part structure and collects the CAD documents that are associated with the parts in that structure. In this case, the initially selected CAD document and the CAD documents associated with dependent parts of its peer part are added to the Object List.
+Examined in more detail, the following explains how part-centric processing of a CAD Document works:
+• The initially selected CAD document remains in the Object List
+• The system switches the root object to the owner-associated part, which is then used for the following:
+◦ Setting configuration specifications in the Edit Filter UI shows Part type configuration specifications (such as latest, managed baseline names, view, and effectivity)
+◦ Collecting dependents shows Part dependency choices (all, none)
+◦ For example, if:
+configuration = managed baseline
+dependents = all
+Then only the part dependents that are also part of the managed baseline are considered.
+• Then the system finds the documents related to the Parts collected and returns them as dependents of the initially selected CAD document in the Object List.
+◦ Any CAD document that is included is the version (revision/iteration) that is peer to the gathered part version.
+◦ If a managed baseline for parts is selected, the CAD documents do not need to be part of the baseline.
+Conversely, if CAD Structure is selected as the dependency processing type in the Edit Filter, the following explains how CAD Document dependency processing works:
+• The initially selected CAD document remains in the Object List.
+• This CAD Document becomes the root object for:
+◦ Setting configuration specifications in the Edit Filter UI shows CAD Document type configuration specifications (such as latest and as stored).
+◦ Collecting dependents shows CAD Document dependency choices (all, required, none).
+• Then the system finds the used and referenced CAD Documents and returns them as dependents.
+
+[22] Dependency processing examples
+------------------------------------------------------------
+This section provides examples of collection behavior for a sample data set, based on the initially selected objects and the dependency processing type.
+Consider the following data set:
+[Image]
+The following table shows dependency processing results for collection actions when all initially selected objects are of the same type.
+Initially selected | Dependency processing type | Dependents setting | Resulting object list | Comments
+CADAsm1 | CAD Document Structure | CAD document: All | CADAsm1, CADComponent1a, CADComponent1b | Collection traverses the CAD Document (EPMDocument) structure.
+CADAsm1 | Part Structure | Part: All | CADAsm1, CADComponent1a | 1. Dependency processing type is Part Structure. Initially selected CADAsm1's associated object PartAsm1 is traversed. 2. CAD documents associated with dependents of PartAsm1 are collected. 3. The collector returns the initially selected CADAsm1 and CADComponent1a as an associated object to PartComponent1a (not as a dependent of CADAsm1).
+CADAsm1, CADAsm2 | Part Structure | Part: All | • CADAsm1, CADComponent1a • CADAsm2, CADComponent2a | 1. Dependency processing type is Part Structure. CAD documents associated with dependents of PartAsm1 and PartAsm2 are traversed 2. CAD documents associated with dependents of PartAsm1 and PartAsm2 are collected. 3. The collector returns the initially selected CADAsm1 and CADAsm2, plus CADComponent1a and CADComponent2a as associated objects to PartComponent1a and PartCompponent2a, respectively (not as dependents of CADAsm1 and CADAsm2).
+CADAsm3 | Part Structure | Part: All | • CADAsm3 • CADDocument3 | 1. Dependency processing type is Part Structure. Initially selected CADAsm3's associated object PartAsm1 is traversed. 2. CAD documents associated with dependents of PartAsm3 are collected. 3. The collector returns the initially selected CADAsm3, and CADDocument3 as an associated object to PartComponent3a.
+PartAsm3 | CAD Document Structure | CAD document: All | PartAsm3 | Dependents of the associated CAD document have no associated parts.
+The following table shows dependency processing results for collection actions when initially selected objects are of multiple types.
+Initially selected | Dependency processing type | Dependents setting | Results | Comments
+CADAsm1, PartAsm2 | CAD Document Structure | CAD document: All | • CADAsm1, CADComponent1a, CADComponent1b • PartAsm2, PartComponent2a | 1. Dependency processing type is CAD Document Structure. Initially selected PartAsm2's associated object CADAsm2 is traversed, and initially selected CADAsm1 is traversed 2. Parts associated to dependents of the CADAsm2 are collected; and dependents of CADAsm1 are collected. 3. The collector returns the initially selected objects(CADAsm1, PartAsm2) and CADAsm1 dependents (CADComponent1a, CADComponent1b). Plus, the parts associated with the dependents of CADAsm2 are returned.
+CADAsm1, PartAsm2 | Part Structure | Part: All | • CADAsm1, CADComponent1a • PartAsm2, PartComponent2a | 1. Dependency processing type is Part Structure. Initially selected CADAsm1's associated object PartAsm1 is traversed, and initially selected PartAsm2 is traversed. 2. CAD documents associated to dependents of PartAsm1 are collected; and dependents of PartAsm2 are collected. 3. The collector returns the initially selected (CADAsm1, PartAsm2) and the PartAsm2 dependents (PartComponent2a). In addition, the CAD documents associated with the dependents of PartAsm1 (CADComponent1a) are returned.
+CADAsm1, PartAsm3 | CAD Document Structure | CAD document: All | • CADAsm1, CADComponent1a, CADComponent1b • PartAsm3 | 1. Dependency processing type is CAD Document Structure. Initially selected PartAsm3's associated object CADAsm3 is traversed, and initially selected CADAsm1 is traversed. 2. Parts associated to dependents of CADAsm3 are collected; and dependents of CADAsm1 are collected. 3. The collector returns the initially selected objects (CADAsm1, PartAsm3) and CADAsm1’s dependents (CADComponent1a, CADComponent1b). There are no objects associated with CADAsm3 dependents, so no additional parts are returned.
+
+[23] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: The Add to Workspace action places a read-only copy of a CAD assembly and its components in the workspace unless specific objects are set for check out.
+   ( ) True
+   ( ) False
+Q2: Casey has located BELT_SANDER.ASM in commonspace and wants to review the full design in the active Table workspace before changing one component later. The workspace is currently empty, and only the table component will need modification.
+What is the most appropriate way to bring in the design?
+   ( ) Add the assembly and set TABLE.PRT for checkout
+   ( ) Add the assembly and check out every collected component
+   ( ) Add the assembly and keep TABLE.PRT read-only initially
+   ( ) Open the assembly in Creo and leave all files unchanged
+
+Answer: True
+Answer: a
+
+======================================================================
+MODULE: 4: Edit CAD data and check for updates
+======================================================================
+
+
+[24] Objectives
+------------------------------------------------------------
+To make necessary changes to an existing design, use the Check Out action to reserve a working copy of the CAD document in your workspace, and then open the modifiable copy in Creo Parametric.
+A lock is placed on the checked-out CAD document in the Windchill database, preventing other users from modifying it while you have it checked out.
+You should also check all the CAD documents stored in your workspace (that you do not have checked out) for any design changes made by other users.
+When you have finished modifying the working copy of the checked-out CAD document, you can check it back into the Windchill database. A check-in action removes any check-out locks and makes your edited design available to other users. Initiate a check-in from Creo Parametric or the workspace, specify a Windchill storage location, resolve any data conflicts (if they arise), and complete the check-in.
+By the end of this section, you should be able to:
+- Check out and edit CAD documents in Creo Parametric.
+- Check modified CAD documents back into Windchill to share your changes.
+- Synchronize your workspace to receive updates from other team members.
+- Compare different model versions to identify design changes.
+
+[25] Exercise 4: Modify and check in a CAD document
+------------------------------------------------------------
+[Image]
+Your team lead, Katya Petrova, has an idea for improving the belt sander table component. You have been tasked with increasing the width of the belt slot in the table so that more belt sizes are compatible with the belt sander. When you added the belt sander assembly to your workspace, you also checked out the table component to make this modification.
+Open the table in Creo Parametric and make the necessary design change.
+[Image: image]
+Task 1: Make a design change to increase the slot width
+1. Display the active Table Workspace in the Creo Parametric embedded browser.
+2. From the Actions column of the Object List table, click the Open in Creo icon for the TABLE.PRT CAD document.
+You can also select the TABLE.PRT checkbox and click the File > Open In > Open in Creo menu or right-click the TABLE.PRT row and select Open In > Open in Creo.
+3. In the Model Tree, select the Extrude 2 feature.
+4. Click Edit Dimensions from the mini toolbar.
+5. Double-click the 30 dimension to edit the dimension value, type 60 in the dimension field, and press Enter.
+6. Click Regenerate from the Quick Access toolbar.
+7. Click the File menu, hover over Check In, and select Auto Check In to check in the CAD part.
+Read the message in the Creo Parametric status bar to ensure any asynchronous operations are complete. The message should read: "Check-in succeeded: TABLE."PRT. The TABLE.PRT CAD Document now has a revision of A.2.
+8. Close the window using the Quick Access toolbar.
+In this exercise, you:
+- Modified a checked-out CAD document
+- Checked the updated file back into Windchill
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[26] Modification process – Check out, modify, check in
+------------------------------------------------------------
+[Image]
+Check out the CAD document
+- Creates a working copy and a checked-out copy
+- Downloads the design file, if necessary
+Modify the CAD document
+- Design file
+- Assembly structure
+- Attributes
+Check in the CAD document
+- Reunites the two copies
+- Creates a new iteration from the working copy, uploading any new content as required
+- Iterates any associated Windchill part
+Check out the CAD document
+The first step in modifying design information is to perform a Check Out operation. The process of checking out an object signals to other users that you intend to modify it. When a CAD document is checked out, the system manages two copies: a working copy and the checked-out copy.
+A working copy, indicated by a yellow-and-blue Checked-out by you symbol, is created in a workspace you designate. The working copy is the object you modify and is only visible to you.
+The original CAD document is the checked-out copy and is indicated by a Checked out by another user symbol. The checked-out copy signals to others that the CAD document is under modification. The checked-out copy does not reflect any changes made to the working copy during the modification process and remains unchanged from before checkout. Additionally, Windchill locks modification access to the object, preventing other users from checking it out.
+If you check out a CAD document with an associated Windchill part, you do not need to check out the Windchill part to modify the CAD document. Suppose you need a CAD document's Windchill part in the workspace. In that case, you can easily download the associated Windchill part by selecting the CAD document, clicking the Add objects to workspace icon from the workspace toolbar, and using the Collect related parts functionality.
+Note: Typically, you should not check out a CAD document unless you are modifying it or plan to do so soon. This prevents others from checking out the object if they need to modify it. For example, if you check out an assembly, you most likely do not want to check out all the dependents since this would prevent anyone else from working on lower-level objects. If you need the object in your workspace for viewing purposes, such as a dependent of the assembly you are currently working on, download it to your workspace.
+Modify the CAD document
+After you check out a CAD document, you can access and modify its CAD file using your CAD application. This typically involves updating the design geometry or changing the assembly structure by adding or removing components. Additionally, you can change the parameters and CAD document attributes. Because the working copy manages changes, other users cannot view them until you check the CAD document back into the commonspace.
+Note: You can only modify a working copy in the workspace where it was checked out. The object cannot be checked out to any other workspace until it is checked in (or the checkout is canceled).
+Check in the CAD document
+After completing your changes, you can Check In the CAD document. Windchill uses the working copy to generate a new iteration of the CAD document. The previous iteration is still available by viewing the CAD document's iteration history. Any owner-associated Windchill parts are iterated during check-in, regardless of whether they have been checked out to the workspace.
+It is important to understand that objects in the workspace represent copies of the actual objects stored and managed in the Windchill commonspace. Over time, these copies may not reflect the latest information. Suppose you decide not to remove workspace objects during or after check-in. In that case, the objects and their corresponding design files remain in the workspace and become workspace copies of the objects checked into a Windchill Product, Library, or Project. Initially, the workspace copies reflect the information stored in the common space; however, once you or other users modify objects in another workspace, the original workspace copies and their corresponding design files no longer reflect the latest information. Remember, the workspace is intended to be a temporary working directory.
+Note: It is considered a best practice to remove workspace objects during or immediately after check-in.
+
+[27] Check Out and Add to Workspace options
+------------------------------------------------------------
+When you conduct a check-out operation, you are presented with the Check Out and Add to Workspace page. This page provides options to set configuration criteria and specify which objects to add, remove, include, or exclude from the check-out object list. Before checkout, you must specify how Windchill handles the content.
+[Image: image]
+Basic tab
+Suppose your target workspace is an active workspace (connected to local cache). In that case, using the Primary Content menu, you can specify how you would like primary content handled upon execution of the checkout, using one of the following methods:
+- The Download option downloads the content to the workspace upon execution of checkout.
+- The Link option downloads only metadata to the workspace. If necessary, a link to the commonspace content is created for later content download.
+- The Reuse option does not download content. Instead, it uses the content of the current version in the target workspace.
+[Image: image]
+Advanced tab
+If using the Advanced collection tab, the current content-handling setting for each object is indicated by a symbol in the Workspace content status column. In addition, a Set selected objects for Check Out icon appears in the Action status column to indicate which objects from the list are checked out because of the action. The Status Messages column in the workspace provides additional information and warning messages. Quickly view the current state of the CAD content from the General status and Local Workspace status columns. The Advanced tab also includes options to open the initially selected object(s) in your CAD application and automatically lock all non-checked-out objects added to the workspace.
+Note: The Check Out and Add to Workspace page offers both Basic and Advanced modes for content handling. In the Advanced mode, you specify content handling by selecting one or more objects and applying the appropriate action. In Basic mode, actions apply to all the objects collected for the Check Out or Add to Workspace actions. Because Advanced mode renders a webpage of all the objects within the transaction, it may be more efficient to use Basic mode if you add a very large number of objects.
+
+[28] Workspace content status columns
+------------------------------------------------------------
+[Image]
+Symbols shown in the workspace content status columns indicate the state of documents stored in your workspace.
+The status of CAD documents and their contents is easily monitored in a workspace Object List table by viewing its workspace status columns:
+- The Modified Status column displays the modification status of both the local cache and server-side content. For example, it indicates a content file that has been modified in the local cache but has not yet been uploaded to the Windchill server.
+- The Local Workspace status column displays the modification status of the local cache copy of the content file.
+- The General status column displays CAD document status. For example, it indicates a new CAD document or one that has been checked out by another user.
+
+[29] Exercise 5: Conduct concurrent product design
+------------------------------------------------------------
+[Image]
+You and Katya are working together on the motor assembly component for the Belt Sander product.
+Katya increases the motor cover diameter of the motor assembly. As a result of the change, the motor cover CAD document in your workspace becomes outdated.
+After you update the out-of-date motor cover in your workspace, use the Creo Parametric Compare Part tool to review the changes Katya made to the cover.
+[Image: image]
+Task 1: As Casey Johnson, verify the motor assembly is in your workspace
+Confirm that you have an open Creo Parametric session connected to Windchill, and that you are signed in as Casey Johnson (cjohnson/ptc).
+1. Display the active Workspace in the Creo Parametric embedded browser.
+2. Erase all items from the Creo Parametric session.
+Close any open windows, click Erase Not Displayed from the Creo Parametric Home tab, and click OK to confirm the erase. You can also select File > Manage Session > Erase Not Displayed.
+3. From the workspace Object List table, right-click MOTOR_ASSY.ASM and select Open In > Open in Creo. Notice the MOTOR_COVER.PRT component in the Model Tree.
+You can also click the Open in Creo icon from the Actions column for MOTOR_ASSY.ASM.
+4. In the File menu, click Exit to close Creo Parametric.
+5. Click Yes to confirm the session is closing.
+[Image: image]
+Task 2: As Katya Petrova, edit the motor assembly cover
+1. Double-click the Creo Parametric icon on your desktop to launch Creo Parametric.
+2. Select Creo Parametric connected to Windchill (kpetrova) in the Select a Creo Parametric startup configuration window and click Start.
+3. Sign in as Katya Petrova (kpetrova/ptc).
+If the Enter Credentials dialog is hidden behind a Creo Parametric window, use the Windows taskbar to bring it to the foreground.
+4. Create and activate a new workspace named Cover associated with the Belt Sander (Product) context.
+5. In the global Search field, type MOTOR_COVER.PRT and press Enter.
+6. Right-click the MOTOR_COVER.PRT in the Search results table and select Open In > Open in Creo.
+Using the Open in Creo action adds a read-only copy of MOTOR_COVER.PRT to the active workspace.
+7. Press Ctrl+D to orient the model to its Default Orientation.
+You can also click Saved Orientations from the Graphics toolbar or View tab and select Default Orientation.
+8. In the Model Tree, select Extrude 1 and click Edit Dimensions from the mini toolbar.
+9. Double-click the diameter dimension of 90.
+10. Notice the message in the Conflicts window. Click OK to check out the model.
+If you attempt to modify the read-only copy in Creo Parametric, the system prompts you to check it out.
+11. Type 91 in the dimension field and press Enter.
+12. From the Quick Access toolbar, click Regenerate.
+You can also press Ctrl+G to regenerate the model.
+13. Select File, hover over Check In, and click Auto Check In to check in the CAD part.
+Read the message in the Creo Parametric status bar to ensure the check-in is complete. The message should read: "Check-in succeeded: MOTOR_COVER."PRT.
+14. Click File > Exit to close Creo Parametric. Click Yes in the Confirmation window.
+[Image: image]
+Task 3: As Casey Johnson, update your workspace information
+1. Launch Creo Parametric connected to Windchill and sign in as cjohnson/ptc.
+2. Display the Workspace in the embedded browser.
+3. Create a custom workspace table view to show any out-of-date objects. Above the Object List table, click the Pick a View menu on the right and select Customize.
+4. Click New View from the Views table toolbar.
+5. Name the view Out of Date and click Next.
+6. Click Select all rows to deselect all Object Type rows, select the CAD Document checkbox, and click Next twice to proceed to the Set Column Display step.
+7. Select the Name, Object Type Indicator, Out of date, and Version in Available Columns, click Add, then click Next.
+Press Ctrl to select multiple Available Columns.
+8. In the First Sort row of the Sorting table, set Name to Ascending and click Finish.
+9. From the Actions column of the Views table, click the Set Active View icon for the Out of Date view and click OK to exit the Customize View List window.
+10. Click OK to confirm the refresh.
+11. Select Tools > Synchronize. Notice in the Out of date column, the MOTOR_COVER.PRT is showing as Out of date – modified by another user.
+You can also select the Synchronize icon from the workspace toolbar.
+12. Click the Update out-of-date versions icon from the workspace toolbar.
+You can also select File > Update.
+13. Notice the Version of MOTOR_COVER.PRT is A.2, and the Workspace Version is A.1. Click OK to update the motor cover CAD document and download the latest iteration of the model. In your workspace, notice the MOTOR_COVER.PRT CAD document is no longer showing as out of date, and its Version is A.2.
+14. Above the Object List table, click the Pick a View menu on the right and select All to restore the default workspace view.
+[Image: image]
+Task 4: Compare versions of the motor cover using Creo Parametric
+1. From the Version column of the workspace table, notice the value for MOTOR_COVER.PRT is A.2. Click the Open in Creo icon from the Actions column for MOTOR_COVER.PRT.
+The version of MOTOR_COVER.PRT changed from A.1 to A.2 when Katya Petrova modified its diameter from 90 to 91 and checked it into Windchill.
+2. From the Tools tab, in the Investigate group, click Compare Part > By Feature.
+3. In the Open dialog, click the Commonspace node and double-click the CAD Documents folder of the Belt Sander product.
+4. Click Tools from the Open dialog toolbar and select the All Versions checkbox.
+5. Select MOTOR_COVER.PRT|V=A.1 and click Open. In the Model Comparison window, observe the base model and comparison model information, as well as the items in the Change List.
+6. To filter the Change List by Change Type, clear the Metadata, Drawing, Cosmetic, and Pending checkboxes and click Apply. Notice the dimension value change of Extrude 1 from 90 to 91 in the Change List.
+7. Close the Model Comparison window.
+8. From the Quick Access toolbar, close the two motor cover windows.
+In this exercise, you:
+- Synchronized workspace files with updates from other users
+- Compared model versions to view design changes
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[30] Update and synchronize workspace objects
+------------------------------------------------------------
+Update Resolves objects that: - Are out of date with the current workspace configuration specification. - Do not conform to the current workspace configuration specification. / Synchronize Updates out-of-date metadata on workspace objects with changes made on the server. | [Image]
+Recall from the Manage Design Development process overview, the Make necessary changes and Check for updates steps run concurrently. Before, during, and after making your design changes, ensure all CAD documents stored in your workspace (that you do not have checked out) are at their latest versions.
+For example, you added the belt sander assembly to your workspace and checked out its table component. Since the table component is checked out by you, it cannot be checked out by other users and changed. The remaining belt sander assembly components you added to your workspace were set to read-only. They can be checked out and changed by other users. You should check for any design changes made by other users.
+Windchill provides two functions to update workspace objects with data from the commonspace: Update and Synchronize.
+Update
+The Update function updates workspace objects that are either out of date with respect to the current workspace configuration specification or do not conform to it. Update may download content (your CAD application files) if the commonspace version is newer than the workspace version. To conduct an Update action, select the desired objects in the workspace and click the Update out-of-date versions icon from the workspace toolbar. This opens the Update page, where you can collect any necessary objects and select the appropriate options for content handling. If you do not select any objects in the workspace before clicking the Update icon, Windchill checks your entire workspace for out-of-date objects. If it locates any, it presents them to you and prompts you to confirm the update.
+There are three content handling options:
+- The Download option downloads the appropriate content to the workspace when the Update action is executed.
+- The Link option downloads the metadata only and provides a link to the Commonspace content for later download, if necessary.
+- The Reuse option reuses the content on the version currently managed in the workspace.
+Note: If the object being updated has been modified in the workspace but not checked out, Update does not replace the workspace content with the commonspace version. Use the Add objects to workspace action with the download option to accomplish this. Update does not cancel checkouts. Also, out of the box, updating and canceling the checkout does not overwrite any modified file content in the local cache. The default content-handling actions for these operations are configured in preferences.
+To display an out-of-date status column in the workspace, you can customize the workspace Object List table by selecting or building a table view in the View menu.
+Synchronize
+The Synchronize function updates objects with the latest metadata and status information. For example, a Synchronize action updates out-of-date metadata for a workspace object that has been renamed or had its life cycle state changed as part of a promotion process.
+Note: The Synchronize action does not download content.
+To conduct a Synchronize action, select the desired objects in the workspace and click the Tools > Synchronize menu or click the Synchronize icon from the toolbar.
+In addition to metadata, the Synchronize action ensures that the latest status information is displayed for workspace objects. Not all statuses are updated on every workspace refresh invocation for performance reasons. Eight total statuses require explicit synchronization of the workspace with server information:
+- Shared to a project (Windchill ProjectLink only)
+- Shared from PDM (Windchill PDMLink only)
+- Checked out from PDM (Windchill PDMLink only)
+- Checked out by you in another workspace
+- Checked out by another user
+- Checked out to a project (Windchill ProjectLink only)
+- Another Iteration is checked out by you
+- Another Iteration is checked out by another user
+
+[31] Use Creo Parametric to compare model versions
+------------------------------------------------------------
+Compare versions of CAD documents using Creo Parametric: - Open the first version in Creo Parametric - Select the Tools > Compare Part > By Feature functionality - Browse to the other version within the commonspace - Show every version of the CAD documents, select Tools > All Versions in the Open dialog - Select the other version to compare | [Image]
+Once your design data reaches a mature design, you may need to compare two or more CAD versions to see what has changed. You can use Creo Parametric to compare two versions of the same model for differences in features or geometry. Because Windchill stores all versions of a CAD document, it may be useful to compare multiple versions of the same part. An example of this may be a detailed Creo Parametric design review before approving a Change Notice for a changed part and revising it from revision C to revision D. It may also be useful if you need to refer to an old change that was made some time ago, such as for warranty or safety purposes, and to observe what modifications were made between versions. You can perform this comparison by accessing multiple versions of the item within Windchill.
+The example in this image compares version B.1 to version A.1.
+This is accomplished by opening version B.1 in Creo Parametric. Then, from the Tools tab, click Compare Part > By Feature, and browse to the container/folder where the CAD part is stored in Windchill commonspace. Next, select Tools > All Versions in the Open dialog toolbar. The Open dialog displays all iterations of the CAD part in the container/folder. Select version A.1 > Open. The feature comparison report is created. View the results of the comparison performed by Creo Parametric in the Model Comparison window.
+Note: This functionality does not work with family tables.
+
+[32] Use Windchill to generate comparison reports
+------------------------------------------------------------
+[Image: image]
+The Compare Information action generates a Comparison Report that compares one or more of the following options between two or more CAD document versions:
+- Attributes
+- Primary Content
+- Attachments
+- Variances
+- Describes Parts
+To generate the Comparison Report:
+1. From the CAD document’s Information page, click Go to information about this object in the commonspace, and select the History tab.
+2. Select the versions that you want to compare.
+3. Click the Compare Information icon.
+4. Select the options you wish to compare (Attributes, Primary Content, Attachments, Variances, Describes Parts).
+5. The system generates a Comparison Report and opens it in a separate window.
+
+[33] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: What does a Check Out action create for a CAD document you plan to edit?
+   ( ) A commonspace copy for editing and a local archive
+   ( ) A working copy for editing and a checked-out copy
+   ( ) A synchronized copy for sharing and a draft copy
+   ( ) A released copy for viewing and a backup copy
+Q2: What effect does checking out a CAD document have for other users?
+   ( ) It allows others to check out later model iterations
+   ( ) It prevents others from checking out or modifying that document
+   ( ) It blocks viewing access until the document is checked in
+   ( ) It lets others edit metadata while blocking content changes
+
+Answer: b
+Answer: b
+
+======================================================================
+MODULE: 5: Manage and work with CAD data
+======================================================================
+
+
+[34] Objectives
+------------------------------------------------------------
+By the end of this section, you should be able to:
+- Protect CAD documents from unwanted edits by locking them in your workspace.
+- Update CAD file properties and change document names directly in Windchill.
+- Move CAD files to different folder locations while preserving their data.
+- Export and import workspace files to work offline or transfer data to another system.
+
+[35] Lock CAD documents in the workspace
+------------------------------------------------------------
+[Image: image]
+Locking a CAD document in the workspace sets its content to read-only in the local workspace cache. Select the object in the workspace, then click File > Lock to lock a CAD document. When added to the workspace, it is also possible to lock CAD documents by selecting the Automatically lock all non-checked out objects added to the workspace option in the Add to Workspace page Advanced tab. You can control the default behavior of this option via a preference that automatically locks objects added to the workspace.
+It may be desirable to make an object read-only for any of the following reasons:
+- To prevent someone from accidentally modifying the object.
+- To reduce the number of times the Conflicts dialog is presented for objects that are not intended to be modified.
+- To provide better visibility into changes made implicitly by the CAD application. For example, you are alerted to unplanned or unexpected changes that may be required during regeneration.
+- To prevent the object from being saved.
+This individual object lock differs from the workspace lock, which locks the entire workspace’s contents.
+Note: Using the workspace object lock is highly recommended to help prevent inadvertent changes to CAD files. It is best practice to lock all CAD objects in the workspace, except those you intend to modify. The preference Workspace > Add to Workspace and Check Out > Automatically Lock All Objects Added to Workspace can set the workspace lock default to automatically lock all objects checked out during Add to Workspace and Check Out operations.
+To lock a workspace object:
+1. Select one or more workspace objects (modified or unmodified).
+2. Select File > Lock. The object becomes read-only and is indicated by a status icon in the General status column.
+Note: If a config.pro option, such as regenerate_read_only_objects is set to true in a Creo Parametric session, the modification of locked objects is allowed during regeneration. The system marks the objects as modified, but they remain read-only.
+To unlock a workspace object:
+1. Select a locked workspace object.
+2. Select File > Unlock. The system removes the object's General status icon for the locked state.
+
+[36] Modify CAD document attributes
+------------------------------------------------------------
+[Image: image]
+The workspace also provides the capability to modify CAD document attribute values. From the workspace Object List table, select a CAD document checkbox and click the Edit > Attributes menu. If any CAD document attributes are mapped to Creo Parametric parameters, the parameter values are updated without requiring Creo Parametric intervention. You can check out and individually set attribute values for each object from the Edit Attributes page.
+Note: Any attributes you wish to modify in this manner must be displayed in the Edit Attributes Object List table display. After modifying CAD document attributes in Windchill mapped to Creo parameters, the parameter values are updated the next time the CAD file is opened in Creo.
+
+[37] Exercise 6: Rename CAD documents
+------------------------------------------------------------
+[Image]
+You and Katya have been working on the motor assembly design for the Belt Sander product.
+The design is complete, and you are ready to rename the components to match the product naming conventions.
+You also need to rename the TABLE_NEW.PRT CAD document that you created for the Eco Belt Sander product to match its naming conventions.
+[Image: image]
+Task 1: Rename the motor assembly components from the commonspace
+Confirm that you have an open Creo Parametric session connected to Windchill, and that you are signed in as Casey Johnson (cjohnson/ptc).
+1. Erase all items from the Creo Parametric session.
+2. Browse to the Belt Sander/CAD Documents folder.
+CAD documents that have been checked into the commonspace must be renamed in the commonspace.
+3. Select the MOTOR_ASSY.ASM checkbox, click the Actions menu from the Folder Contents table toolbar, and then select Rename.
+You can also right-click the MOTOR_ASSY.ASM row and select Rename or select Actions > Rename from the MOTOR_ASSY.ASM Information page.
+4. On the Rename page, select the checkboxes for the following objects:
+  - M4_FLAT.PRT CAD document
+  - M8_BOLT.PRT CAD document
+5. Click the Remove selected objects icon from the toolbar.
+The M4_FLAT.PRT and M8_BOLT.PRT CAD documents will not be renamed.
+6. Select the Select all rows checkbox and click the Set New Name icon from the Rename toolbar.
+7. In the Set New Name dialog, if necessary, select New Name Change, then type *.* in the New Name From field.
+8. Type *_510.* in the New Name To field.
+9. Click OK to complete the settings and return to the Rename page.
+10. Notice the New Name strings that have been generated. Click OK to rename the CAD documents.
+11. From the Name column of the Folder Contents table, observe the new name of the motor assembly CAD document.
+[Image: image]
+Task 2: Rename and Check In the new Eco Belt Sander table component from the workspace
+1. Display the active Workspace in the Creo Parametric embedded browser.
+Only new CAD documents can be renamed in the workspace.
+2. From the workspace table, right-click the TABLE_NEW.PRT CAD document and select Rename.
+You can also select the TABLE_NEW.PRT checkbox and select the File > Rename menu.
+3. In the Rename from Workspace page, type TABLE_ECO.PRT in the New Name, New File Name, and New Number fields and click OK. Notice the renamed TABLE_ECO.PRT in your workspace.
+4. From the Actions column, click Check In for TABLE_ECO.PRT and select Next.
+5. Select Remove from Workspace and click Finish.
+In this exercise, you:
+- Renamed CAD files in Windchill while preserving design links
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[38] Rename CAD documents
+------------------------------------------------------------
+[Image: image]
+The Rename feature in Windchill enables users to reidentify objects while maintaining modeling dependencies. You can change the Number, Name, and File Name attributes with the Rename action. Rename requires the Change Identity access permission.
+The Rename page includes object collectors to include Windchill parts, dependents, drawings, and instances. The Rename page also includes the Set New Name utility, which efficiently applies replacement patterns to characters.
+The options available for renaming may be limited by your implementation’s naming and numbering policies. If your company's policy is to use the Common name value to generate the CAD document Name, changing the CAD document Name after creating the Creo Parametric object requires using the rename functionality in the workspace before check-in or renaming in commonspace after check-in.
+Only new CAD documents (and Windchill parts) can be renamed in the workspace. CAD documents that have been checked into the commonspace must be renamed in the commonspace.
+Note: You may have limited options enabled in the UI when performing the rename action. The business administrator controls the behavior to enforce business naming and numbering policies. These business rules govern file names, numbers, and CAD data names in Windchill and may have been enforced to provide UI controls based on your role in the organization.
+
+[39] Exercise 7: Move CAD documents
+------------------------------------------------------------
+[Image]
+Other teams in your organization require access to the two pulleys stored in your team’s Belt Sander product context.
+Not every team has access to the Belt Sander product context, yet your entire organization has access to the library context, where your standard components are stored.
+You have been tasked by Katya to move the pulleys from the Belt Sander product to the Fundamentals library.
+[Image: image]
+Task 1: Move pulley CAD documents to the library context
+Confirm that you have an open Creo Parametric session connected to Windchill, and that you are signed in as Casey Johnson (cjohnson/ptc).
+1. Erase all items from the Creo Parametric session.
+2. Browse to the Belt Sander/CAD Documents folder.
+3. From the Folder Contents table toolbar, type pulley* in the Search in table field, then press Enter.
+4. Select the checkboxes for PULLEY_BIG.PRT and PULLEY_SMALL.PRT.
+5. Click the Actions menu and select Move.
+6. Select the Select all rows checkbox.
+7. Click the Collect related parts icon. Notice the two related Windchill parts are added to the Collect Objects table.
+8. Select the Select all rows checkbox.
+9. Click the Set the new context and folder location for the selected objects icon on the toolbar.
+10. In the Set Location dialog, click the Context menu and select Fundamentals Library.
+11. Click OK to set the new location.
+12. From the Move dialog, click OK to complete the move operation.
+13. Observe that the pulleys are no longer in the Belt Sander/CAD Documents folder. Click the Clear icon for the Search in table field to display the remaining objects in the CAD Documents folder.
+In this exercise, you:
+- Moved CAD files to different folder locations in Windchill
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[40] Move CAD documents
+------------------------------------------------------------
+[Image]
+The Move action moves Windchill parts, CAD documents, and other objects between contexts and folders. You can choose to move all versions or only the versions displayed in the Move dialog. The system retains all the dependencies during the move.
+The Set Location dialog sets the destination context and folder. There are some limitations associated with the Move feature. It is not possible to move objects between contexts with different versioning schemes. If the target context uses a different versioning scheme than the source, the move fails.
+When you move an object from one context to another, its name and number do not change. Any running processes associated with the object version that you are moving are moved with the version if the templates used to create these processes are managed at an organization or site level. These processes include teams, life cycles, and associated workflows.
+An object that is checked out cannot be moved.
+Note: Because access control may differ in the new context, users who previously had access to objects may no longer have access. These users would need to be given access in the new context if access is still required. You can also move by object revisions using the Cut and Paste actions.
+
+[41] Manage secondary content files with Windchill
+------------------------------------------------------------
+[Image: image]
+Many designers need to share CAD data with others in export formats such as IGES, STEP, or Shrinkwrap. After creating these additional files, it can be difficult to track versions and determine whether the secondary content file is up to date.
+Sometimes you may want the latest version, and other times you may want the released version (these are most likely not the same). An example of this is creating an IGES file and your sheet-metal flat pattern for manufacturing. Other examples include providing neutral file formats to outsourced manufacturing or tooling suppliers when your CAD application is unavailable. Windchill model management allows saving additional formats as attachments, which are stored alongside the native CAD file. They are viewable from the Content tab Attachments table.
+This capability provides even more control when utilized with ProjectLink for streamlined sharing and collaboration. There is also a Windchill preference setting, Conflict for Out of date Secondary content upon Check-in, that determines whether secondary content is considered outdated relative to the model when the model is iterated. This setting provides an overridable conflict during check-in if the secondary content has not been updated. The default setting is Yes.
+
+[42] Workspace export and import
+------------------------------------------------------------
+[Image]
+Exporting a workspace enables users to save a password-protected, portable workspace (PWS) file to their local disk that they can transport to a Windchill installation. The workspace belongs to the original primary server and is owned by the original user. When you import the workspace into a different Windchill installation, the system shows the workspace and its primary server as offline. After making any modifications to workspace objects, you can export the workspace from the second Windchill installation and then re-import it into the original Windchill installation.
+This process involves six steps:
+1. First, the workspace is exported from the source Windchill installation.
+2. The portable workspace file is then transferred to the destination Windchill installation and imported.
+3. The other Creo Parametric client conducts design changes.
+4. Once the design changes are complete, the workspace is exported from the other Windchill installation.
+5. The new portable workspace file is returned to the source Windchill installation and imported.
+6. Finally, the design changes are incorporated into the source Windchill installation using various PDM operations.
+Because Creo Parametric is responsible for managing the local workspace cache, you can only perform the actions of exporting and importing workspaces from Creo Parametric Server Management.
+
+[43] The Workspace export and import process
+------------------------------------------------------------
+[Image: image]
+Exporting a workspace from the source Windchill installation involves the following process:
+1. First, check out the necessary objects to support the design changes. Conducting the check-out action signals to others your intent to change the design, locks the objects against further modifications, and ensures you can easily incorporate them back into the Windchill system when the design changes are returned.
+2. Next, in Server Management, you select the workspace, and from the Workspace menu, select Export Workspace. This opens the Export Workspace dialog, where you can perform various synchronization actions and specify the location of the portable workspace file.
+3. After completing the Export Workspace dialog, the Workspace Password dialog opens to prompt for a password to protect the PWS file. This prompts you to specify the password for the portable workspace.
+4. Finally, you transport the portable workspace file to the destination Creo System.
+Finally, you import the modified portable workspace back into the source Windchill installation. This is a four-step process:
+1. From the Server Management Workspace menu, select Import Workspace. This opens the Import Workspace dialog for you to browse to the portable workspace file location and specify the imported server as the primary server.
+2. Next, the system prompts you for the workspace password.
+3. If the local cache already contains the workspace, the system prompts you to acknowledge the cache overwrite.
+4. Finally, you are presented with the Synchronize Workspaces dialog, where you can select the workspace and define the synchronization actions.
+
+[44] Family tables
+------------------------------------------------------------
+[Image]
+You can create multiple design variations in CAD by creating a Family Table. A Family Table is composed of a generic part and multiple instances of that part with small deviations. Windchill manages the generic part and the deviant instances of the CAD document.
+From Windchill, you can access the Family Table definition from the property page of a CAD document. Windchill manages each family member (generic and instance) independently, while maintaining their relationships.
+One CAD file containing a family table stores multiple variant definitions. Depending on the type of modification, you can modify a family table instance in CAD independently of other instances by simply editing the instance.
+A change may affect the entire Family Table, requiring all family members to iterate on it. For example, changing the color of the CAD model or adding a feature to a single instance.
+Best practices for modification of Family Tables are:
+- Avoid using generic CAD models in assemblies. Instances should be used.
+- You should never delete an instance directly in Creo.
+
+[45] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: The Rename action in Windchill enables users to do which of the following?
+   ( ) Change the name of the Windchill installation
+   ( ) Change the number of the Windchill installation
+   ( ) Rename Creo Parametric
+   ( ) Change the Number, Name, and File Name attributes
+
+Answer: d
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[46] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Modify and Manage CAD Data course!
+You have successfully learned to manage design development and CAD data using Windchill with Creo Parametric. Throughout this course, you have gained practical skills in locating, modifying, and managing CAD documents, ensuring efficient collaboration and data integrity.
+Throughout this course, you have gained several key skills and insights:
+- Locate and verify existing CAD data using Windchill's search and browsing tools.
+- Check out and edit CAD documents in Creo Parametric to make necessary design changes.
+- Manage design updates by synchronizing your workspace with changes made by other team members.
+- Utilize the Save As feature to create new designs based on existing CAD documents.
+- Rename and move CAD documents within Windchill while preserving their dependencies.
+Thank you for your dedication to learning Windchill! Your achievement in mastering these essential skills will greatly enhance your ability to manage product data effectively and contribute to your team's success.
+[Image]

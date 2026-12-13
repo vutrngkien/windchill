@@ -1,0 +1,750 @@
+# Windchill: Apply Advanced Process Planning (course 482)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Apply Advanced Process Planning
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview Designed for Windchill users who have experience in manufacturing process planning, this course focuses on extending process plans to support variability across manufacturing environments. You will build an understanding of how sequences, constraints, allocation behavior, and routing plans support flexible execution. Guided exercises will help you enhance a baseline process plan for the Zero Turn Mower by defining how to structure and apply alternate execution paths. The course emphasizes evaluating execution strategies, applying reusable standards, and supporting scalable process planning. Intended audience Intended for manufacturing planners, process engineers, and Windchill users involved in advanced process definition, execution evaluation, and manufacturing optimization. Course prerequisites Participants should have: - Windchill: Process Planning | Course competencies - Explain how manufacturing conditions impact execution and require variation - Recognize when a single execution path is insufficient - Design flexible process plans using suboperations, sequences, and constraints - Analyze allocation behavior across execution structures - Interpret how routing plans represent different execution environments - Evaluate routing plans to determine the appropriate execution approach - Apply standards to support reuse and maintain process consistency - Recognize how process planning extends to execution and communication - Explain how manufacturing conditions impact execution and require variation - Recognize when a single execution path is insufficient - Design flexible process plans using suboperations, sequences, and constraints - Analyze allocation behavior across execution structures - Interpret how routing plans represent different execution environments - Evaluate routing plans to determine the appropriate execution approach - Apply standards to support reuse and maintain process consistency - Recognize how process planning extends to execution and communication
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+
+[3] Course scenario
+------------------------------------------------------------
+Designing manufacturing flexibility for the Zero Turn Mower
+[Image]
+The Zero Turn Mower has already been released to production, and you are working with a process plan that defines how the product is built under stable, controlled conditions.
+As production expands, that same mower is now built across multiple plants with different equipment, staffing models, and capacity constraints. What worked in one environment no longer fits cleanly in another. The work itself has not changed, but the way it must be carried out has.
+You are not starting from scratch. The process plan is already in place and reflects how to build the product. But as those differences between environments begin to surface, it becomes harder to force everything through a single path. Material does not always behave the same way. Alternative approaches are emerging, and the question shifts from defining the work to deciding how to carry it out under different conditions while maintaining a single, consistent process.
+If you need assistance as you work through the exercises, ask for help from the PTC Community.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+[4] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient
+Please wait while Windchill starts. After about ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+3. Select Sign In
+
+======================================================================
+MODULE: 1: From building to making execution decisions
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+Move beyond creating a linear process plan and understand how execution must adapt to different manufacturing conditions.
+By the end of this section, you will be able to:
+- Explain how manufacturing variability affects process execution.
+- Analyze why a single process plan may require multiple valid execution paths.
+
+[6] Understanding execution variability
+------------------------------------------------------------
+A process plan is often presented as a simple sequence of operations. At first glance, it appears to define a single path from start to finish.
+[Image]
+In practice, that sequence reflects how decisions shape work performance and how the process behaves under different conditions.
+Start by examining how the work is organized and where those decisions exist. This will make it easier to recognize when a process must adapt to support real manufacturing execution.
+
+[7] Manufacturing variability
+------------------------------------------------------------
+[Image]
+When conditions change, a single execution path no longer supports every scenario. The same process definition must accommodate multiple valid ways to complete the work, depending on the environment in which it is performed.
+This introduces a new requirement. The focus shifts from defining a single sequence of operations to determining how that sequence supports multiple execution paths across different manufacturing contexts.
+
+[8] Summary
+------------------------------------------------------------
+A process plan defines the work required to build a product and establishes a single execution sequence under controlled conditions. As manufacturing environments change, that single path may not support every scenario.
+Variability in plant configuration, resource availability, and production volume requires the process definition to support multiple valid execution paths. This shift establishes the need to adapt execution without redefining the work. A process plan may appear linear, but real manufacturing environments often require multiple valid ways to execute the same work.
+Knowledge check
+
+[9] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: What is required to support real manufacturing variability?
+   ( ) Reducing the number of operations
+   ( ) Standardizing all plant configurations
+   ( ) Understanding the shift from a single execution path to multiple valid execution paths
+   ( ) Increasing production volume
+
+A process plan defines the work required to build a product and establishes a single execution sequence under controlled conditions. As manufacturing environments change, that single path may not support every scenario.
+Variability in plant configuration, resource availability, and production volume requires the process definition to support multiple valid execution paths. This shift establishes the need to adapt execution without redefining the work. A process plan may appear linear, but real manufacturing environments often require multiple valid ways to execute the same work.
+Knowledge check
+
+======================================================================
+MODULE: 2: When a single execution path is not enough
+======================================================================
+
+
+[10] Objectives
+------------------------------------------------------------
+Identify where a single process plan cannot support all scenarios and determine where variation is required.
+By the end of this section, you will be able to:
+- Evaluate how manufacturing conditions impact process execution.
+- Distinguish between defining the work and defining how the work is executed.
+
+[11] Recognizing the need for execution flexibility
+------------------------------------------------------------
+A process plan defines a valid execution sequence, but that sequence represents only one way to perform the work.
+In manufacturing environments where conditions vary across plants, resources, and production volumes, that single path does not reliably support every scenario.
+[Image]
+One process plan supporting multiple execution paths
+As those differences appear, the gap between what is defined and what can be executed becomes clear. As those differences appear, it becomes clear where the execution path no longer fits and where variation must be introduced without redefining the process.
+
+[12] Analysis: Evaluate execution across manufacturing conditions
+------------------------------------------------------------
+You are working with a process plan that defines a complete and valid execution sequence for the product. This sequence assumes stable conditions and a consistent manufacturing environment where you can carry each step out as defined.
+In practice, manufacturing conditions vary across plants, resources, and production volumes, affecting how operations are performed at each stage of the process.
+Select the highlighted areas in the diagram to examine how manufacturing conditions differ before making your evaluation.
+[Image]
+1. Operation 0030 typically requires access to dedicated tooling and a defined workspace. In environments with shared resources, delays or resequencing may occur if those resources are not available.
+2. Operation 0040 is sensitive to both sequencing and resource availability. Changes in workstation setup or resource constraints can affect how and when this step is performed.
+3. Operation 0050 depends on the availability of materials and supporting resources. In shared environments, this step may be executed at different points depending on resource access.
+4. Plant A operates in a high-volume production environment using dedicated resources. Operations are performed in a fixed sequence, with workstations designed to support consistent throughput and minimal variation.
+5. Plant B supports lower-volume production using shared resources. Operations depend on resource availability, and the sequence of work may vary based on scheduling and demand.
+6. Execution path A follows a fixed sequence supported by dedicated resources. It is optimized for consistent, high-volume production.
+7. Execution path B reflects adjustments required when resources are shared. The sequence and timing of operations may vary to accommodate availability.
+Scenario
+You are asked to use the same process plan in two different manufacturing environments.
+Plant A is designed for high-volume production, using dedicated resources arranged in a fixed sequence.
+Plant B supports lower-volume production and relies on shared resources, where workstation availability changes based on demand.
+The work required to build the product is the same in both environments, but the conditions under which it is executed differ. As you review the scenario, consider what would need to change to support both environments without redefining the process plan.
+Consider
+Evaluate whether the same execution path can apply in both environments without modification.
+Evaluate
+Identify where execution is most likely to break down under the conditions in Plant B.
+Explain
+Explain why the process definition remains valid even when the same execution approach cannot apply across both environments.
+Consider
+Consider the scenario and your analysis, then respond to each prompt before reviewing the explanation.
+Questions
+What you discovered
+You evaluated how manufacturing conditions affect execution and identified where a single execution path no longer applies. You distinguished between defining the work and adapting how that work is performed across different environments.
+In this analysis, you:
+- Identified where a single execution path breaks down.
+- Evaluated how manufacturing conditions influence execution decisions.
+
+[13] Questions  (QUIZ)
+------------------------------------------------------------
+Q1: Where does the execution path break down? ___
+   ( ) 
+   ( ) 
+Q2: What conditions are causing the issue? _____
+   ( ) 
+   ( ) 
+Q3: What would need to change to support both environments? ________
+   ( ) 
+   ( ) 
+
+You are working with a process plan that defines a complete and valid execution sequence for the product. This sequence assumes stable conditions and a consistent manufacturing environment where you can carry each step out as defined.
+In practice, manufacturing conditions vary across plants, resources, and production volumes, affecting how operations are performed at each stage of the process.
+Select the highlighted areas in the diagram to examine how manufacturing conditions differ before making your evaluation.
+[Image]
+1. Operation 0030 typically requires access to dedicated tooling and a defined workspace. In environments with shared resources, delays or resequencing may occur if those resources are not available.
+2. Operation 0040 is sensitive to both sequencing and resource availability. Changes in workstation setup or resource constraints can affect how and when this step is performed.
+3. Operation 0050 depends on the availability of materials and supporting resources. In shared environments, this step may be executed at different points depending on resource access.
+4. Plant A operates in a high-volume production environment using dedicated resources. Operations are performed in a fixed sequence, with workstations designed to support consistent throughput and minimal variation.
+5. Plant B supports lower-volume production using shared resources. Operations depend on resource availability, and the sequence of work may vary based on scheduling and demand.
+6. Execution path A follows a fixed sequence supported by dedicated resources. It is optimized for consistent, high-volume production.
+7. Execution path B reflects adjustments required when resources are shared. The sequence and timing of operations may vary to accommodate availability.
+Scenario
+You are asked to use the same process plan in two different manufacturing environments.
+Plant A is designed for high-volume production, using dedicated resources arranged in a fixed sequence.
+Plant B supports lower-volume production and relies on shared resources, where workstation availability changes based on demand.
+The work required to build the product is the same in both environments, but the conditions under which it is executed differ. As you review the scenario, consider what would need to change to support both environments without redefining the process plan.
+Consider
+Evaluate whether the same execution path can apply in both environments without modification.
+Evaluate
+Identify where execution is most likely to break down under the conditions in Plant B.
+Explain
+Explain why the process definition remains valid even when the same execution approach cannot apply across both environments.
+Consider
+Consider the scenario and your analysis, then respond to each prompt before reviewing the explanation.
+Questions
+What you discovered
+You evaluated how manufacturing conditions affect execution and identified where a single execution path no longer applies. You distinguished between defining the work and adapting how that work is performed across different environments.
+In this analysis, you:
+- Identified where a single execution path breaks down.
+- Evaluated how manufacturing conditions influence execution decisions.
+
+[14] Execution doesn't follow a straight path
+------------------------------------------------------------
+The process plan defines what must be done, but execution depends on the conditions under which the work is performed. As resource availability and production demands change, the same set of operations may need to be performed differently.
+This is where the limitation of a single execution path becomes clear. Supporting real manufacturing conditions requires separating the definition of the work from how that work is executed.
+
+[15] Summary
+------------------------------------------------------------
+A process plan can define the work required to build a product, but it does not guarantee that the work can be carried out the same way in every environment. Differences in manufacturing conditions affect how operations are performed, even when the definition of the work does not change.
+This creates a separation between defining the process and executing it. Supporting that separation requires the ability to represent different execution approaches within a single plan.
+The next step is to introduce that capability by changing how the process plan is structured.
+
+======================================================================
+MODULE: 3: Structuring the process plan
+======================================================================
+
+
+[16] Objectives
+------------------------------------------------------------
+Break down operations using suboperations and create alternate execution paths using sequences and constraints.
+By the end of this section, you will be able to:
+- Structure process plans using suboperations and sequences.
+- Configure constraints that control execution behavior.
+[Image]
+Possible structure of a process plan
+
+[17] Building flexibility into the process structure
+------------------------------------------------------------
+A process plan needs to do more than define the work. As manufacturing conditions change, the structure must expand to support how the work is actually carried out.
+Start by adding detail within an operation so the work can be defined more precisely. Then extend the structure to support different ways of completing that work when manufacturing conditions change.
+Suboperations
+Suboperations break an operation into smaller, more detailed steps. Each suboperation must be completed before the process continues to the next operation. Parts and resources can be allocated at this level when additional control is required. Adding suboperations increases detail within a step. When variation is required across steps, the structure must change in a different way.
+Sequences
+A process plan defines not only what work is performed but also how that work is executed, and how that behavior is controlled using sequences. In a linear process plan, each operation depends on the previous step, limiting execution to a single path. Sequences introduce variation by allowing operations to run in parallel with the main flow or replace part of the process under different conditions.
+
+Two types of sequences are used:
+[Image]
+Parallel sequences run alongside the main process and reconnect to it later.
+The image illustrates a basic plan that includes a parallel sequence. Sequence 1 begins and runs at the same time as operations 0010, 0020, and 0030. The output of sequence 1 merges back into the main process plan at the start of operation 0040. This variation can enable the simultaneous assembly of two independent components of the larger assembly, saving the manufacturer overall production time and costs.
+Alternate sequences replace parts of the process in response to changing conditions.
+The image shows a simple plan with alternate sequences. A difference in condition is introduced, resulting in a branch in the process plan. Depending on the conditions, the plan will proceed using either sequence 1 or sequence 2. The output of both sequences is the same, and the process will continue to operate 0030, but the branching allows the process to accommodate differences in conditions.
+
+[18] Exercise 1: Structure the process plan using suboperations and sequences
+------------------------------------------------------------
+The process plan works, but it is still too simple to reflect how manufacturing actually happens. Start by breaking down an operation to capture more detail where it matters. Then introduce an alternate sequence so the same work can be completed under different conditions. Once that second path exists, define how it behaves so the process continues correctly from start to finish. Suboperations define the work within each step. Sequences define how that work is executed.
+Design intent
+The end item you will be working with in this data set is the MASTER NEXT LAZER. It contains all of the assemblies required to construct the fully designed Zero Turn Mower. The process plan used throughout this course builds directly on the manufacturing process established in the Process Planning course.
+Task 1: Sign in to Windchill
+1. Select Sign In and type the following credentials:
+Username: mjones
+Password: ptc
+When prompted to save your password, select Never.
+2. Click Sign In.
+Task 2: Add suboperations
+This training environment includes multiple process plans. Use the process plan identified in the exercise instructions. Additional process plans are provided for later exercises and reference purposes.
+[Image]
+
+1. Open the Navigator, click Folders under the Zero-Turn Mower context.
+2. Select Manufacturing > Staged PP.
+3. Click the Name column header to sort the table contents by name.
+4. Open the Information page of the 1-MN Lazer Mower PP.
+5. Select the Structure tab.
+
+The Structure tab of a process plan is also called the Process Plan Browser (PPB).
+6. In the Viewing group on the toolbar, select Display > Expand All Levels, then observe the existing process plan for the Zero Turn Lawn Mower.
+7. Select the 0020, Electrical System Assembly node in the structure tree.
+8. Select the Uses tab.
+9. In the tree structure, right-click 0020, Electrical System Assembly, and select Editing > Insert Operations.
+10. In the Insert Operations dialog, in the No. of operations field, type 2, and select the Checkout Object? checkbox.
+11. Click OK.
+12. In the Uses tab, select the two new operations, right-click them, and select Rename Operations from the context menu.
+13. Type in the following Operation names:
+- Assemble Motion Controls
+- Assemble Electrical Kit
+14. Click OK.
+Task 3: Create an alternate sequence
+[Image]
+1. Select 1-MN Lazer Mower PP in the structure tree.
+2. From the toolbar, click the Insert New Sequence icon.
+3. Fill each indicated field in the Insert New Sequence dialog with the following information:
+
+Name: Alternate Sequence
+Category: Alternate
+Description: Branch assembled with shared resources
+View: Manufacturing
+Branching Operation: 0040
+Return Operation: 0050
+Branching Lag: 0
+Return Lag: 0
+
+Lag refers to the overlap or delay between two tasks that have a relationship
+4. Click OK.
+5. Select 1, Alternate Sequence, in the structure tree.
+6. In the Editing group, select Insert > New Operation.
+7. In the New Operation dialog, select Operation in the Type field.
+8. Fill each field with the following information:
+
+Name: Engine Assembly shared resources - ALTERNATE
+Category: Production
+View: Manufacturing
+9. Click OK.
+10. Select the Process Plan Flow tab.
+11. You can hover over sections of the process plan to see how the plan will be executed.
+The main path of the process plan is the bolder line. Only the main operations are shown.
+[Image]
+Task 4: Create a custom table view
+You will need a custom table view to see the constraints on sequence 1.
+[Image]
+1. In the Uses tab of the PPB, click the Table views (Default) icon at the far right of the toolbar.
+2. Click Manage Table Views.
+3. From the Customize View List: Uses Table dialog, click the New View icon.
+4. In the Name field, type Sequence View.
+5. Ensure the Show in current view list checkbox is selected so that the new view appears in the View dropdown list.
+6. Select the Share with checkbox to specify who can access this view.
+7. Select the Members of context radio button and set the context to Zero-Turn Mower.
+8. Click Next.
+9. Select and add the following columns from the Available Columns field:
+- Branching Lag
+- Branching Operation
+- Branching Type
+- Name
+- Return Lag
+- Return Operation
+- Return Type
+10. Reorder the columns to put Name at the top of the list.
+11. Click Next.
+12. In the Set Sorting step of the dialog, go to the First Sort row.
+13. Set Column to Name and Mode to Ascending.
+14. Click Finish.
+15. You are returned to the Customize View List: Uses Table dialog.
+16. Click OK.
+Understand sequence constraints
+The sequence exists, but it does not yet behave correctly within the process.
+When you add a sequence to a process plan, it must define how it relates to the main flow.
+ Constraints control:
+- when the sequence begins
+- when it returns to the main process
+ You applied the following constraints to your process plan:
+- Start to Start to allow the sequence to begin when the branching operation begins
+- Finish to Start to ensure the main process continues only after the sequence is complete
+ By default, MPMLink assumes a Finish‑to‑Start relationship between operations.
+Task 5: Finish sequence
+[Image]
+1. Click the Table views icon and select Sequence View.
+2. Select the top node of the structure tree, 1-MN Lazer Mower PP.
+3. Widen the Name, Branching Type, and Return Type columns in the Uses tab.
+4. In the Alternate Sequence row select Start to Start from the Branching Type column list. The alternate sequence is branching from 0040, Engine Assembly. The sequence can start at the same time or after operation 0040 starts.
+5. Confirm that Finish to Start is selected from the list in the Return Type column. The alternate sequence returns to operation 0050. Operation 0050, Lubricate Engine Components, cannot begin until the Engine assembly sequence is completed.
+6. Click the Table Views icon and reset to Default.
+7. Click My Checkouts and click the first row.
+8. Press Shift, select the last row to select all checked-out objects, then click Check In.
+9. Click Apply to All and click Close.
+What changed in the process
+[Image]
+You started by adding suboperations to break down the Electrical System Assembly into more manageable steps, making the work within each operation more precise.
+As conditions changed, you needed a way to handle Engine Assembly when resources were shared rather than dedicated. An alternate sequence was introduced to represent that second path. Constraints were then applied so that this alternate path begins at the correct point in the process and reconnects before the next operation.
+The result is a process plan that can support different execution conditions while producing the same output, continuing to operation 0050, Lubricate Engine Components.
+In this exercise, you:
+- Added suboperations to increase process detail.
+- Created an alternate execution sequence.
+- Applied constraints to control sequence behavior.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[19] Summary
+------------------------------------------------------------
+A process plan needs to define more than what work is performed. It also needs to reflect how that work actually gets done.
+Suboperations help you add detail within each step by breaking operations into smaller, more manageable tasks. Sequences extend that structure by allowing the process to support multiple ways of completing the same work.
+Together, they let the process plan show detailed execution while still adapting to different manufacturing conditions. Constraints then ensure each path behaves correctly by controlling when operations begin and how the process reconnects to the main flow.
+Now your process plan supports multiple execution paths. With that structure in place, the focus turns to how material is allocated across those paths and how that allocation changes with the process structure.
+Knowledge check
+
+[20] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: You are tasked with improving the efficiency of a manufacturing process. The current process plan is strictly linear, and you notice that two components could be assembled at the same time without interfering with each other. You want to modify the plan to allow these operations to occur simultaneously and then merge back into the main workflow.
+
+Which process plan element should you introduce?
+   ( ) Parallel sequences
+   ( ) Linear operations
+   ( ) Alternate sequences
+   ( ) Suboperations
+Q2: What is the primary purpose of suboperations in a process plan?
+   ( ) To merge different process plans together
+   ( ) To replace the main process under certain conditions
+   ( ) To break an operation into smaller, detailed steps
+   ( ) To eliminate the need for resources
+
+A process plan needs to define more than what work is performed. It also needs to reflect how that work actually gets done.
+Suboperations help you add detail within each step by breaking operations into smaller, more manageable tasks. Sequences extend that structure by allowing the process to support multiple ways of completing the same work.
+Together, they let the process plan show detailed execution while still adapting to different manufacturing conditions. Constraints then ensure each path behaves correctly by controlling when operations begin and how the process reconnects to the main flow.
+Now your process plan supports multiple execution paths. With that structure in place, the focus turns to how material is allocated across those paths and how that allocation changes with the process structure.
+Knowledge check
+
+======================================================================
+MODULE: 4: Allocating across execution paths
+======================================================================
+
+
+[21] Objectives
+------------------------------------------------------------
+Apply allocation and evaluate how material is consumed across different execution structures.
+By the end of this section, you will be able to:
+- Analyze how process structure affects allocation behavior.
+- Evaluate allocation outcomes across different execution paths.
+
+[22] Understanding allocation across alternate execution paths
+------------------------------------------------------------
+The process plan now supports multiple execution paths, each representing a valid way to complete the same work under different conditions. At this point, material allocation becomes the next consideration.
+[Image]
+You will start by allocating a part to one operation, then apply that same allocation in different parts of the process and observe how the system responds.
+
+[23] Exercise 2: Allocation across multiple paths
+------------------------------------------------------------
+The process plan is structured correctly, but the material has not yet been assigned.
+Start by allocating a part to one operation. Then apply that same allocation in different parts of the process and observe how the system responds. To support the comparison, you will create a second Engine Assembly operation in the main process flow. Use this comparison to see how allocation behaves in the main flow and in an alternate path.
+Task 1: Create a comparison operation
+Design intent
+Operation 0045, Engine Assembly Shared Resources - INLINE is created solely to compare allocation behavior between different process paths. It is not part of the final process design.
+You will now work with 2-MN Lazer Mower PP from the Staged PP folder. This process plan represents the completed result of Exercise 1 and includes preallocated parts, allowing you to focus on the allocation concepts explored in the remaining tasks.
+[Image]
+
+1. Navigate to Zero-Turn Mower > Folders > Manufacturing > Staged PP.
+2. Go to the Information page of 2-MN Lazer Mower PP and select the Structure tab.
+3. Select the top node in the structure tree, 2-MN Lazer Mower PP
+4. Select the Uses tab.
+5. Right-click 0040, Engine Assembly dedicated resources in the Uses tab, and select Insert Operations After.
+6. In the Insert Operations After dialog, complete these fields:
+
+For No of operations, enter 1.
+For Type, select Operation.
+Select the Checkout Object? checkbox.
+7. Click OK.
+8. Right-click the new operation and select Rename Operation.
+9. In the Name field, type Engine Assembly shared resources – INLINE.
+10. Click OK.
+11. Click the Label Number field for the new operation and type 0045.
+12. Change the Label Number field for the last 3 operations to 0050, 0060, and 0070 to restore their original labeling sequence.
+13. Press Ctrl + R to refresh the screen.
+14. Select the Process Plan Flow tab and notice that the inline shared operation is on the main path.
+[Image]
+Process flow image of alternate sequence
+Task 2: Allocate parts to the primary operation
+[Image]
+1. Click the Visualization tab.
+2. In the Tree Picker group, click Open Related Object.
+3. In the Tree Picker toolbar, click the Display Part Allocation Status icon.
+4. Notice that most parts are already allocated to operations.
+5. Click in the Find in Structure field of the Tree Picker and type 2412-98.
+6. Notice that the structure tree expands and highlights part 2412-98, CLAMP.
+7. Select 2412-98, CLAMP, and drag it to operation 0040, Engine Assembly dedicated resources.
+8. Click the Display Part Allocation Status icon.
+9. Notice that the clamp is listed as 100% allocated.
+Task 3: Allocate parts to the inline operation
+1. Select 2412-98, CLAMP, and drag it to operation 0045, Engine Assembly shared resources – INLINE.
+2. Notice that the ATTENTION: Part Allocation Failed dialog appears.
+[Image]
+3. Notice that the part is not allocated.
+4. Click Close.
+Task 4: Allocate parts to the alternate path
+[Image]
+1. In the Tree Picker, select 2412-98, CLAMP again, and drag it to operation 0010, Engine Assembly shared resources - ALTERNATE under sequence 1, Engine Assembly (shared resources).
+2. Notice that no ATTENTION dialog appears.
+3. Notice that the clamp is allocated to the operation.
+4. In the Tree Picker, click the Display Part Allocation Status icon and notice that the Allocation Status for 2412-98, CLAMP, updates to 100%.
+5. In the right-most panel, click the Part Allocation tab.
+You may need to widen the pane to see the information.
+6. Click operation 0040, Engine Assembly dedicated resources in the process plan structure tree, and notice that 8 clamps are allocated to this operation.
+7. Click operation 0045, Engine Assembly shared resources – INLINE, and notice that no clamps are allocated to this operation.
+8. Click 0010, Engine Assembly shared resources - ALTERNATE under sequence 1, Engine Assembly (shared resources), and notice that 8 clamps are allocated to this operation.
+9. Click My Checkouts and click the first row.
+10. Press Shift, select the last row to select all checked-out objects, then click Check In.
+11. Click Apply to All and click Close.
+Understanding the difference
+Allocation behavior depends on how an operation is structured in the process plan.
+When the second Engine Assembly operation is placed directly in the main flow, the system blocks the allocation because the same part usage would be consumed more than once during execution. A parallel sequence behaves the same way, since both paths execute and their results are combined into a single output.
+An alternate sequence behaves differently. Only one path is executed during production, so the same part usage can be applied without conflict. In this case, the clamps are applied in either the dedicated resource path or the shared resource path, and each path produces a complete Engine Assembly that continues to operation 0050, Lubricate Engine Components.
+What changed in the process
+[Image]
+The process plan now supports material allocation across different execution structures.
+You applied the same part usage in multiple locations and saw that allocation was not always allowed. When the operation was placed directly in the main flow, the system blocked the allocation because the part would be consumed more than once.
+When the same operation was placed in an alternate path, the allocation was allowed. That reflects how alternate sequences behave, because only one execution path is used during production.
+The result is a clearer understanding of how structure affects allocation and why alternate paths represent variation in execution.
+In this exercise, you:
+- Compared allocation behavior across multiple process structures.
+- Evaluated allocation behavior in an alternate sequence.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[24] Summary
+------------------------------------------------------------
+A process plan may include more than one way to complete the same work, but allocation must always reflect how that work is executed.
+When multiple operations are part of the same execution path, or when work is performed in parallel, part usage is consumed once and cannot be applied again.
+Alternate sequences behave differently. Because only one path executes, the same part usage can apply across those paths without conflict.
+Understanding how execution structure affects allocation helps you apply material correctly in each scenario.
+Knowledge check
+
+[25] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: What is the main reason for using alternate sequences in a process plan?
+   ( ) To represent variation in execution
+   ( ) To reduce the number of operations
+   ( ) To increase the number of parts used
+   ( ) To combine multiple outputs
+Q2: Why does the system allow allocating the same part to operations in alternate paths?
+   ( ) Both paths are always executed together
+   ( ) Only one path is executed during production
+   ( ) Alternate paths use different parts
+   ( ) Allocation rules do not apply to alternate paths
+
+A process plan may include more than one way to complete the same work, but allocation must always reflect how that work is executed.
+When multiple operations are part of the same execution path, or when work is performed in parallel, part usage is consumed once and cannot be applied again.
+Alternate sequences behave differently. Because only one path executes, the same part usage can apply across those paths without conflict.
+Understanding how execution structure affects allocation helps you apply material correctly in each scenario.
+Knowledge check
+
+======================================================================
+MODULE: 5: Routing plans as execution decisions
+======================================================================
+
+
+[26] Objectives
+------------------------------------------------------------
+Create and compare routing plans to determine how to execute the same process in different manufacturing environments.
+By the end of this section, you will be able to:
+- Create routing plans for different manufacturing environments.
+- Compare routing plans to evaluate execution context.
+
+[27] Evaluating execution through routing plans
+------------------------------------------------------------
+The process plan now supports multiple execution paths, and allocation reflects how that work behaves during production. What still needs to be decided is how the same process will be carried out in a specific manufacturing environment. Because the Zero Turn Mower is built across plants with different resources and constraints, the process plan must be paired with an execution context. Routing plans provide that context by linking the same process plan to a specific plant so you can evaluate how the work will be carried out under different manufacturing conditions.
+[Image]
+
+[28] Exercise 3: Create and compare routing plans
+------------------------------------------------------------
+The process plan already supports multiple execution paths for Engine Assembly. The next step is to decide which path to use in a specific manufacturing environment. Routing plans provide that execution context by associating the same process plan with different plants. You will create two routing plans, compare them in the routing context, and evaluate how the same work can be carried out under different manufacturing conditions without changing the process itself.
+Before you create the routing plans, it helps to know where to create them in Windchill.
+Two ways to create a routing plan
+In Windchill MPMLink, you can create a routing plan in multiple places. Both methods produce the same type of object, but they differ in where the routing plan is created and what it stays most closely connected to.
+One method starts in the BOM Transformer. Use this approach when you are working directly with a process plan and want to evaluate how that work will be carried out in a specific plant environment. Because the routing plan is created from the process structure, it is useful for comparing execution scenarios during process planning.
+The other method starts with a part information page, then associates the routing plan with the process plan and the BOM. Use this approach when the product side manages routing plans and needs to keep them connected to part-related objects.
+In this exercise, you will create the routing plans from the BOM Transformer, so they stay aligned to the Zero Turn Mower process plan and can be compared in the execution context.
+Task 1: Create Routing Plan A (dedicated resources)
+You will now work with 3-MN Lazer Mower PP from the Staged PP folder. This process plan represents the completed result of Exercise 2, with Operation 0045, Engine Assembly Shared Resources - INLINE removed, and all remaining parts allocated to operations. This provides the starting point for the routing plan activities in this exercise.
+[Image]
+
+1. Type *lazer* in the global search field.
+2. Right-click MASTER NEXT LAZER in the Search Results table.
+3. Select Open in > Open in BOM Transformer.
+4. Select the Process Plan tab on the downstream side of the BOM Transformer.
+5. In the Process Plan table, select 3-MN Lazer Mower PP.
+6. Click Insert New Routing Plan from the toolbar.
+The system enables the Insert New Routing Plan action only if a process plan is associated with a part.
+7. In the New Routing Plan dialog, complete these fields:
+
+Number: 001
+Name: Routing Plan A – Dedicated Resources
+Location: /Zero-Turn Mower/Manufacturing/mBOM
+8. Click OK to create the routing plan.
+Task 2: Create Routing Plan B (shared resources)
+[Image]
+1. With 3-MN Lazer Mower PP still selected in the Process Plan table, click Insert New Routing Plan from the toolbar.
+2. In the New Routing Plan dialog, complete these fields:
+
+Number: 002
+Name: Routing Plan B – Shared Resources
+Location: /Zero-Turn Mower/Manufacturing/mBOM
+3. Click the Clear icon next to the Plant field.
+4. Click the Find icon by the Plant field.
+5. In the Find Plant dialog, type shared* in the Name field and click Search.
+6. Select Shared Plant 48 from the Search Results table and click OK.
+7. Click OK to create the routing plan.
+8. Confirm that two new routing plans appear in the Routing Plan table.
+Task 3: Open each routing plan in the execution context
+1. Right-click 3-MN Lazer Mower PP and select View Information.
+2. From the Structure tab, select the Select Routing icon and select 001, Routing Plan A - Dedicated Resources.
+3. Notice these details:
+- The routing plan name appears above the tabs.
+- The Routing Plan tab displays the associated plant.
+- The process structure remains the same.
+[Image]
+4. Click 001, Routing Plan A - Dedicated Resources, and select 002, Routing Plan B - Shared Resources.
+5. Notice these details:
+- The routing plan name appears above the tabs.
+- The Routing Plan tab displays the associated plant.
+- The process structure remains the same.
+[Image]
+Task 4: Compare the routing plans
+1. At first glance, the process appears the same in both routing plans. Look more closely at what changes and what stays the same.
+2. Based on your observations, what is the only difference between the two routing plans, and what does that difference represent?
+You can open the 4-MN Lazer Mower PP from the Staged PP folder to view the completed process plan. This process plan shows the final result after all three exercises and lets you review any challenging steps or compare your results with the expected outcome.
+When you compare the two routing plans, the process itself does not change because both routing plans reference the same process plan, so the structure and allocated parts remain the same. The only difference is the plant associated with each routing plan. This means the variation is in the execution environment, not in the work being performed. Opening the process plan in the routing context shows how the specific plant interprets the same process, allowing users to evaluate different execution scenarios without redefining the process.
+What the comparison revealed
+[Image]
+You created two routing plans from the same process plan and opened each one in the routing context. This lets you compare how the same process behaves in different plant environments without changing the process structure or allocated parts. Viewed together, the routing plans show that execution can vary by plant while the process itself remains the same. Through that comparison, you saw how routing plans support execution decisions under different manufacturing conditions.
+In this exercise, you:
+- Created routing plans for different manufacturing environments.
+- Compared execution contexts using routing plans.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[29] Summary
+------------------------------------------------------------
+Routing plans let you apply the same process plan in different plant environments without changing the underlying work. By creating and comparing two routing plans, you saw that the process structure stayed the same while the execution context changed. That distinction matters because, as teams reuse process plans across plants and products, they find that consistency becomes just as important as flexibility. That need for consistency is where standards begin to shape how process plans are built, reused, and governed.
+Knowledge check
+
+[30] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Which creation method is best when you want the routing plan to stay closely tied to the process plan during process planning?
+   ( ) Creating the routing plan from the product definition
+   ( ) Creating the routing plan from the plant layout
+   ( ) Creating the routing plan from the BOM Transformer
+   ( ) Creating the routing plan from the part information page
+
+Routing plans let you apply the same process plan in different plant environments without changing the underlying work. By creating and comparing two routing plans, you saw that the process structure stayed the same while the execution context changed. That distinction matters because, as teams reuse process plans across plants and products, they find that consistency becomes just as important as flexibility. That need for consistency is where standards begin to shape how process plans are built, reused, and governed.
+Knowledge check
+
+======================================================================
+MODULE: 6: Standards and governance awareness
+======================================================================
+
+
+[31] Objectives
+------------------------------------------------------------
+Understand how standards support reuse, consistency, and long-term maintainability across process plans.
+By the end of this section, you will be able to:
+- Differentiate between standard operations and standard procedures.
+- Explain the role of governance in maintaining reusable standards.
+
+[32] Supporting consistency through reuse and governance
+------------------------------------------------------------
+The process plan can now support multiple execution paths, and routing plans allow that work to be carried out across different manufacturing environments without redefining the process. As those execution options are reused across products, plants, and teams, the focus changes. Deciding how to carry out the work is no longer enough. Attention turns to how that work is defined, reused, and maintained so it remains consistent as it scales.
+
+[33] Standard operations and standard procedures
+------------------------------------------------------------
+[Image]
+Standards provide a structured way to capture and reuse proven operations and procedures so process plans remain consistent over time. As process plans are reused across different environments, this becomes critical to reduce variation, avoid rework, and keep execution aligned. While standard operations and standard procedures both support that goal, they are applied differently.
+A process plan is not always built by defining every step from scratch, because some parts of the work are reused after being defined, tested, or standardized elsewhere.
+A standard operation represents a single, commonly repeated work step. In the example above, elements such as surface preparation, fastening, or labeling are reused as individual actions within the process plan. Once inserted, they behave like any other operation, but they are not recreated each time.
+A standard procedure represents a predefined portion of a process made up of multiple steps. In the example above, a routine such as a safety check or inspection appears as a single element in the process plan but expands into several required steps beneath it. Instead of building each step individually, you reuse the entire approach as a unit.
+The difference becomes clear when you look at how each is applied. A standard operation is reused as an individual step. A standard procedure is reused as a structured portion of the process, bringing multiple steps with it. Together, they let you assemble the process plan from reusable pieces.
+
+[34] Task: Sort each example
+------------------------------------------------------------
+Read each description and decide whether it represents a reusable standard operation or a reusable standard procedure based on how it would be applied within a process plan. Drag each item into the correct category.
+Standard operation
+- Preparing the outer casing of a belt sander by removing residue and smoothing the surface before it moves to inspection or labeling.
+- Securing a motor housing to a frame using a calibrated torque wrench set to a specified value.
+Standard procedure
+- A defined method used when servicing industrial equipment that includes shutting off power, verifying isolation, and confirming safe conditions before maintenance begins.
+- A quality verification approach applied to assembled products that requires multiple checks, measurements, and documented approval before release.
+- Preparing a product for shipment by following a defined method that includes protective packaging, labeling requirements, and verification of contents before sealing.
+Did you notice the pattern?
+The descriptions that group several actions together tend to follow a defined method. These are applied as a unit and are treated as a single element in the process, even though they contain multiple steps.
+Other descriptions refer to a single action performed at one point in the process. Even when that action includes specific tools or parameters, it is still applied as a single step during process build.
+The difference is not about how detailed the description is. It is about whether the work is reused as a single action or as a defined sequence of actions that must be carried out together.
+Standard operation and Standard procedure
+If it behaves as a single step, it is a standard operation. If it involves multiple steps, it is a standard procedure.
+
+[35] Standards governance
+------------------------------------------------------------
+As you apply these reusable pieces across more process plans, their impact grows. What starts as a way to save time and maintain consistency can also introduce risk if those elements are not actively managed.
+At first, each standard exists as an isolated piece of work, but over time, it becomes a shared dependency. Because of this, standards must be treated differently from individually defined operations. They are not just reused—they are maintained. For example, the system reflects updates to a standard procedure wherever users apply it. This keeps execution aligned, but it also requires careful changes.
+Governance is what keeps that balance in place. It provides the structure needed to control how standards evolve so process plans remain reliable as they scale.
+Without that control, reuse introduces variation instead of reducing it. With it, teams can build on shared definitions while maintaining consistency across plants, products, and execution environments.
+Why does governance matter?
+Reusable standards let teams build process plans from consistent, repeatable elements instead of recreating them each time. As those elements are applied across multiple plans, their impact extends beyond a single process.
+Understanding the difference between standard operations and standard procedures clarifies how reuse is applied, while governance ensures reuse does not introduce unintended variation as those standards evolve over time.
+
+[36] Summary
+------------------------------------------------------------
+Standard operations and standard procedures allow you to build process plans from reusable elements instead of redefining the same work each time.
+As you apply those elements across different plans and environments, their impact extends beyond a single process. What begins as reuse becomes something that must be managed, because changes to shared elements can affect multiple plans at once.
+Governance ensures that reuse continues to support consistency rather than introduce variation. It allows teams to build on shared definitions while keeping execution aligned as process plans are adapted and scaled.
+With structure, execution decisions, and governance in place, the process plan becomes a foundation that can support how that work is extended, communicated, and applied in more advanced ways.
+
+======================================================================
+MODULE: 7: Expanding process planning capabilities
+======================================================================
+
+
+[37] Objectives
+------------------------------------------------------------
+Explore how routing plans, work instructions, and visual context extend process plans into execution
+By the end of this section, you will be able to:
+- Explain how routing plans support plant-level execution context.
+- Explain how work instructions and visual content support execution.
+
+[38] Extending process plans beyond execution
+------------------------------------------------------------
+The process plan now supports multiple execution paths, reflects how work is carried out across manufacturing environments, and remains consistent as users reuse it over time. At this point, it does more than define and control the work. It becomes a foundation for how that work is organized, understood, and communicated in greater detail.
+Now the process plan can support more than sequence and structure. It can also show how work moves through the plant and how that work is communicated at the point of use. These capabilities extend the value of the process plan without changing its core purpose.
+
+[39] Routing plans in plant layout
+------------------------------------------------------------
+A routing plan can do more than show alternate paths through a process. It can also show how the work is organized in the plant.
+That matters because manufacturing is not just about deciding what happens. It is also about deciding where it happens, how work enters the flow, and how work is distributed across the environment.
+In the plant layout below, notice the feeder lines, work centers, and zones. Even before you know the formal definitions, the visual already tells you something about how the process is structured. You may also notice that some blocks are green. In this view, green indicates that the process plan has resources or parts allocated to it.
+[Image]
+Activity: Read the plant layout
+Use the layout to infer how work is organized and how it moves through the plant. Start by studying the visual and answering the questions based on what you can determine from the layout's structure.
+- What does a block such as S2 appear to represent?
+- What do the smaller grouped blocks, such as Z1 through Z6, suggest?
+- What does the flow connecting the blocks show about how the process is carried out?
+- What would starting at an entry point such as FL3 suggest about how work enters the process?
+- How might that differ from a process that begins at FL2 instead?
+
+[40] Reading the layout in context
+------------------------------------------------------------
+The larger blocks represent work centers, which are the physical resources or locations where work is performed. These could be lines, work cells, workstations, or other manufacturing resources assigned to operations.
+The smaller grouped blocks represent zones within that work center. A zone helps divide work inside a larger manufacturing area so operations can be assigned more precisely.
+For example, a workstation that assembles multiple components simultaneously may be divided into zones so that different operations can occur in parallel within the same overall work center.
+Feeder lines show how material or subassemblies enter the main flow. The green blocks highlight where the process plan is already tied to specific resources or parts.
+Taken together, the routing plan starts to represent the manufacturing environment itself. It shows how execution is structured, how work can enter from different points, and how it is distributed across lines, work centers, and zones.
+Where this capability lives
+This level of detail is managed within the routing plan itself. Views such as the Routing Plan tab and the plant layout tools allow you to place operations within lines, work centers, and zones.
+This course does not cover how to build that layout, but these are the tools used when a process needs to reflect the plant's physical execution structure.
+
+[41] Work instructions with visual context
+------------------------------------------------------------
+[Image]
+Routing plans expand the process plan by showing how work is organized across the manufacturing environment. Work instructions extend it differently. They take that same structured process and present it in a form that helps the person doing the work understand what to do and what to use.
+In a previous course, the focus was on generating work instructions and locating key information. At this stage, the emphasis moves to how well that output supports execution, especially as the process becomes more complex.
+A basic work instruction can present the operation, sequence, and related process data. But in more complex situations, text and tables are not always enough. The process may involve multiple configurations or details that are easier to interpret visually.
+Representations and annotations add that missing context. They show what is being built, clarify what is changing, and reduce the interpretation required of the person doing the work.
+Activity: Read the work instruction in context
+Use the work instruction to interpret how to communicate the process for execution. Focus on what the visual adds that would be harder to understand from text alone.
+- What does the visual show about the different drivetrain options available for this operation?
+- How do the annotations help distinguish between those options?
+- Where in the work instruction can you confirm which parts are required for the selected configuration?
+- How does the visual reduce uncertainty about what should be installed or used?
+- What would be more difficult to understand if the visuals and annotations were not included?
+
+[42] Reading the work instruction in context
+------------------------------------------------------------
+This work instruction does more than list process information. It helps show how the process adapts to different execution conditions.
+The visual makes the configuration differences easier to recognize, while the annotations highlight the specific details that matter. The parts table confirms what is required, while the visual context makes that information easier to interpret and apply.
+This is especially useful when the work cannot be fully understood from text alone. A person doing the job may need to see where a component belongs, how one configuration differs from another, or what should be present at a particular stage of the operation. In those situations, representations and annotations make the output more usable by reducing guesswork.
+Where this capability lives
+The visual content shown in a work instruction comes from representations associated with operations in the process plan. You can view and manage these through tools such as the Visualization tab, Creo View, and related representation and annotation workflows.
+For example, an engineer can open an operation, view the parts and resources allocated to it, reposition or display them as needed, and save annotated views as additional representations. Those representations can then appear in the generated work instructions.
+
+[43] Summary
+------------------------------------------------------------
+At this point, the process plan is no longer just defining work. It is beginning to shape how that work is organized, understood, and carried out.
+Routing plans make it possible to see how work flows through a manufacturing environment, not just where it happens in sequence. This adds context that helps connect the process plan to the plant's physical execution structure.
+Work instructions extend that same process in another direction by turning structured process information into something that more directly supports execution. When visual representations and annotations are included, they reduce ambiguity by showing what is being built, what changes by configuration, and what the person doing the work needs to notice.
+Together, these capabilities make the process plan more practical. They help ensure that the work you defined is not just correct, but clear, usable, and easier to apply consistently on the shop floor.
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[44] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Apply Advanced Process Planning course!
+Process planning begins with defining the work that needs to be performed. From there, it expands to support how that work behaves, how it is executed, and how it is maintained over time.
+By structuring the process plan, introducing alternate execution paths, and observing how allocation behaves, you establish how a process can adapt to different scenarios. From there, routing plans make it possible to determine how that work is carried out in specific environments without redefining the process itself. Standards introduce a way to reuse that work while maintaining consistency, and governance ensures that reuse remains controlled as process plans are applied more broadly. Taken together, these capabilities turn the process plan into more than a static definition. It becomes a flexible, controlled, and scalable representation of how work is performed across manufacturing environments.
+You can apply the same approach in your own organization by separating the definition of the work from how the work is executed, allowing a single process plan to support changing manufacturing conditions while remaining consistent and reusable.
+Thank you for your dedication and hard work throughout this course. Your achievement in mastering these process planning skills will greatly enhance your contributions to manufacturing execution and efficiency in your organization.
+[Image]

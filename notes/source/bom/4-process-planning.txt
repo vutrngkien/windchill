@@ -1,0 +1,772 @@
+# Windchill: Process Planning (course 303)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Process Planning
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview Designed for Windchill users new to manufacturing process planning, this course focuses on model-based process definition in Windchill MPMLink. You will learn how process plans, operations, manufacturing resources, part allocation, and work instructions support shop floor execution. Through guided exercises, you will create a baseline process plan for the Master Next Lazer Mower that describes the structure of work, where it occurs, and how materials flow. This course emphasizes creating correct, execution-ready plans and developing confidence in system output. Intended audience Intended for manufacturing planners, process engineers, and Windchill users involved in manufacturing process definition and execution. Prerequisites Participants should have: - Windchill: Prepare for BOM Transformation | Course competencies - Analyze manufacturing product structures and identify the information required to transform product definition into executable manufacturing work. - Create and manage process plans that organize manufacturing activities into structured, executable operations. - Apply manufacturing resources, plant associations, and compatibility concepts to establish a valid manufacturing execution environment. - Allocate manufacturing BOM components to operations and validate material flow through occurrence-based allocation. - Evaluate process plan readiness and generate work instructions that accurately support shop floor execution. - Apply standardization and reuse strategies to improve consistency, maintainability, and scalability across manufacturing process plans.
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+
+[3] Course scenario
+------------------------------------------------------------
+[Image]
+TerraCut Industries completed the design of a new Zero Turn Lawn Mower. Engineering finalized the product structure, released the design, and delivered a manufacturing bill of materials that accurately represents what to build.
+At this point, the product exists on paper, but it is not yet buildable on the shop floor.
+As a manufacturing planner, your responsibility is to turn the product definition the design team provides into executable manufacturing work. This means defining the required components, how to perform the work, where it takes place, and which resources you need to carry it out reliably.
+As you complete the exercises, you will create a single, correct baseline process plan that defines how to build the riding lawn mower. You will establish the operations required for manufacturing, associate them with the appropriate execution context, allocate parts and resources, and generate work instructions that reflect these decisions.
+The emphasis throughout the course is on correctness and intent, not optimization or alternatives. The goal is to establish a clear and reliable manufacturing foundation that supports execution today and prepares you to address more advanced planning strategies in the future.
+If you need assistance as you work through the exercises, ask for help from the PTC Community.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+[4] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient.
+Please wait while Windchill starts. After about ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+
+======================================================================
+MODULE: 1: Foundations of process planning
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Explain how process planning bridges the gap between product definition and shop floor execution.
+- Identify information that is missing from a manufacturing BOM before production can begin.
+- Describe how manufacturing data moves from design through work instructions.
+- Distinguish between key manufacturing objects such as mBOMs, process plans, operations, resources, and work instructions.
+
+[6] Understanding the gap between design and execution
+------------------------------------------------------------
+[Image]
+Manufacturing process planning bridges the gap between product definition and shop floor execution. Although the lawn mower design is complete and a manufacturing bill of materials exists, the product is still just defined on paper. What is missing is the information that connects the design to how work actually happens on the shop floor.
+In this section, you will begin in the space between those two worlds. You will examine where product definition ends, identify why execution cannot begin yet, and understand the role process planning plays in carrying manufacturing intent across that gap. This foundation will guide every decision you make as you begin transforming your riding lawn mower design into executable manufacturing work instructions.
+
+[7] Exercise 1: Explore an existing product with manufacturing context
+------------------------------------------------------------
+You are reviewing the released lawn mower design. Engineering completed the product definition and delivered a manufacturing bill of materials that accurately describes what to build. But you are standing on one side of a gap. The product definition is complete, but shop floor execution has not started.
+Before creating any manufacturing planning data, your first responsibility is to understand where product definition ends and execution begins. This exercise will help you identify the information that exists today and what to add to bridge that gap.
+You will review the mower’s manufacturing structure and supporting context. Based on what you see, you will identify what types of information to include before manufacturing work can begin.
+Task 1: Sign in to Windchill
+1. Select Sign In and type the following credentials:
+Username: mjones
+Password: ptc
+When prompted to save your password, select Never.
+2. Click Sign In.
+Task 2: Open the end item in Windchill
+Design intent
+The end item you will be working with in this data set is the MASTER NEXT LAZER. It contains all of the assemblies required to construct the fully designed Zero Turn Mower.
+[Image]
+1. Click the Home icon.
+2. In the Windchill header, open the object type field and select the All Types checkbox to clear the list.
+3. Select the Part checkbox.
+4. In the global search field, type the keyword *lazer*.
+5. The Search Results table in the Navigator will open with a list of matching parts.
+6. Select the View information icon for the end item, LAZER_Z, MASTER NEXT LAZER.
+7. Select the Structure tab.
+8. In the Viewing section of the toolbar, select Display > Expand All Levels.
+9. Scrolling down in the structure tree, you can now see that this is a complex product.
+Task 3: Review the manufacturing BOM
+1. Open the Actions menu and select Open in > Open in BOM Transformer.
+2. With the BOM Transformer open, you can see the eBOM in the upstream view and the mBOM in the downstream view.
+3. Observe the Equivalent Status columns in each pane. Every item displays a green checkmark, showing that equivalent parts are present in the other BOM and referencing the latest iteration of the part.
+[Image]
+The mBOM, found in the downstream pane of the BOM Transformer, shows the product structure as planned for production, with components used or assembled during process operations.
+In this exercise, you:
+- Examined the manufacturing BOM
+- Identified gaps between product definition and execution
+- Reviewed manufacturing information in Windchill
+- Recognized the need for process planning data
+Helpful links
+- Ask the PTC Community for help.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[8] Think about what you did
+------------------------------------------------------------
+Examine the mBOM
+[Image]
+Ask yourself
+- Does the structure indicate the order in which work should be performed?
+- Does it indicate where each step takes place?
+- Are the resources required for each step defined?
+- Could a shop floor worker execute the required work using only this information?
+
+What did you notice?
+The manufacturing BOM defines what to build, but it does not define how to perform the work.
+- It does not define the order of work
+- It does not define execution steps
+- It does not define resources or plant context
+Without this information, the manufacturing process cannot proceed.
+
+What does that mean?
+Product definition alone is not sufficient for manufacturing execution.
+A process plan provides the structure needed to define how work happens, where it occurs, and what resources you need.
+
+[9] The evolution of data from design to execution
+------------------------------------------------------------
+[Image]
+Manufacturing data evolves from design into executable instructions
+As manufacturing planning progresses, data evolves through defined stages:
+1. CAD models define product geometry.
+2. Engineering BOMs organize design intent.
+3. Manufacturing BOMs reflect production structure.
+4. Process plans define execution steps.
+5. Work instructions provide usable shop-floor guidance.
+Work instructions are dynamic and are not fixed documents. They get created in real time. As a result, the system immediately reflects any upstream modifications on the shop floor.
+[Image]
+Process planning relies on coordinated product, process, and resource data
+The gap you identified exists because execution requires additional structured data and objects.
+Managing downstream manufacturing structures
+As manufacturing planning progresses, the manufacturing structure does not always match the engineering definition. In some cases, manufacturing requires managing a downstream component differently while still maintaining a relationship to its engineering counterpart.
+When this occurs, you can create a downstream branch from an upstream component. The downstream branch remains linked to the upstream item and retains its identity relationship, but it can be managed independently within the manufacturing structure. This allows manufacturing-specific changes without modifying the engineering definition.
+This capability supports situations where manufacturing planning must adapt product structures for production needs while preserving traceability between engineering and manufacturing data.
+Maintaining relationships between engineering and manufacturing data
+As manufacturing data evolves from design into execution, it is important to maintain traceability between upstream and downstream structures. An equivalence link represents this relationship and identifies components that represent the same item across engineering and manufacturing views.
+When creating downstream manufacturing structures, actions such as creating a downstream part or a downstream branch establish an equivalence relationship to the upstream component. This keeps engineering and manufacturing data connected while supporting manufacturing-specific planning and management activities.
+Equivalence links help preserve visibility between product definition and manufacturing execution, making it easier to understand how manufacturing structures relate to their engineering counterparts as the product evolves.
+Manufacturing objects:
+Process planning in MPMLink relies on several foundational objects:
+- Manufacturing BOM (mBOM)
+ The product structure planned for manufacturing rather than design.
+- Phantom manufacturing objects
+Parts or assemblies that organize the manufacturing structure that are not physically assembled and are not allocated to process plan operations.
+- Process plan
+ The sequence of operations required to produce the mBOM.
+- Operation
+ A single manufacturing step executed on the shop floor.
+- Manufacturing resources
+ The people, equipment, tools, and materials required to execute operations.
+- Work instructions
+ Dynamically generated outputs that present process plan information to shop floor workers.
+Each object has a distinct role, but none exists independently. Process planning is effective only when product, process, and resource data align.
+Effective process planning requires:
+- A clear distinction between product structure and process execution
+- An understanding of which objects are reusable and governed centrally
+- Awareness that work instructions depend entirely on upstream accuracy
+This foundation ensures that process plans and operations created in later modules are reliable, maintainable, and scalable.
+
+[10] Summary
+------------------------------------------------------------
+You explored the gap between product definition and manufacturing execution by reviewing the Master Next Lazer manufacturing BOM.
+You recognized that key information, including execution steps, locations, and required resources, must be defined before manufacturing can begin.
+This understanding establishes why process planning is required and prepares you to create a structured, executable manufacturing plan in the next module.
+Knowledge check
+
+[11] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: A manufacturing team receives a complete manufacturing BOM (mBOM) for the Master Next Lazer Mower. All parts required to build the product are present and correctly structured.
+Why can't manufacturing execution begin yet?
+   ( ) The manufacturing BOM does not define how the work is performed, where it occurs, or which resources are required.
+   ( ) The manufacturing BOM cannot be used until work instructions have been manually created for every operation.
+   ( ) The manufacturing BOM must always be replaced by a process plan before manufacturing data can be viewed.
+   ( ) The manufacturing BOM cannot be used until all manufacturing resources have been allocated to operations.
+
+You explored the gap between product definition and manufacturing execution by reviewing the Master Next Lazer manufacturing BOM.
+You recognized that key information, including execution steps, locations, and required resources, must be defined before manufacturing can begin.
+This understanding establishes why process planning is required and prepares you to create a structured, executable manufacturing plan in the next module.
+Knowledge check
+
+======================================================================
+MODULE: 2: Process plan structure and core operations
+======================================================================
+
+
+[12] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Create a process plan that supports manufacturing execution.
+- Explain the purpose of operations within a process plan.
+- Create the core manufacturing operations for a product.
+- Describe how operations provide the foundation for resource allocation, part allocation, and work instruction generation.
+
+[13] Building the manufacturing structure
+------------------------------------------------------------
+[Image: 47171068-6566-4b5e-b589-e4361416b9d3]
+With a clear understanding of what is missing, you now begin defining the structure that makes manufacturing execution possible. A process plan provides the framework for organizing work into discrete, executable steps.
+In this section, you will create a baseline process plan for the Master Next Lazer end item and define its core manufacturing operations. The emphasis is on clarity and correctness. You are establishing a single, correct structure that represents how the product is intended to be built, without introducing optimization, alternatives, or execution variability.
+
+[14] Two ways to create a process plan
+------------------------------------------------------------
+Before creating a process plan, it is important to understand that there are two valid ways to create one in Windchill MPMLink. Both approaches result in the same type of object and support the same downstream capabilities. The difference lies in when and how the process plan is associated with the manufacturing BOM.
+One method creates a process plan directly from the BOM Transformer. Teams commonly use this option when they need to define manufacturing execution for an existing manufacturing BOM. This method automatically links the process plan to the product structure.
+The other method creates a process plan separately, usually from a folder, and links it to a manufacturing BOM later. Teams often use this option to build more general or reusable manufacturing processes before connecting them to a specific product.
+In this course, you will use the BOM Transformer method. This ensures the process plan you create is directly aligned with the Master Next Lazer manufacturing BOM and allows you to focus on building correct, executable manufacturing structure without managing associations manually.
+[Image]
+The selected method depends on whether the objective is part-specific execution or a reusable process definition. Regardless of the method, the team uses the same core structure for the completed process plan and edits it in the Process Plan Browser.
+[Image]
+With that context in place, you can now define the baseline manufacturing plan for the Master Next Lazer Mower.
+
+[15] Exercise 2: Create the base process plan
+------------------------------------------------------------
+Design intent
+In production environments, process plans often include additional detail such as suboperations, templates, operation subtypes, and larger numbers of operations to support complex manufacturing scenarios.
+In this exercise, you will create a simplified four-operation process plan so you can focus on the core concepts of process planning and operation definition without introducing additional complexity. The same principles apply to larger and more detailed production process plans.
+You have identified the gap between product definition and shop floor execution. The next step is to create the structure that bridges that gap.
+You will create a draft process plan for the Master Next Lazer end item and define the core operations that describe how manufacturing work is performed. This structure becomes the foundation for resource allocation, part allocation, and work instruction generation, turning product definition into executable manufacturing work.
+Task 1: Create a process plan
+[Image]
+1. You should still be in the BOM Transformer.
+2. In the lower right pane, click the Process Plan tab, and then click Insert New.
+You may need to scroll horizontally to access the Process Plan tab.
+Multiple process plans are available in this training environment. Use the process plan identified in the exercise instructions. Additional process plans are provided for later exercises and reference purposes.
+3. In the New Process Plan dialog, ensure the following fields are as listed:
+- Category: Production
+- Name: DEV-MN Lazer Mower PP
+- View: Manufacturing
+- Location: /Zero-Turn Mower/Manufacturing/mBOM
+To change the location, click the folder icon next to the Select Folder radio button. The Set Location dialog will open. Browse to the desired folder and click OK.
+- Unit: each
+- Standard: No
+- Occurrence Allocation From Any Level: Yes
+- Publish Based on Part Tags: No
+4. Click OK.
+Defining an operation
+Before creating operations, it is important to understand what an operation means within a process plan.
+An operation defines a single, distinct manufacturing step completed on the shop floor. Each operation explains what work occurs, where it occurs, and what is needed to complete it. Operations provide the main connection between manufacturing intent and shop floor execution.
+Operations do not function as simple placeholders or containers. They serve as the key building blocks for allocating parts, assigning resources, setting the execution context, and producing work instructions. Since downstream execution depends on how operations are defined, clear and consistent definitions at this level remain essential.
+With a solid understanding of what an operation represents, the next step is to define the core manufacturing steps for the Master Next Lazer Mower.
+Task 2: Create main operations
+[Image]
+1. In the Process Plan tab, right-click the DEV-MN Lazer Mower PP and select View information.
+2. Select the Related tab and notice that the process plan is automatically related to the MASTER NEXT LAZER.
+3. Select the Structure tab.
+The Structure tab of a process plan is also referred to as the Process Plan Browser (PPB).
+4. Select the process plan in the tree structure.
+5. Select the Uses tab.
+You may need to scroll horizontally to access the Uses tab.
+6. Click the Insert Operations icon.
+7. In the Insert Operations dialog, in the No. of operations field, type 4.
+8. In the Type field, ensure Operation is selected.
+9. Click OK to insert the new operations into the table.
+10. Select the first operation listed in the Uses tab.
+11. Press Shift and select the last operation to select all operations in the table.
+12. Select the Rename Operations icon from the toolbar.
+13. In the Rename Operations dialog, type the following names:
+- Electrical Systems Assembly
+- Chassis and Seat Assembly
+- Engine Assembly
+- Lubricate Engine Components
+14. Click OK
+15. Check in the process plan.
+What changed in the process
+[Image]
+By completing this exercise, you created the baseline structure of a process plan for the Master Next Lazer Mower by defining its core manufacturing operations.
+You established how manufacturing work is organized into executable steps and learned how operations serve as the foundation for all downstream planning activities. These operations now define what work will be performed during manufacturing.
+In this exercise, you:
+- Created a process plan
+- Defined core manufacturing operations
+- Linked a process plan to a manufacturing BOM
+- Established the foundation for manufacturing execution
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[16] The operation
+------------------------------------------------------------
+Rules and principles of the operation
+Operations are the core elements of a process plan. Each operation represents one manufacturing step to execute on the shop floor.
+An operation exists to clearly define:
+- What work is performed
+- Where the work is performed
+- What parts and resources are required to perform that work
+The design of operations is subject to several fundamental principles:
+- A process plan must incorporate each operation.
+- An operation is allocated to a single work center.
+- Every operation references one specific manufacturing capability.
+- Execution numbers sequence operations and establish their order.
+- Operations can link to multiple resources, documents, parts, and illustrations.
+These rules help ensure that you always perform operations as single units and can track and reuse them in different process plans.
+What belongs in an operation
+The rules define how operations behave. Now you will look at the information operations contain.
+[Image]
+A fully defined operation provides all necessary information to carry out a specific step in the manufacturing process. This information includes:
+- A clear written description of the task performed
+- Time and cost attributes for planning and analysis
+- Designated manufacturing BOM parts used or assembled during the step
+- Assigned manufacturing resources, such as work centers, tools, process materials, and required skills
+- A referenced manufacturing capability that documents a proven method
+- Supporting documents and visual illustrations used by shop floor personnel
+Operations also serve as the basis for creating work instructions. Because work instructions are dynamically generated in MPMLink, updates to operations are immediately reflected in shop floor instructions.
+Suboperations at a high level
+Suboperations let you divide an operation into smaller, manageable steps while keeping everything under one main operation.
+At a high level:
+- Suboperations inherit context from the parent operation.
+- Suboperations add clarity without changing overall process flow.
+- Nested levels of suboperations are supported, but approach deeper nesting carefully and intentionally.
+When planning processes, it's wise to first define clear top-level operations to avoid extra complexity. Add suboperations after you better understand the execution details. In more advanced courses, you'll explore suboperations in greater depth.
+
+[17] Summary
+------------------------------------------------------------
+A structured manufacturing plan now exists for the Master Next Lazer Mower. The process plan organizes manufacturing work into defined operations that establish how production will be executed.
+This structure provides the foundation for assigning resources, allocating materials, and generating work instructions, supporting a consistent and executable manufacturing process.
+Knowledge check
+
+[18] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Which information is defined by an operation?
+   ( ) Work performed, location, required parts and resources
+   ( ) Product price, supplier, delivery date
+   ( ) Customer feedback, warranty terms, return policy
+   ( ) Employee schedule, lunch breaks, overtime hours
+
+A structured manufacturing plan now exists for the Master Next Lazer Mower. The process plan organizes manufacturing work into defined operations that establish how production will be executed.
+This structure provides the foundation for assigning resources, allocating materials, and generating work instructions, supporting a consistent and executable manufacturing process.
+Knowledge check
+
+======================================================================
+MODULE: 3: Manufacturing resources and compatibility
+======================================================================
+
+
+[19] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Associate a process plan with a plant to establish a manufacturing context.
+- Allocate manufacturing resources to operations.
+- Explain how manufacturing resources support manufacturing execution.
+- Explain how compatibility rules affect resource allocation decisions.
+
+[20] Connecting the process plan to execution
+------------------------------------------------------------
+[Image: a69cc05e-e0f8-4de7-949b-6d7820ff408f]
+Defining manufacturing work establishes the structure needed to cross the gap between design and execution, but work cannot proceed without an execution environment.
+You will now strengthen the process plan by assigning plants and allocating manufacturing resources. These decisions place the process plan firmly in a real shop floor context, making operations executable.
+
+[21] Manufacturing resources
+------------------------------------------------------------
+Operations define the work that must happen, but manufacturing resources determine whether and where that work happens. Resources provide the execution context needed to carry out each operation on the shop floor. Without resource context, operations represent intent only.
+In MPMLink, manufacturing resources are modeled as object types that represent facilities, work locations, equipment, consumables, and required competencies. These resources are shared and reused across process plans, supporting consistency while reflecting real manufacturing constraints. | [Image]
+Once your process plan defines the core operations, the next step is to connect that plan to a real manufacturing context so you can execute it.
+
+[22] Exercise 3: Associate a plant to the process plan
+------------------------------------------------------------
+Your process plan now defines the work to perform, but it still cannot run on the shop floor. To make execution possible, you must define where the work takes place and which resources perform it.
+You will connect your process plan to a real manufacturing environment by associating a plant and allocating resources to an operation.
+Task 1: Associate the plant to the process plan
+[Image]
+1. Browse to Zero-Turn Mower > Folders > Manufacturing > mBOM.
+2. Go to the Information page of the DEV - MN Lazer Mower PP and select the Structure tab.
+3. In the Tree Picker group, click the Open Tree Picker icon.
+The Tree Picker Search lets you find objects, such as Plants and Windchill parts, that you want to associate with the process plan. Its interface shows child structures and supports drag-and-drop actions. For instance, if you locate a plant using Tree Picker Search, all its child resources will appear, and you can drag them into the relevant operations.
+4. Select the Object Search tab on the right side of the Tree Picker to open the Search pane.
+5. Type green in the Name field and click Search.
+6. Select Green Plant 47 and click Load.
+7. Click Green Plant 47 in the Tree Picker and drag it to DEV-MN Lazer Mower PP in the structure pane.
+8. A status message above the Uses tab indicates that you associated the Plant successfully.
+Task 2: Allocate resources to an operation
+[Image]
+[Image]
+1. Expand the Zero Turn Mower Assembly Line resource group under Green Plant 47 in the Tree Picker.
+2. Click ZT Mower Work Center and drag it to operation 0020, Chassis and Seat Assembly, under the process plan.
+3. In the Confirm dialog, click No.
+You can set default time and cost attribute values on the work center, and they will carry over to the operation's time and cost attributes when you associate the operation. In this case, you have not set these values on the work center.
+4. Click the Drill tool and drag it to operation 0020, Chassis and Seat Assembly, under the process plan.
+5. Expand the Process Materials resource group.
+6. Click the Lubricating Oil process material, and drag it to operation 0040, Lubricate Engine Components.
+7. Click My Checkouts and click the first row.
+8. Press Shift and select the last row to select all checked-out objects, and click Check In.
+9. Click Apply to All and click Close.
+10. Observe that the resources are associated with the correct operations.
+11. Minimize the Tree Picker pane.
+What changed
+[Image]
+You extended your process plan into a real manufacturing context by associating a plant and allocating resources to operations.
+Manufacturing resources define the capabilities and constraints of the execution environment. While the manufacturing BOM defines what must be built, resources define:
+- Where work can occur.
+- Which operations are valid in a given plant.
+- What supports execution safely and consistently.
+Without resources, a process plan cannot represent real workspace execution or produce accurate work instructions.
+By completing this exercise you established where work is performed and what supports execution, transforming operations from defined tasks into executable manufacturing steps.
+In this exercise, you:
+- Associated a plant with a process plan
+- Allocated resources to operations
+- Applied manufacturing context to execution steps
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[23] Exercise 4: Compatibility links and allocation behavior
+------------------------------------------------------------
+At a foundational level, three compatibility behaviors are essential to understand: - Acceptable – the resource can be used together with the operation. - Mandatory – the resource must be used and is automatically added when the primary resource is allocated. - Forbidden – the resource cannot be used together, and allocation is blocked. In the image on the right, a plant is shown with two resource groups. Work Station 2 has a Forbidden compatibility link to a Drilling Capability. Operation 0020 has a Drilling Capability. When an attempt to associate Workstation 2 with Operation 0020 is made, the system issues a warning. | [Image: 54421847-25e1-4636-9872-9af10ed42938]
+Compatibility links prevent invalid resource combinations.
+When resources are allocated, MPMLink evaluates compatibility rules to do one of the following:
+- Allow the allocation
+- Automatically include required resources
+- Prevent invalid combinations
+The following task shows you how to check a resource's compatibility.
+Task 1: Observe compatibility behavior
+[Image]
+1. Open the Browse tab of the Navigator.
+2. Select Recent Libraries.
+3. Expand Manufacturing Resources.
+If you don't see the Manufacturing Resources library listed, click View All. Select it from the Libraries table.
+4. Select Folders > Work Centers.
+5. Click the View information icon for the ZT Mower Work Center.
+6. Select the Structure tab and select the Compatibility tab.
+7. Click the Add Compatibility icon.
+8. In the Add Compatibility dialog, clear the All Applicable Types checkbox and select the Process Material checkbox.
+9. In the Name field, type Lubricating Oil and click Search.
+10. Click OK.
+11. Observe that the Compatibility Type field says Acceptable.
+12. Click OK.
+13. Click My Checkouts and click the first row.
+14. Press Shift and select the last row to select all checked-out objects, and click Check In.
+15. Click Apply to All and click Close.
+You just observed how compatibility rules govern resource usage to prevent invalid or unsafe combinations.
+In this exercise you:
+- Evaluated resource compatibility rules
+Helpful links
+- Ask the PTC Community for help.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[24] Summary
+------------------------------------------------------------
+Your process plan now includes the manufacturing context required for execution. By associating a plant and assigning resources, you connect each operation to the environment, equipment, and materials needed to perform the work.
+This alignment helps ensure manufacturing activities are executed correctly and that resource constraints are considered during planning. Next, you will complete execution readiness by defining when parts are available for use through part allocation.
+Knowledge check
+
+[25] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Manufacturing Resources and Compatibility refers to the alignment between available resources and the requirements of the manufacturing process. Which of the following best describes this concept?
+   ( ) The ability of a manufacturing system to utilize its resources efficiently to meet production goals.
+   ( ) The process of designing new products for the market.
+   ( ) The marketing strategy used to promote manufactured goods.
+
+Your process plan now includes the manufacturing context required for execution. By associating a plant and assigning resources, you connect each operation to the environment, equipment, and materials needed to perform the work.
+This alignment helps ensure manufacturing activities are executed correctly and that resource constraints are considered during planning. Next, you will complete execution readiness by defining when parts are available for use through part allocation.
+Knowledge check
+
+======================================================================
+MODULE: 4: Part allocation and occurrence management
+======================================================================
+
+
+[26] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Verify occurrence records before allocating parts to operations.
+- Allocate manufacturing BOM components to the operations that use them.
+- Manage part allocations that span multiple operations.
+- Explain how part allocation supports manufacturing execution and traceability.
+
+[27] Defining material flow through the process
+------------------------------------------------------------
+[Image]
+Operations determine the tasks, but execution remains incomplete until you know when to use parts during each step of the process.
+You will assign mBOM parts to operations and confirm that allocation is complete. These steps make the process plan executable, traceable, and aligned to real manufacturing flow.
+
+[28] Exercise 5: Allocate parts to process plan
+------------------------------------------------------------
+Your process plan now defines what work happens, where it occurs, and what resources support execution. To complete the plan, you must now define when each operation uses parts.
+Part allocation relies on occurrences, which identify specific component usages within the manufacturing structure. In this data set, occurrence records already exist, allowing you to focus on assigning parts to the appropriate operations and verifying that the process plan is ready for execution.
+Task 1: Verify occurrence records
+[Image]
+1. Open the Browse tab in the Navigator, and then click Recent Products.
+2. Expand Zero-Turn Mower > Folders > Manufacturing.
+3. Click the View information icon for the MASTER NEXT LAZER.
+4. Select the Structure tab and then select the Occurrences tab.
+5. Select SS HYDRAULIC, and SS ELECTRICAL in the structure tree and confirm that occurrence records exist.
+Task 2: Allocate part assemblies to operations
+1. Click the Manufacturing link in the breadcrumb trail and select the mBOM folder.
+2. Click the View information icon for the DEV-MN Lazer Mower PP.
+If your process plan differs from the expected results, open B-MN Lazer Mower - Base Assembly PP from the Staged PP folder and continue with the exercise. This process plan is accurate up to this exercise.
+3. Select the Structure tab.
+4. In the Tree Picker group, click Open Related Object.
+You may need to maximize the Tree Picker pane.
+5. In the Tree Picker toolbar, click the Display Part Allocation Status icon.
+[Image]
+In the screenshot, you'll notice that the Manufacturing view shows the Z Lawn Mower end item and links it to the process plan. You can also see the allocation status of each component. At the bottom left, there's a visualization of the Zero-Turn Mower, which may take a few moments to load.
+You may need to adjust the widths of the Tree Picker to see the Allocation Status column.
+6. In the right pane, select the Visualization tab.
+The Visualization tab starts blank. When you allocate parts, they shift from the Zero-Turn Mower view in the Tree Picker to this area.
+7. In the Tree Picker, select SS MOTION CONTROLS, press and hold Ctrl, then select SS ELECTRICAL and drag the assemblies to the process plan under operation 0010, Electrical Systems Assembly.
+When dragging a part, a red circle icon displays the number of selected items. Hover over a valid operation until the icon changes to a green check mark, then release the part to allocate it. Once allocated, the part becomes transparent in the Tree Picker.
+8. Select the BELT,V-5V X 198, press and hold Ctrl, and then select:
+- SS MOWERDECK
+- SS MAINFRAME
+- SS HYDRAULIC
+- SS PARKBRAKE
+- SS SEAT
+- SS DECKLIFT
+9. Drag the selected assemblies to the process plan under operation 0020, Chassis and Seat Assembly.
+In this exercise, you:
+- Verified occurrence records
+- Allocated assemblies to operations
+- Assigned parts to the correct manufacturing steps
+- Confirmed allocation readiness for execution
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[29] Exercise 6: Allocate parts across multiple operations
+------------------------------------------------------------
+In some manufacturing scenarios, parts can serve multiple operations. The following task demonstrates how to handle this situation.
+The engine uses four identical screws. Allocate two screws to the Engine Assembly operation and two to the Lubricate Engine operation. Use the Split Usage Link action to create two sets of occurrences for these screws. Assign each set to the corresponding operation.
+Task 1: Allocate parts across multiple operations
+[Image]
+1. In the Tree Picker, expand the SS ENGINE KOH 18-30HP assembly.
+2. Select 32144-102, SCREW-HWH part, and then click the Split Usage Link icon.
+3. In the Split Usage Link dialog, type 2 in the Quantity on new usage field.
+4. Click OK.
+The Quantity on new usage field determines how many times a part appears, while the Existing quantity on selected usage field shows that, in this case, one usage receives four occurrences. If you don't split the usage link, all four occurrences must go to one operation. To split, set Quantity on the new usage to 2. Now you have two usages, each with a quantity of two, allowing you to allocate two parts to one operation and two parts to another.
+5. The 32144-102, SCREW-HWH part now appears twice in the Tree Picker.
+6. Click on one Instance of the 32144-102, SCREW-HWH part, press and hold Ctrl, select OIL_PIP_ASSY, and then drag both to operation 0040, Lubricate Engine Components.
+7. Press Shift and select 104-8301, NUT-FLANGE, and then select the last part in the SS ENGINE KOH 18-20 HP assembly.
+8. You have now selected all of the parts in the SS ENGINE KOH 18-30 HP assembly.
+9. Press and hold Ctrl and click on 32144-102, SCREW-HWH part, and OIL_PIP_ASSY to unselect them.
+10. Drag the selected objects to operation 0030, Engine Assembly.
+11. Click My Checkouts and click the first row.
+12. Press Shift and select the last row to select all checked-out objects, and click Check In.
+13. Click Apply to All and click Close.
+14. The Allocated Status column shows clocks for each object, meaning the status is outdated.
+15. Click the Display Part Allocation Status icon in the Tree Picker toolbar to refresh the allocation status.
+16. The allocated parts now show 100% in the Allocation Status column.
+17. Minimize the Tree Picker.
+What this confirms
+[Image]
+You mapped the flow of materials throughout the process plan by assigning parts to each operation and checking that all assignments were complete.
+You determined the timing for specific parts during manufacturing execution and ensured that each allocation matched the relevant occurrences. This ensures every operation accurately represents both the tasks performed and the required parts.
+This used BOM-allocated parts, meaning the manufacturing bill of materials designated components for the operations that would use or assemble them.
+In this exercise, you:
+- Split occurrences for shared components
+- Allocated parts across multiple operations
+- Managed part usage throughout the process plan
+- Validated part allocation status
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[30] Part allocation and occurrences
+------------------------------------------------------------
+Why part allocation exists
+Part allocation makes manufacturing intent clear in a process plan.
+The mBOM defines what to build, but it does not define how to use those parts during execution. Part allocation connects the product structure to the manufacturing process by assigning each part to the operation that uses, assembles, or references it.
+When a part is allocated to an operation, you are defining:
+- When the manufacturing process uses that part
+- Which operation is responsible for that work
+- How that part flows through the execution
+Allocation is a deliberate decision that ensures the process plan accurately represents how to build the product. Without allocation, a process plan cannot reliably support execution or downstream outputs such as work instructions.
+[Image]
+Part allocation links product structure to operations and defines how parts move through execution
+BOM-allocated versus operated‑on parts
+MPMLink supports two allocation intents:
+- BOM-allocated parts: Parts consumed or assembled during the operation and listed in the manufacturing BOM
+- Operated-on parts: Parts that an operation references but does not assemble at that step or later.
+This distinction lets operations reference parts without implying final assembly. Knowing the difference avoids errors in allocation and execution.
+
+[31] Summary
+------------------------------------------------------------
+Part allocation has connected the manufacturing BOM to the process plan by defining when to use components during execution. Because occurrences support allocations and link them to specific operations, you can now see and trace material flow throughout the manufacturing process.
+The process plan now defines the work, where it occurs, what resources support it, and which parts it requires at each step. This provides a complete, execution-ready manufacturing definition that you can translate into work instructions.
+Knowledge check
+
+[32] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: What must you ensure for all required components before allocating parts in the mBOM?
+   ( ) All parts are visualized in the right pane
+   ( ) All operations are completed
+   ( ) All resources are assigned
+   ( ) Occurrences exist for all required components
+Q2: The process plan becomes executable and traceable when you assign mBOM parts to ___ and confirm allocation.
+   ( ) 
+   ( ) 
+
+Part allocation has connected the manufacturing BOM to the process plan by defining when to use components during execution. Because occurrences support allocations and link them to specific operations, you can now see and trace material flow throughout the manufacturing process.
+The process plan now defines the work, where it occurs, what resources support it, and which parts it requires at each step. This provides a complete, execution-ready manufacturing definition that you can translate into work instructions.
+Knowledge check
+
+======================================================================
+MODULE: 5: Work instructions for shop floor execution
+======================================================================
+
+
+[33] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Generate work instructions from a process plan.
+- Locate key process, resource, and part information in work instructions.
+- Explain how work instructions communicate execution requirements to shop floor workers.
+- Describe how changes to a process plan affect generated work instructions.
+
+[34] From planning to execution
+------------------------------------------------------------
+[Image]
+Work instructions are the handoff from planning to execution
+A baseline plan now exists. Operations define the work, resources establish execution context, and part allocation defines how material flows through execution. From there, you can view the execution-facing output that brings these decisions to the shop floor: Work instructions.
+MPMLink generates HTML pages for work instructions that combine process plan information, such as operations, allocations, and timing, along with related documents and annotations. Because the process plan generates the output, you will see the changes when the system creates a new work instruction immediately after the process plan changes.
+The system does not store work instructions as separate artifacts. The system generates them in real time as HTML pages from the process plan and its related information. This ensures that shop floor personnel see the most current execution guidance available at the time of generation.
+
+[35] Exercise 7: Generate and interpret work instructions
+------------------------------------------------------------
+The process plan is complete and ready for execution. Before work reaches the shop floor, verify that work instructions accurately communicate planning decisions.
+You will generate work instructions for an operation and examine how the system presents operations, resources, and allocated parts as execution-ready guidance for manufacturing personnel.
+Task 1: Generate work instructions for operation 0020
+[Image]
+1. If necessary, open the DEV MN Lazer Mower PP Information page.
+If your process plan differs from expectations, open C-MN Lazer Mower - PP in the Staged PP folder, and continue with the exercise.
+2. Right-click operation 0020, Chassis and Seat Assembly.
+3. Select Work Instructions > Generate Work Instructions. A new tab will open, and the Display Work Instruction Wizard page will appear.
+If instructions do not appear, check the address bar for a pop-up blocker indicator. Click the indicator, select the “Always allow pop-ups and redirects” radio button, and click Done. Repeat steps 1 and 2.
+[Image]
+Task 2: Locate key information in the output
+1. Scroll through the page and identify the following objects in the output:
+- Operation identification and context
+- Allocated parts
+- Allocated resources
+- Status
+- Last modified date
+2. Click the SS SEAT link.
+3. Selecting the link opens the assembly Information page in a new browser tab.
+4. Select the Display Work Instruction Wizard browser tab.
+5. Close all tabs except the Process Plan tab at the far left.
+Reading work instructions
+Header: This header appears at the top of each work instruction page. It provides information about the process plan and describes the operation.
+Use the labeled callouts to locate each area.
+[Image]
+1. Process plan Information page – Link to the Information page of the process plan. You can edit the process plan from the Information page.
+2. Process plan identification – Information about the process plan.
+3. Individual operation identification – Information given at the top of each operation.
+4. Filter properties – Link to the Current Filter dialog.
+Main body: The main body of each work instruction page contains detailed information about the parts, resources, and workstations. Direct links are available for the information pages of each object mentioned.
+[Image]
+1. Operation attributes – Basic information about the current operation.
+2. Associated objects – All parts, resources, and documents associated with this operation will be listed here. You may access the Information page of any associated object by clicking the link or the View Information icon.
+3. Annotation – You must create the annotation before you generate the work instructions. You can edit the annotation in Creo View by clicking on the annotation itself. Annotation is not covered in this course.
+4. Work center – Indicates on which workstation this operation will take place.
+5. Long description – You can be as detailed as you want here to describe your annotation or the actions the worker should take.
+6. Timing information – Timing information is found by testing the process plan and timing operations. Standard operations and procedures will have the timing already populated. Timing is outside the scope of this course.
+What this confirms
+By completing this exercise, you generated work instructions from your process plan and assessed how to communicate manufacturing information for shop floor execution.
+You confirmed that the output accurately reflects operations, allocated parts, and manufacturing resources and that the work instructions represent the current state of the process plan.
+This demonstrates that the system generates work instructions dynamically from the process plan and its associated data.
+In this exercise, you:
+- Generated work instructions
+- Located key execution information in the output
+- Reviewed allocated parts and resources
+- Verified that planning data appeared in work instructions
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[36] Generation scope and high-level filters
+------------------------------------------------------------
+You can generate work instructions for a single operation or for an entire process plan. The selected scope determines how much information to include, but the process plan and its related data provide all content.
+Navigation criteria such as preferences and filters influence output. Awareness of filtering is sufficient for this course; detailed configuration is out of scope.
+
+[37] Summary
+------------------------------------------------------------
+Work instructions confirm that the process plan produces execution-ready guidance based on operations, allocations, and resources. The output reflects the process plan's current state and provides a reliable view of shop floor execution information.
+With execution confirmed, the next step is to consider how reuse can extend this work over time.
+Knowledge check
+
+[38] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: How are changes in the process plan reflected in work instructions?
+   ( ) They are not reflected until the next version.
+   ( ) They are updated monthly.
+   ( ) They appear immediately when you generate new work instructions.
+   ( ) They require manual updates to documents.
+
+Work instructions confirm that the process plan produces execution-ready guidance based on operations, allocations, and resources. The output reflects the process plan's current state and provides a reliable view of shop floor execution information.
+With execution confirmed, the next step is to consider how reuse can extend this work over time.
+Knowledge check
+
+======================================================================
+MODULE: 6: Reuse strategy with standard operations
+======================================================================
+
+
+[39] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Differentiate between standard operations and standard procedures.
+- Identify situations where manufacturing steps can be reused across process plans.
+- Evaluate which activities should remain plan-specific and which should be standardized.
+- Explain how reuse strategies improve consistency and maintainability in manufacturing planning.
+
+[40] Extending process plans through reuse
+------------------------------------------------------------
+[Image]
+A complete baseline process plan now exists, and the system can reliably generate execution output. What matters is not building the product once, but applying that knowledge consistently across future process plans without adding unnecessary complexity. Reuse extends proven standard operations across multiple process plans, enabling greater consistency and efficiency. But because updates to a reused operation can affect every process plan that references it, apply reuse with caution.
+
+[41] Standard operations versus standard procedures
+------------------------------------------------------------
+A standard operation represents a frequently performed work step that you can reuse across process plans. It supports consistency and reduces duplication when the work is stable and repeatable.
+A standard procedure is a standalone process plan in which you set the Standard attribute to True. It outlines a preferred method for undertaking a task, and other process plans can reference it.
+Both concepts support process standardization by capturing manufacturing knowledge that you can apply across multiple process plans. But despite this similarity, they have distinct roles. A standard operation refers to a commonly performed task but lacks the verified safety criteria demanded of a standard procedure. Standard operation: An individual, often repeated, work step aimed at improving efficiency. Standard procedure: A validated process plan consisting of multiple operations that guarantees safety and regulatory compliance. | [Image]
+Choosing between these approaches depends on whether the goal is repeatable execution of a single step or reuse of a validated multi-step process.
+Evaluating opportunities for reuse
+Reuse is most effective when the work step is stable, repeatable, and consistent across products or variants. These operations benefit from central definition and reuse.
+When an operation varies significantly by product or execution context, avoid reuse. Forcing reuse in these cases can reduce clarity and increase maintenance effort.
+
+[42] Activity: Reuse reflection
+------------------------------------------------------------
+A baseline plan supports execution today, but reuse decisions influence maintainability over time. The goal here is judgment: Recognize which operations are strong candidates for reuse and which should remain plan-specific.
+[Image]
+The process plan now includes several new functions. Focus on the functions shown in green and determine which represent validated processes that should be reused as standard procedures rather than repeatable work steps.
+Knowledge Check
+
+[43] Knowledge Check  (QUIZ)
+------------------------------------------------------------
+Q1 [multi-select]: Review the amended process plan. Which of these functions falls under the category of a standard procedure?
+Select all that apply.
+   ( ) Regulated Safety Precautions
+   ( ) Electrical System Assembly
+   ( ) Chassis and Seat Assembly
+   ( ) Engine Assembly
+   ( ) Lubricate Engine Parts
+   ( ) Clean Product
+   ( ) Quality Control Inspection
+Q2: Why is “Clean Product” considered a standard operation instead of a standard procedure? ___
+___
+Q3: 
+   ( ) It is a repeatable work step that can be reused across multiple process plans and must follow procedure-level governance.
+   ( ) It is a repeatable work step that can be reused across multiple process plans and does not require procedure-level governance.
+   ( ) It is a unique work step that must be created separately for each process plan and does not require procedure-level governance.
+   ( ) It is a unique work step that must be created separately for each process plan and must follow procedure-level governance.
+
+A baseline plan supports execution today, but reuse decisions influence maintainability over time. The goal here is judgment: Recognize which operations are strong candidates for reuse and which should remain plan-specific.
+[Image]
+The process plan now includes several new functions. Focus on the functions shown in green and determine which represent validated processes that should be reused as standard procedures rather than repeatable work steps.
+Knowledge Check
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[44] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Process Planning course!
+You created a complete baseline process plan for the Master Next Lazer Mower by defining operations, assigning resources, allocating parts, and generating work instructions.
+Together, these planning activities establish a clear relationship between product definition, process execution, and manufacturing resources. Effective process planning is not just about documenting work. It creates a reliable framework that connects design intent to shop floor execution.
+You can apply this same approach when planning any manufactured product. By defining how to perform the work, where to perform it, what resources the team requires, and when the team uses materials, you can build process plans that support consistent execution, traceability, and long-term maintainability across your organization.
+Thank you for your dedication and hard work throughout this course. Your achievement in mastering these process planning skills will greatly enhance your contributions to manufacturing execution and efficiency in your organization.
+[Image]

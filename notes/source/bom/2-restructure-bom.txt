@@ -1,0 +1,825 @@
+# Windchill: Restructure the Bill of Materials (course 124)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Restructure the Bill of Materials
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview Analyze candidate assemblies and specific part relationships in an eBOM. Then, restructure the assemblies to create multiple mBOMs. Learn how to optimize BOM conformity throughout the process by maintaining, comparing, and updating the BOM before releasing it to production systems. Intended audience Manufacturing engineer. | Course prerequisites Participants should have: - Windchill: Prepare for BOM Transformation Course competencies - Analyze the eBOM - Restructure the mBOM - Maintain and conform the mBOM
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+
+[3] Course scenario
+------------------------------------------------------------
+[Image]
+
+You will take on the persona of Louise Renaud, a manufacturing engineer at PTC Motors, a leading company in the fictional automotive industry.
+You are a member of the motorcycle production team. You are continuing the work of transforming the eBOM into an mBOM for the newest model.
+You will use Windchill to restructure the mBOM to align with your team’s manufacturing strategy.
+This narrative will continue through each exercise of the course.
+If you need assistance as you work through the exercises, ask for help from the PTC Community.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+[4] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab tab and follow the steps to provision your VM.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient desktop icon to start Windchill. The Windchill Client command window will open.
+Please wait while Windchill starts. After around ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+
+======================================================================
+MODULE: 1: Analyze the eBOM
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Identify eBOM-mBOM best practices
+- Define the associative eBOM-mBOM practice overview
+- Investigate the different tools used in the eBOM analysis
+
+[6] Associative eBOM-mBOM best practice
+------------------------------------------------------------
+[Image]
+The associative eBOM-mBOM best practice solves the key challenges of transforming an eBOM into an mBOM.
+The process has two primary components for success. The first component involves creating your mBOMs directly from the eBOM and managing both BOMs within Windchill. The second component is creating the mBOM before the design release and inserting it under formal configuration management.
+Most companies use ERP systems to manage mBOMs. With Windchill, you can use 3D data to create the mBOM from the engineering 3D visualization. You can then dynamically generate an mBOM 3D visualization to track the mBOM’s development and use that information to develop a process plan. You can also create and manage manufacturing equivalent parts. Using the equivalent link features, you can create plant-specific BOMs and alternate BOMs related to the same upstream structures. The equivalent link also provides bidirectional associativity, so you can find the upstream or downstream parts.
+You can also control and manage the mBOM within Windchill. Windchill has specific tools to help you detect, analyze, and resolve BOM discrepancies. It also integrates the change and configuration management system with the design data, enabling design changes to include updates to manufacturing engineering deliverables.
+The benefits of this best practice include:
+- Concurrently developing the eBOM and mBOM.
+- Ensuring BOM conformity by reconciling your BOMs.
+- Improving production planning using a direct relationship with design data and 3D visualization capabilities.
+
+[7] Process overview
+------------------------------------------------------------
+[Image]
+1. Analyze the eBOM – Use the PLM system to access evolving engineering designs. Visualize eBOM and a 3D visualization of the product or assembly.
+2. Restructure the eBOM into one or more mBOMs – Restructure so that it provides maximum flexibility and detailed traceability links back to the eBOM. View automatically generated 3D visualizations of the mBOM.
+3. Update and maintain mBOM – Stay informed of changes to the eBOM through an integrated change process and update the mBOM accordingly.
+4. Ensure BOM conformity – Ensure that all accounted eBOM parts are within the mBOM. Use visual indicators based on traceability BOM links and use multilevel BOM compare tools.
+5. Release to production systems – Release using standard integration with leading ERP systems and a flexible integration framework.
+
+[8] Analyze eBOM
+------------------------------------------------------------
+[Image]
+The first step in the associative eBOM-mBOM practice is to analyze the eBOM. The primary goal is to identify an entire eBOM assembly to transform into an mBOM. You perform this step by reviewing the eBOM structure for a product and its 3D visualization to determine which assemblies to plan and in what order.
+The Analyze eBOM step of the associative eBOM-mBOM practice has three tasks:
+1. Open eBOM in Windchill or open the eBOM structure in Creo View
+2. Interact with the 3D eBOM visualization
+3. Identify an entire eBOM assembly for planning purposes
+
+[9] Open multilevel eBOM in BOM Transformer
+------------------------------------------------------------
+[Image]
+The first step in analyzing the eBOM is to examine the product structure to search for candidate assemblies.
+A second option is to use the Structure Compare feature available from Windchill pages. You can compare the existing eBOM with the model structure. While these initially created structures often match when at lower levels, the eBOM evolves to encompass a modular architecture, which may help you select an assembly for mBOM planning.
+The preferred option is to use BOM Transformer. You can directly review specific relationships and manufacturing objects associated with the eBOM parts using BOM Transformer.
+A part of analyzing the eBOM is visually inspecting its structure. One option for viewing the product structure is to quickly activate the Visualization tab in BOM Transformer. Use the Visualization tab toolbar to further manipulate the assembly's graphical view using the action icons and menus.
+
+[10] View the eBOM using PTC Product View
+------------------------------------------------------------
+[Image]
+You can use the following two methods to open an eBOM in PTC Product View:
+To access the Information page of a part or an end item, click the Actions menu, select Open In, and select Open in PTC Product View. Alternatively, you can right-click any part in the Folder Contents table and select Open in > Open in Creo View.
+Compared to the Visualization tab in BOM Transformer, the full version of PTC Product View offers more options for analyzing an eBOM.
+
+[11] Analyze the eBOM using PTC Product View
+------------------------------------------------------------
+[Image]
+The third step in analyzing the eBOM is to interact with the 3D visualization in PTC Product View. This interaction may include deconstructing the model by sectioning it and translating and rotating components. This determines which design assemblies can be manufactured separately with distinct process plans and then assembled later into the final product or end item. The interaction lets you identify how different assemblies can fit together when built separately.
+Additionally, use the Creo View > Markup > Summary feature to analyze product design information, including area, volume, mass, and more.
+You can also use PTC Product View for interference detection.
+
+[12] Identify an entire eBOM assembly
+------------------------------------------------------------
+[Image]
+The fourth step in analyzing the eBOM is to identify and select an entire eBOM assembly. After visualizing and deconstructing the model, you are ready to begin transforming the eBOM into an mBOM.
+In BOM Transformer, part indicators display equivalent parts and the equivalent occurrence status for both eBOM and mBOM.
+Similarly, you can analyze and check equivalent parts under the Equivalent tab.
+
+[13] Exercise 1: View the eBOM
+------------------------------------------------------------
+Before you start working on the mBOM of the new motorcycle, you need to analyze the eBOM. The assembly you are working on today is the motorcycle frame.
+View the eBOM in Windchill by navigating to the PSB. Then, open the motorcycle frame assembly in Creo View.
+[Image]
+
+Task 1: Sign in to Windchill
+1. Select Louise Renaud from the sign-in page.
+If you do not see the sign-in page, make sure to complete the training environment set up located at the beginning of this course.
+[Image]
+Task 2: View the eBOM in Windchill
+1. Click the Browse link from the Navigator bar.
+2. Access the PTC Motorcycle product by browsing to Recent Products, and then click the Folders link under PTC Motorcycle.
+3. From the Folders tree of the PTC Motorcycle product, click the Windchill Parts folder.
+4. Click the View information icon next to the small-offroad_standalone Windchill part to open the Information page.
+Outside the training environment, manufacturing engineers should have only read access to eBOMs.
+5. In the Structure tab, select the Visualization tab.
+6. From the Tools group, select Compare.
+Notice the two options: Compare to Part Structure and Compare to CAD Structure.
+7. Click Compare to CAD Structure.
+The Compare Part to CAD Document window appears.
+8. Click OK in the Part to CAD Document Browser – Initial Values Selection window.
+Note the side-by-side comparison of the Windchill Part structure and the CAD document structure. Currently, there are no differences.
+9. Close the Compare Part to CAD Document window.
+[Image]
+Task 3: View the eBOM in Creo View
+1. Right-click the sm_frame_main part in the structure tree and open it in Creo View.
+2. Click Open Creo® View – launch_pvagent.exe in the resulting response dialog.
+3. Authenticate with the username lrenaud and password ptc.
+4. Click OK.
+5. Maximize the Creo View window.
+6. Select the sm_frame_main checkbox in the primary panel to load the model.
+7. Close Creo View.
+In this exercise, you:
+- Viewed the eBOM for the motorcycle assembly
+- Compared the Windchill Part structure to the CAD structure
+- Opened the motorcycle frame assembly in Creo View
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[14] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Which statement is a key component of the associative eBOM-mBOM best practice?
+   ( ) The mBOM should only be created after the eBOM is finalized
+   ( ) The mBOM should be managed separately from the eBOM, with no direct links between them
+   ( ) 3D visualization should not be used in the mBOM creation process
+   ( ) The mBOM creation should begin before design release
+
+Answer: d
+
+======================================================================
+MODULE: 2: Restructure the mBOM
+======================================================================
+
+
+[15] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Restructure the eBOM to create an mBOM using BOM Transformer, including creating a phantom manufacturing assembly
+- Explore tools in the BOM Transformer, including Create New Downstream Part, Create New Downstream Branch, Copy, and Paste
+
+[16] Restructure the mBOM
+------------------------------------------------------------
+[Image]
+The second step in the associative eBOM-mBOM practice is to restructure the design assembly into an mBOM. You perform this step by creating the equivalent manufacturing assembly and building necessary manufacturing subassemblies, including phantom assemblies. A comparison report can verify BOM conformity (to ensure the manufacturing assembly contains all the same detailed parts as the design assembly).
+The Restructure the mBOM step of the associative eBOM-mBOM practice contains three tasks:
+1. Create the equivalent assembly
+2. Build manufacturing assemblies and subassemblies
+3. Run a comparison report for BOM conformity
+
+[17] Create an equivalent manufacturing assembly
+------------------------------------------------------------
+[Image]
+The first step in restructuring the mBOM is to create an equivalent manufacturing assembly. The top-level part in an assembly is sometimes called the BOM header. The quickest way to create this part is to use specific actions available in BOM Transformer. Once you have opened the eBOM assembly in BOM Transformer, right-click the BOM header for that eBOM and select the desired action from the menu.
+These actions are:
+- New Downstream Branch – Create a new branch of iterations for a specific part. This allows you to create downstream components that are managed independently of the eBOM but retain the same identity as their upstream equivalents. The options for this new branch include specifying the view, the BOM type (such as Production, Costing, or Testing), a new alternate number, and so on. New Downstream Branch is the most commonly selected option.
+- New Downstream Part – Create a new downstream part with a distinct part name and number. You will use this option to create a manufacturing assembly that must be managed separately from the design part.
+These actions automatically create an equivalent link between the newly created downstream part and the original upstream part. An alternative method to create an equivalent assembly is to create a new part in the appropriate downstream view and create an equivalent link to the upstream eBOM part. This method is identical to the New Downstream Part action.
+
+[18] Create a new downstream branch
+------------------------------------------------------------
+[Image]
+Select the New Downstream Branch action to create a new view of an upstream part assembly and retain the same number and name. By using this option, you can link design and manufacturing part numbers to manage them concurrently. You can choose to transform the view, the BOM type, or an alternate BOM, or a combination of these options.
+In the New Downstream Branch dialog, the New Object Branch section has these combinations for the transformation of parts and assemblies:
+- Downstream View – In this menu, you can change just the view of the downstream panel. The default view is Manufacturing. Select this view to retain the default, then recalculate.
+- Downstream View and BOM Type – Select a View and select the type of BOM to appear in the downstream panel. Select from Costing, Testing, or Production.
+- Downstream View, BOM Type, and Alternate BOM – Select a View, the type of BOM, and an alternate BOM to identify and support different mBOM compositions, such as plants or manufacturing constraints.
+The New Object Definition section allows you to define the propagation options that are used for creating the new branch, such as whether to use the upstream object attributes, as well as the context and location of the new branch.
+
+[19] Create a new downstream part
+------------------------------------------------------------
+[Image]
+Select the New Downstream Part action to create an equivalent downstream Manufacturing assembly with a distinct part name and number. A part with a unique name and number can be managed separately from the design part.
+The New Downstream Part dialog contains the following fields to identify new part attributes:
+- Number Suffix – Windchill automatically generates a new part number using a suffix-based numbering scheme when creating a new part. A Windchill preference controls the Number Suffix.
+- Type – Displays the type of object created during the transformation. This could be a part or another type of manufacturing object, such as a resource.
+- Number – Identifies the number for the part.
+- Name – Represents the name of the new part.
+
+[20] View a downstream equivalent assembly
+------------------------------------------------------------
+[Image]
+In BOM Transformer, you can view multiple assemblies in a dual-structure mode dialog. By default, the upstream structure appears on the left, and the downstream on the right. Both windows also display tabs for further review and analysis of eBOM and mBOM components.
+You will see the newly created top-level downstream assembly in the right panel. The Equivalent tabs in both panes display the relationship between the upstream and downstream parts.
+
+[21] Exercise 2: Create a new downstream branch
+------------------------------------------------------------
+Create a new downstream branch for the motorcycle frame in BOM Transformer. When the branch is complete, view the design and manufacturing assemblies linked as upstream and downstream equivalents.
+[Image]
+Task 1: Create a new downstream branch
+You should be signed in to Windchill as lrenaud/ptc.
+1. Right-click the sm_frame_main part in the structure tree and open it in BOM Transformer.
+2. Ensure that the 0000000136, sm_frame_main, A.1 (Design) assembly structure appears in the upstream panel.
+3. Right-click the top-level sm_frame_main part and select New Downstream Branch.
+4. Change the Downstream Location to /PTC Motorcycle/mBOMs.
+5. Click OK to create a downstream branch.
+6. Select the Equivalent Parts tab in the upstream and downstream panes.
+Notice that the design view of 0000000136, sm_frame_main, A.1 (Design) appears in the upstream Equivalent Parts tab. The design and manufacturing assemblies are linked as upstream and downstream equivalents of one another.
+Leave BOM Transformer open.
+In this exercise, you:
+- Created a new downstream branch
+- Set the downstream location to the mBOMs folder
+- Generated a manufacturing assembly from the design assembly
+- Viewed the equivalent relationship between the design and manufacturing assemblies
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[22] Add manufacturing parts in mBOM
+------------------------------------------------------------
+[Image]
+When creating new manufacturing assemblies and parts that do not and will not exist in the design, ensure that you insert them directly into the mBOM.
+Use the following procedure to add new manufacturing parts to mBOM:
+1. In BOM Transformer, right-click a part in the mBOM where you want to insert new parts.
+2. Select Insert.
+3. Select one of three methods to add new parts to an mBOM:
+  - Insert Existing – Search and add existing parts to the mBOM.
+  - Insert New – Create a new part and then insert it into the mBOM.
+  - Insert Multiple New – Create and insert multiple new parts in one action.
+
+[23] Insert new parts into the mBOM
+------------------------------------------------------------
+[Image]
+The New Part dialog contains various part attribute fields to complete when creating new parts that do not exist in the eBOM.
+All fields shown are required, such as Name, Number, Assembly Mode, Source, View, Default Trace Code, and so on. The system assigns specific default values to these attributes, which you can modify. For example, you can change the Create as End Item attribute from No to Yes; the new part is then designated as an end item. The View is automatically set to Manufacturing, but you can assign a different view when there are multiple downstream views.
+The Phantom Manufacturing Part attribute is a unique Windchill part attribute. The default value of this attribute is No. When set to Yes, this attribute identifies a part that is not physically assembled and stored but created to facilitate manufacturing processing.
+
+[24] Phantom manufacturing parts
+------------------------------------------------------------
+[Image]
+Phantom manufacturing parts are parts or assemblies in an mBOM that cannot be allocated to process plan operations. From a business perspective, these parts and assemblies are typically non-stockable but publishable to ERP or MRP systems.
+A phantom manufacturing part can have non-defined child parts that are also phantom manufacturing parts. Non-phantom manufacturing parts that appear beneath the phantom manufacturing part are allocated to the process plan for the first parent non-phantom manufacturing assembly.
+In this scenario:
+- Phantom Manufacturing Part A cannot be allocated to any process plan operations.
+- Manufacturing Parts 002 and 003 can be allocated to the operations of the process plan related to Manufacturing Assy1.
+
+[25] Add equivalent links
+------------------------------------------------------------
+[Image]
+During mBOM restructuring, you can link an upstream part to multiple downstream parts. To manually associate the equivalent link:
+1. Select the upstream part or assembly containing the part you want to create an equivalent link.
+2. Select the downstream part or assembly containing the part you want to create an equivalent link.
+3. Click the Create Equivalent Link icon. The Create Equivalence Link dialog appears.
+4. In the Create Equivalence Link dialog, set the values for the fields:
+  - Link Description – A description naming the link between the selected parts.
+  - Occurrence Link Enabler – Select to set the equivalent link to be used as a context for the creation of occurrence links.
+  - Carry over from upstream – Select to set the attributes from the upstream part to be used on the equivalent downstream part.
+
+[26] Exercise 3: Restructure an eBOM Into an mBOM part 1
+------------------------------------------------------------
+A subassembly of the motorcycle frame is purchased from an outside supplier.
+Use BOM Transformer to insert a new phantom manufacturing assembly in the mBOM. Then create an equivalent link from the phantom assembly to the eBOM, with the occurrence link disabled, for change-impact purposes.
+[Image]
+Task 1: Review equivalent status indicators
+You should be signed in to Windchill as lrenaud/ptc.
+1. Ensure that BOM Transformer is open and the sm_frame_main is visible in the downstream panel.
+2. Maximize BOM Transformer to view the respective Equivalent Status columns.
+[Image]
+Task 2: Create a phantom manufacturing assembly
+1. In the downstream panel of BOM Transformer, right-click sm_frame_main.
+2. Select Insert > Insert New.
+Observe that the sm_frame_main in the downstream panel of BOM Transformer is automatically checked out.
+3. From the Type menu, select Part.
+4. In the Name field, type frame_mfg_control_assembly.
+5. Select Yes from the Phantom Manufacturing Part menu.
+6. In the Location option, confirm the destination folder is /PTC Motorcycle/mBOMs.
+If your location is wrong, you may have selected the upstream part.
+7. Select the checkbox for Keep checked out after checkin.
+8. In the New Part dialog, click Finish to create the phantom manufacturing part.
+[Image]
+Task 3: Create an equivalent link to the phantom assembly
+1. Select frame_mfg_control_assembly in the downstream panel and ensure the upstream panel top node is selected.
+2. From the vertical toolbar, select the Create Equivalent Link icon.
+3. In the Link Description field, type Link to design assembly for change impact purposes.
+4. Clear the Occurrence Link Enabler checkbox.
+Disabling the occurrence link indicates that the part is related but not equivalent.
+5. Click OK to create the equivalent link.
+Leave BOM Transformer open
+In this exercise, you:
+- Created a phantom manufacturing assembly
+- Stored the phantom assembly in the mBOMs folder
+- Created an equivalent link to the design assembly
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[27] Copy and paste from eBOM to mBOM
+------------------------------------------------------------
+[Image]
+When building manufacturing assemblies and subassemblies, you can copy parts from the eBOM and paste them into mBOMs.
+When pasting parts into mBOMs, the system presents you with three types of paste options:
+- Paste – Adds the copied part and its upstream structure and creates new equivalent links between the downstream BOM and the upstream BOM.
+- Paste as New Branch – Creates a new branch iteration of the selected node and creates new equivalent links to the upstream BOM. The Downstream View, Alternate Number, and BOM Type columns may be updated when selected.
+- Paste as New Part – Creates a new downstream part and then creates a new equivalent link to the copied upstream part. When selected, the New Name, New Unit of Measure, and New Number (if the auto-numbering option is disabled) columns can be updated. No children are created if the copied part is an assembly of parts.
+The Paste option
+The Paste option adds the copied part and its upstream structure and creates new equivalent links between the downstream BOM and the upstream BOM.
+When performing a simple copy and paste, use the following steps to accomplish the task:
+1. Select one or more parts from the eBOM that you want to copy to the mBOM.
+2. Right-click and select Copy to copy the parts to the Windchill clipboard.
+3. In the mBOM, right-click the part under which you want to insert the copied parts.
+4. Select Paste.
+The parts are automatically added to the mBOM structure.
+Paste as new branch
+When pasting as new branch, use the following steps to accomplish the task:
+1. Select one or more parts from the eBOM that you want to copy to the mBOM.
+2. Right-click and select Copy to copy the parts to the Windchill clipboard.
+3. In the mBOM, right-click the part under which you want to insert the copied parts.
+4. Select Paste as New Branch.
+5. In the Paste as New Branch window dialog, select additional options such as Downstream View, Downstream BOM Type, Downstream Alternate BOM, and so on.
+6. Finally, click OK to complete the process.
+The parent assembly where the parts are inserted is automatically checked out.
+Paste as new part
+To paste as a new part:
+1. Select one or more parts from the eBOM that you want to copy to the mBOM.
+2. Right-click and select Copy to copy the parts to the Windchill clipboard.
+3. In the mBOM, right-click the part below the area in which you want to insert the copied parts.
+4. Select Paste as New Part.
+5. In the Paste as New Part dialog, select additional options such as the new name, number, part type, and so on.
+6. Click OK to complete the process.
+
+[28] View partial mBOM in the Visualization tab
+------------------------------------------------------------
+[Image]
+The Visualization tab toolbar under the eBOM contains the Enable Consumption Status Rendering icon. When enabled, this feature excludes all assembled parts into an mBOM. If you disable the consumption status rendering, you see a complete eBOM.
+The status of consumed parts in either the upstream or downstream BOM can be viewed by configuring the Downstream Display Options in the Visualization tab.
+The following options are available:
+- Hidden – Removes consumed parts from the display in the equivalent BOM.
+- As Phantom Parts – Displays consumed parts in the equivalent BOM as phantom parts.
+- In Transparency – Visually changes the appearance of consumed parts, using the defined transparency settings.
+- Set Transparency Level – Defines the visual appearance of the consumed parts. The lower the transparency level, the darker these parts appear. To update a downstream BOM with information that has changed in the upstream BOM, select the Update Status of the Consumed Parts checkbox.
+This action could take a significant amount of time.
+
+[29] Exercise 4: Restructure an eBOM into an mBOM part 2
+------------------------------------------------------------
+Continue to build the mBOM for the new motorcycle frame.
+Use BOM Transformer to copy the motor mount part to the mBOM in a new view. Then, copy to the remaining mount parts to the mBOM as new parts. Finally, assemble several other parts to create a new assembly directly in the mBOM.
+[Image]
+Task 1: Copy the motor mount plate from eBOM to mBOM in a new view
+You should be signed in to Windchill as lrenaud/ptc.
+1. In the upstream structure pane, right-click the sm_motor_mount_plate_h_l part.
+2. Select Copy.
+3. In the downstream structure pane, right-click frame_mfg_control_assembly and select Paste as New Branch.
+4. Edit the Downstream Location to /PTC Motorcycle/mBOMs.
+5. Click OK to create a new part iteration in the manufacturing view with the same name.
+6. In the downstream structure pane, right-click the sm_motor_mount_plate_h_l and select Select Equivalent Parts on Other Side.
+[Image]
+Task 2: Copy the remaining plates from eBOM and paste as new parts in mBOM
+1. In the upstream structure pane, select the sm_motor_mount_plate_v_r part then press Ctrl and select sm_motor_mount_plate_h_r part.
+2. Right-click the parts and select Copy.
+3. In the downstream structure pane, right-click the frame_mfg_control_assembly and select Paste as New Part.
+4. In the New Part dialog, edit the Downstream Location to /PTC Motorcycle/mBOMs.
+5. Scroll to the right of the New Object Identification table to view the Number and Name columns.
+6. In the sm_motor_mount_plate_h_r part row, edit the existing value in the Name field to mfg_sm_motor_mount_plate_h_r
+7. In the sm_motor_mount_plate_v_r row, edit the existing value in the Name field to mfg_sm_motor_mount_plate_v_r
+8. Click OK.
+[Image]
+Task 3: Assemble design parts directly into the mBOM
+1. In the upstream structure pane, select sm_horiz_tube part.
+2. Press Ctrl and select the sm_tail_frame_upper_bushing, sm_down_tube, sm_motor_mount_tube_r, and sm_main_frame_brace to select a total of five parts.
+3. Right-click and select Copy.
+4. In the downstream structure pane, select the sm_frame_main part.
+5. Right-click the sm_frame_main part and select Paste.
+Notice that the selected design parts added to the mBOM structure are still in the Design view and retain the same part name and part number.
+Notice the Equivalent Status columns update with the current link status.
+6. From the main toolbar, click the Check Out/In icon.
+7. Select My Checkouts.
+8. Select all parts and click Check In.
+9. Click Apply to All and Close.
+Leave BOM Transformer open.
+In this exercise, you:
+- Copied a design part to the mBOM as a new manufacturing branch
+- Created and renamed new manufacturing parts in the mBOM
+- Added multiple design parts directly to the mBOM structure
+- Reviewed part relationships and checked in the completed mBOM updates
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[30] Edit path filters
+------------------------------------------------------------
+Editing a path filter allows you to filter the display of large assemblies so that only the subassemblies that you are currently working on are displayed. By doing this, you can eliminate the need to search through large numbers of parts and assemblies to find the objects you need.
+To edit a path filter, use the following procedure:
+1. Select the assembly that you would like to display. You can select multiple parts and assemblies.
+2. Select the Set Path Filter icon. The Set Path Filter dialog appears.
+3. Select the assemblies that you want to filter.
+4. Click OK to apply the filter.
+
+[31] Alternate BOMs and BOM types
+------------------------------------------------------------
+Alternative BOMs provide a different way to produce a product. Using Windchill for MPM extends standard view mechanisms with the option to create Alternate BOMs. There are many reasons why you might want to create an alternate BOM, such as product testing, configuration changes, material changes, or manufacturing variations.
+With these capabilities in Windchill, the manufacturing engineer can:
+- Create different mBOMs for the same manufacturing part
+- Within the same plant, support different mBOM compositions for different BOM types. Create different types of BOMs (for example, production BOMs, service BOMs) using the same manufacturing parts
+- Within the same plant and for the same BOM type, support definition of alternates due to various manufacturing constraints, such as lot size
+
+[32] Create alternate BOMs
+------------------------------------------------------------
+[Image]
+To create alternate BOMs:
+1. In BOM Transformer, access the mBOM and select a part for which you want to create an alternate BOM.
+2. Click the New/Add menu from the toolbar and select New Alternate BOM.
+3. The New Alternate BOM window appears, which allows you to configure various fields, including the Alternate BOM field that displays the alternate BOM number.
+4. Click OK to create the alternate BOM.
+The Alternate BOM action is similar to the New Branch action, but you can create alternates within the same view and BOM type. Using this option allows you to select an existing downstream iteration, and in the downstream structure, create a new iteration at a specific branch by changing the Alternate BOM field. This action creates a new iteration, sharing the master with the selected iteration. It does not create a new master.
+View alternate BOMs
+You can use the following procedure to view alternate BOMs:
+1. Open the BOM in BOM Transformer
+2. In the downstream structure pane, select the Alternate BOM tab
+3. Select the alternative BOM
+4. Click the Open as Downstream Part icon
+5. Click Yes in the Adjust Expansion Criteria dialog
+6. The mBOM structure displays the alternate mBOM
+You can also view the alternative BOM by editing the filter criteria in BOM Transformer. In the mBOM window, click Filter > Edit Filter. In the Edit Filter dialog, configure the View and Alternative BOM fields appropriately for a specific alternate BOM. After you save and apply the criteria, the alternate mBOM structure displays.
+
+[33] Exercise 5: Create alternate BOMs
+------------------------------------------------------------
+Your manager informs you that, due to supply chain constraints, an alternative mBOM of the motorcycle frame is needed, with the tail frame upper bushing replaced with a different version.
+Create the alternate BOM, replace the necessary part, and compare the changes to the original mBOM.
+[Image]
+Task 1: Create an alternate BOM
+You should be signed in to Windchill as lrenaud/ptc.
+1. In the downstream structure pane, select the top-level sm_frame_main part.
+2. From the toolbar, click New/Add and select New Alternate BOM.
+3. Select the Alternate BOM menu and review the available values that you can assign to multiple alternate BOMs.
+4. Select 001 to retain the default value.
+5. Edit the Downstream Location to /PTC Motorcycle/mBOMs.
+6. Click OK to create the alternate BOM.
+7. In the Adjust Expansion Criteria dialog, click No to refrain from adjusting the expansion criteria to expose the new downstream object.
+[Image]
+Task 2: View and alter the alternate BOM
+1. In the downstream structure pane, select the Alternate BOM tab.
+2. Select the Manufacturing, 001 alternative BOM.
+3. Click the Open as Downstream Part icon.
+4. Click Yes in the Adjust Expansion Criteria dialog.
+5. In the downstream structure pane, right-click the sm_tail_frame_upper_bushing part and select Replace.
+6. In the Replace Part dialog, type *bushing* in the Replacement Object field.
+7. From the returned matches, select sm_frame_bushing-1.
+8. Click OK to replace the part and return to BOM Transformer.
+9. Check in the sm_frame_main part.
+[Image]
+Task 3: Open and review the original mBOM
+1. Select the top-level sm_frame_main part in the mBOM.
+2. In the Alternate BOM tab, right-click the sm_frame_main BOM with the manufacturing view.
+3. Select Open as Downstream Part.
+4. Select Yes in the Adjust Expansion Criteria dialog.
+Notice that the original mBOM does not contain the sm_frame_bushing-1 part that you inserted into the alternate BOM.
+5. Close BOM Transformer.
+6. Close the browser.
+In this exercise, you:
+- Created an alternate BOM for the motorcycle frame
+- Replaced a component in the alternate BOM
+- Checked in the updated alternate BOM
+- Compared the alternate BOM to the original mBOM and reviewed the differences
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[34] Identify discrepancies in BOMs
+------------------------------------------------------------
+[Image]
+The final step in restructuring the mBOM is to run a discrepancy search to ensure BOM conformity.
+The Discrepancy Search, launched from BOM Transformer, displays differences between upstream and downstream parts.
+To display differences:
+1. From the middle bar, click the Reconciliation Assistance icon. The Discrepancy Search pane opens on the right side of the browser.
+2. Select an eBOM and the equivalent mBOM in the structure panes.
+3. Select your Discrepancy Criteria. For example, selecting Quantity highlights all the usage of the parts on the side (upstream/downstream) where the quantity is greater than on the other side.
+4. If necessary, refine your search options by selecting or clearing the following options:
+  - Do not highlight intermediate subassemblies – When selected, any subassemblies that are in the BOM are not highlighted when those nodes are discrepant based on the search criteria.
+  - Do not highlight downstream parts with no upstream equivalents – When selected, downstream parts with no upstream equivalents are not highlighted as discrepancies.
+5. Click Search to launch the discrepancy search.
+If there are discrepancies between the BOMs, a note appears in the Notification panel, and the discrepant parts are highlighted in their respective BOMs.
+The Reconciliation Search is enabled even when selecting a part that is not equivalent to the currently selected part. You can also select multiple nodes on both upstream and downstream structure trees.
+
+[35] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: What capability does Windchill provide with alternative BOMs?
+   ( ) Create new equivalent links between the downstream and upstream BOM
+   ( ) Create different mBOMs for the same manufacturing part
+   ( ) Identify a part that is not physically assembled and stored but created to facilitate manufacturing processing
+   ( ) Filter the display of large assemblies so that only the in-work subassemblies are displayed
+
+Answer: b
+
+======================================================================
+MODULE: 3: Maintain and conform the mBOM
+======================================================================
+
+
+[36] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Update and maintain the mBOM
+- Identify how to ensure BOM conformity
+- Release to production systems
+
+[37] Maintain and conform mBOM overview
+------------------------------------------------------------
+[Image]
+A manufacturing engineer needs to ensure the following when transforming a BOM:
+1. The mBOM is complete. When the mBOM is complete, it includes all the components from the eBOM (thus building the full product) and no extra parts (unless necessary).
+  - The quantity of components needs to match the design.
+  - Part descriptions need to match the engineering part descriptions.
+  - Approved Suppliers (AML/AVL) must be identifiable on the mBOM.
+  - Occurrences match the eBOM.
+  - Reference designations match the eBOM.
+2. The mBOM is up to date with the correct eBOM. The manufacturing part maps correctly to the engineering part and is appropriately reflected in the drawings or designs.
+  - The eBOM structure accurately captures the drawing information.
+  - The model reflects the correct part numbers and is not missing in the mBOM.
+  - AML/AVL identifies the correct part number, and it matches the description.
+  - Engineering information embedded in the drawing matches the eBOM and is properly carried over to the mBOM.
+3. Ensure all eBOM parts are accounted for.
+  - Select a part in the eBOM that is not updated.
+  - Launch equivalent compare panel and report.
+  - Analyze discrepancies.
+  - Update equivalent link.
+  - Incorporate eBOM changes.
+  - Select discrepant parts from eBOM and highlight in the engineering visualization.
+  - Copy parts from Creo View and paste them into the mBOM.
+  - Configuration and Preference settings (as applicable).
+
+[38] Update and maintain mBOM
+------------------------------------------------------------
+[Image]
+The third step in the associative eBOM-mBOM practice is to update and maintain the mBOM. As a natural part of concurrent engineering, the eBOM for a particular assembly may evolve after creating an associated mBOM. Because design is ongoing, individual parts are likely to be iterated and new parts added to existing assemblies. Windchill provides specific features that enable you to recognize when an upstream part or assembly has been updated, update the corresponding link, and, if necessary, incorporate changes to the eBOM. This step in the associative eBOM-mBOM practice is a periodic activity that synchronizes the mBOM with the eBOM's iterative updates.
+The Update and maintain the mBOM step of the associative eBOM-mBOM practice contains four tasks:
+1. Select a part in the eBOM that is not up to date
+2. Analyze the discrepancies
+3. Update the equivalent link
+4. Incorporate eBOM changes into the mBOM
+
+[39] Review equivalent status indicators
+------------------------------------------------------------
+[Image]
+The first step in updating and maintaining the mBOM is to review the equivalent status indicators in the eBOM and select a part with an out-of-sync status. This indicates an equivalent link to a downstream part on an earlier iteration of the part, but there is no equivalent link for the current iteration.
+
+[40] Review the equivalent links
+------------------------------------------------------------
+[Image]
+After identifying out-of-sync parts, you can activate the Equivalent Parts tab to confirm and review the equivalent link information.
+There are two tables in the Equivalent Parts tab:
+- Upstream Equivalent Objects
+- Latest Non-Linked Iteration of Upstream Equivalent Objects Matching the Filter
+The Latest Non-Linked Iteration of Upstream Equivalent Objects Matching the Filter table lists the latest non-linked iteration of the upstream object.
+
+[41] Analyze discrepancies
+------------------------------------------------------------
+[Image]
+In updating and maintaining the mBOM, you analyze discrepancies in the equivalence report.
+The Reconciliation Assistance feature runs a discrepancy report between an eBOM and an mBOM. Alternatively, you can compare a top-level design part with the corresponding manufacturing part. By default, a part-to-part comparison report displays changes to attribute values, part usage links, and changes to related CAD documents. Using this report, you can determine if the part equivalency is still valid and whether or not you should update the equivalent link.
+The part comparison feature is a part of the standard Windchill capabilities.
+
+[42] Display BOM differences
+------------------------------------------------------------
+[Image]
+In BOM Transformer, use the Compare Structures pane to display differences between upstream parts and downstream parts.
+To display BOM differences:
+1. In the vertical toolbar, click the Reconciliation Assistance.
+2. Click the Compare Structure icon.
+3. Select a BOM in the structure panel.
+Refine your search options by selecting or clearing the following options:
+- Skip intermediate subassemblies
+- Skip downstream parts with no upstream equivalents
+- Skip children of subassemblies reused from upstream
+- Skip children of completely discrepant subassemblies
+
+[43] Update the equivalent links
+------------------------------------------------------------
+[Image]
+Next, you update the equivalent links of all out-of-sync parts: Right-click the part and select Update to Current Upstream Equivalent Object.
+The resulting Update Equivalence dialog appears and contains one checkbox: Carry over from upstream. Select the checkbox to enable the attributes from the upstream part to be used on the equivalent downstream part. By default, the checkbox is selected. Finally, click OK to update the equivalent link.
+The out-of-sync indicator disappears automatically.
+
+[44] Synchronize the structure associativity
+------------------------------------------------------------
+[Image]
+The Synchronize Structure Associativity feature updates a downstream BOM with the latest information from its upstream equivalent. Another benefit of this functionality is that it lets users synchronize a downstream tree with the upstream tree based on customer-defined rules.
+The out-of-the-box rules are:
+- Create an equivalent link between an upstream and a downstream part.
+- Fix broken equivalent occurrence links.
+- Reposition downstream items. Create an equivalent link between two iterations if it is the same part number.
+- Update positioning if an equivalent occurrence exists.
+- Create equivalent occurrence links if it is the same position or a single occurrence.
+
+[45] Exercise 6: View the mBOM and update equivalent links
+------------------------------------------------------------
+Koa Hale, a design engineer on your team, needs to change a feature on the motorcycle frame. To update the part, he’ll need to check it out and check it back in. This will cause the link between the eBOM and mBOM to become out of date.
+Sign in as Koa to update the part in Windchill. Then, sign in as Louise to update the equivalent link in the mBOM.
+[Image]
+Task 1: Introduce a new design version
+1. Launch the browser.
+2. Sign in as Koa Hale (khale/ptc).
+3. Navigate to the /PTC Motorcycle/Windchill Parts folder.
+4. Check out and then check in the sm_frame_main part.
+5. Close the browser.
+[Image]
+Task 2: Compare the eBOM and the mBOM equivalent status
+1. Launch the browser.
+2. Select Louise Renaud from the sign-in page.
+3. Navigate to the /PTC Motorcycle/mBOMs folder.
+4. Open the sm_frame_main part in BOM Transformer.
+Notice that the status icon for sm_frame_main in the upstream and the downstream structure panes resembles a clock face. This icon indicates that the mBOM equivalent link points to an older design iteration.
+[Image]
+Task 3: Update the equivalent link
+1. In the downstream structure pane, select sm_frame_main.
+2. Select the Equivalent Parts tab.
+3. In the downstream structure pane, right-click the sm_frame_main part and select Update to Current Upstream Equivalent Object.
+4. Click OK to carry over from upstream.
+5. Repeat steps 1 to 4 on the frame_mfg_control_assembly part.
+6. Check in all checked out parts.
+Notice that the equivalent part is now displayed in the Upstream Equivalent Objects table.
+7. Close BOM Transformer.
+8. Close the browser.
+In this exercise, you:
+- Created a new design version of the motorcycle frame part
+- Identified an out-of-date equivalent link between the eBOM and mBOM
+- Updated the mBOM to use the current design version
+- Checked in the updated parts and restored the equivalent relationships
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[46] Incorporate updates from the eBOM
+------------------------------------------------------------
+[Image]
+The final step in updating and maintaining the mBOM is incorporating updates from the eBOM. If the updates to the eBOM include additional parts added to the selected assembly, then an equivalent part may need to be added to the mBOM to conform the mBOM with the current eBOM structure. While the same options for transforming individual parts of an eBOM to an mBOM are available, you can add new components using the copy/paste operation.
+
+[47] Exercise 7: Downstream structure maintenance
+------------------------------------------------------------
+As product development unfolds, the design engineers continue to make changes to the eBOM. As a result, the mBOM will also need to be updated.
+As Koa, modify the motorcycle frame eBOM by adding, replacing, and removing components.
+As Louise, propagate those changes in the mBOM.
+[Image]
+Task 1: Display the eBOM
+1. Launch the browser.
+2. Sign in as Koa Hale (khale/ptc).
+3. Navigate to the PTC Motorcycle Windchill Parts folder.
+4. Click the View information icon next to the sm_frame_main Windchill part to open the Information page.
+5. On the Information page, click the Actions menu and select Check Out.
+6. In the Structure tab, select the Uses tab.
+[Image]
+Task 2: Edit and check in eBOM
+1. Right-click sm_motor_mount_plate_h_l and select the Remove action.
+2. Confirm the removal by selecting Yes to synchronize the CAD assembly later.
+3. In the Uses tab, select the Insert new icon.
+4. In the New Part dialog, in the Type field, select Part and type sm_motor_mount_plate_1 for the part name.
+5. Click Finish.
+6. Right-click the sm_frame_main part, select the Check In action, and click OK.
+7. Close the browser.
+[Image]
+Task 3: Update the mBOM
+1. Launch the browser.
+2. Select Louise Renaud from the sign-in page.
+3. Navigate to the PTC Motorcycle mBOMs folder.
+4. Open the sm_frame_main part in BOM Transformer.
+5. In the middle pane, select the Detect Discrepancies icon.
+In the Resolve Discrepancy window, observe the criteria and the impacted components, which are also highlighted in the structure.
+6. Select the two Auto discrepancies in the Review and Resolve Discrepancy window and click the Propagate changes to downstream icon.
+7. Click OK for the warning message.
+8. Close the Review and Resolve Discrepancy window.
+Observe the change propagation on the downstream structure.
+Notice the top-level structures are now not synced to the latest iteration.
+9. Right-click the downstream sm_frame_main top-level part and select Update to Current Upstream Equivalent Object.
+10. Click OK in the resulting dialog.
+11. In the downstream pane, click the Check Out/In menu and select My Checkouts.
+12. Select all the components in the My Checkouts window and click the Check in icon.
+13. Click Apply to All and Close to complete the check-in.
+14. Close BOM Transformer.
+15. Close the browser.
+In this exercise, you:
+- Modified the motorcycle frame eBOM by removing and adding components
+- Checked in the updated eBOM and created a new design iteration
+- Detected discrepancies between the eBOM and mBOM
+- Propagated design changes to the mBOM and synchronized the assembly structure
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[48] Ensure BOM conformity
+------------------------------------------------------------
+[Image]
+The fourth step in the associative eBOM-mBOM practice is to ensure BOM conformity.
+The Ensure BOM conformity step of the associative eBOM-mBOM practice contains two tasks:
+1. Select discrepant parts from the eBOM and highlight them in the engineering mockup
+2. Copy these parts from the eBOM and paste them into the mBOM
+
+[49] Incorporate updates from eBOM
+------------------------------------------------------------
+[Image]
+The first step in ensuring BOM conformity is highlighting discrepant parts from the eBOM in the engineering mockup. This task entails running the Reconciliation Assistance report to examine discrepancies. This report is based upon the equivalent link and only identifies if there are missing part numbers between the two BOMs. The report also ensures conformance between part quantities. This tool launches from the dual structure mode of BOM Transformer.
+There is always a difference between the eBOM and the mBOM. This is normal, but the end user should always check to ensure they do not omit eBOM parts when building the mBOM.
+Next, open the discrepant part in the Visualization tab or Creo View to visualize the part and identify the specific occurrences missing from the mBOM.
+
+[50] Copy and paste the discrepant parts to the mBOM
+------------------------------------------------------------
+[Image]
+The second step in ensuring BOM conformity is copying the discrepant parts from the eBOM and pasting them into the mBOM. You can copy parts directly from the eBOM structure.
+Alternatively, you can highlight the section in the Visualization tab, then select Copy from the Visualization toolbar.
+
+[51] Release to ERP systems
+------------------------------------------------------------
+[Image]
+The fifth step in the associative eBOM-mBOM practice is to release the mBOM to production systems. One of the primary goals of creating the mBOM is to publish it to the ERP, MRP, and MES systems so that designed products can be built. You can release an mBOM with associated Process plans or on its own. In most situations, the publishing of mBOMs to downstream systems requires Windchill Enterprise Systems Integration (ESI). Specific administrators of a Windchill system handle much of Windchill ESI’s functionality, but the actual action to publish this information is initiated by setting the objects to the Released state.
+The Release to ERP systems step of the associative eBOM-mBOM practice contains four tasks:
+1. Check in the mBOM
+2. Browse to the Information page
+3. Change the state of the mBOM (top part) to Released
+4. Release to the ERP system
+
+[52] Check in the mBOM
+------------------------------------------------------------
+[Image]
+The first step in releasing to production systems is checking in the mBOM. This is an action available by selecting parts checked out and using the Check In icon at the top of BOM Transformer. The Check In dialog lets you add a check-in comment. If multiple parts are selected, the comment can be applied to all of the parts. Once a part is released, no further iterations can occur. Once a part is released to production systems, a revision or new branch is required to make changes.
+
+[53] Browse to the Information page
+------------------------------------------------------------
+[Image]
+The second step in releasing to production systems is to browse to the Information page. From BOM Transformer, you can open an object Information page for a part by selecting the Information option from the View menu. You can perform the most common actions in Windchill using the Action menu, such as setting an object's state.
+
+[54] Approve the mBOM using a promotion request
+------------------------------------------------------------
+[Image]
+Once you finalize the mBOM, you may want to move the mBOM from In Work to another life cycle state, such as In Design, In Prototype, or Approved. You can accomplish this task using a promotion request. When creating a promotion request, you can select various objects to set to a different life cycle state. The promotion request is then reviewed and approved by the designated individuals in your team before the mBOM is set to a new life cycle state.
+Users can also use the Set State menu option to manually set the mBOM to a different life cycle state without going through a review or an approval process; however, this is not a common method of approving or releasing mBOMs.
+
+[55] Change the state of mBOM to Released
+------------------------------------------------------------
+[Image]
+You can use the following two methods to release mBOMs:
+1. Using a change process
+2. Using a promotion request
+The change process is the preferred method of releasing mBOMs. The actual release is much more likely to be done via a change request/change notice with a collection of affected items in the change notice. You can add effectivity data when releasing mBOMs using a change notice.
+Alternatively, you can use a promotion request to collect all assemblies, subassemblies, and related objects, then send them for review and approval. Once approved, all components get released automatically.
+
+[56] Release the mBOM to the ERP systems
+------------------------------------------------------------
+[Image]
+The fourth step in releasing to production systems is releasing the mBOM to the downstream ERP system. The release to production workflow is a separate process that automatically starts when you promote the mBOM to the Released state.
+Setting the mBOM to the Released state and sending the released objects to a downstream ERP system are two separate processes.
+
+[57] Associative eBOM-mBOM productivity tips
+------------------------------------------------------------
+[Image]
+Windchill provides several tools to help you maximize productivity when transforming an eBOM into an mBOM. Some additional productivity tips to help you with this process are:
+- Reuse eBOM parts as much as possible.
+- Leverage 3D visualization from the Visualization tab within BOM Transformer to build the mBOM.
+- Use shortcut actions in BOM Transformer for most common tasks.
+- Even if the downstream BOM is identical to the upstream BOM, it may be useful to create a downstream view since the BOM may be different in the future.
+There are also some considerations:
+- It is possible to turn off the equivalent occurrence feature – recommended if you do not manage occurrences.
+- Equivalent occurrence links are only created for parts with a unit of “each.”
+- Copy-pasting a usage link (rather than occurrences) does not perform an associative paste.
+- Status indicators should be disabled when not used because they consume additional client and server resources. Also, the BOM compare report is a more comprehensive tool for checking BOM completeness and consistency.
+- The BOM report does not distinguish between an equivalent link and an equivalent link with the occurrence link disabled; this may cause Windchill to report an inaccurate quantity discrepancy.
+- An alternate BOM can be renumbered, such as 003 to 001, using the Update Alternate BOM Number action.
+
+[58] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: What indicates that the mBOM equivalent link does not point to the latest design iteration?
+   ( ) A red X icon appears next to the part name
+   ( ) The part name is highlighted in yellow
+   ( ) A clock-face status indicator is shown
+   ( ) The part is automatically removed from the mBOM
+
+Answer: c
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[59] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Restructure the Bill of Materials course!
+ You have successfully mastered the essential skills needed to analyze, restructure, and maintain BOMs, ensuring conformity and optimizing production processes. This course has equipped you with practical knowledge to effectively manage engineering and manufacturing BOMs.
+Throughout this course, you have gained several key skills and insights:
+- Analyze eBOMs: Utilize Windchill to visualize and assess engineering BOM structures.
+- Restructure mBOMs: Create equivalent manufacturing assemblies and subassemblies using BOM Transformer.
+- Maintain BOMs: Update and synchronize mBOMs with changes in the eBOM to ensure accuracy.
+- Ensure BOM Conformity: Identify discrepancies between eBOMs and mBOMs and implement necessary updates.
+Thank you for your dedication and effort throughout this course. Your achievement in mastering these skills will greatly enhance your capabilities as a manufacturing engineer. Keep up the great work!
+[Image]

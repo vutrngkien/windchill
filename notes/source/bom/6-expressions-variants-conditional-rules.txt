@@ -1,0 +1,830 @@
+# Windchill: Examine Expressions, Variants, and Conditional Rules (course 343)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Examine Expressions, Variants, and Conditional Rules
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview Assign expressions to parts and parts usage links. You will filter configurable product structures and discuss how to create and manage product variants. Finally, you will explore advanced conditional rules. Course audience This course is for Engineering Product Configuration Managers, or others who are interested in or need guidance on configurable products. | Course prerequisites Participants should have: - Windchill: Explore Options, Choices, and Configurable Products Course competencies - Assign Expressions to Parts - Filter Configurable Product Structures - Create and Manage Variants - Explore Conditional Rules
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+
+[3] Course scenario
+------------------------------------------------------------
+As Mike Jones, Product Configuration Specialist, you are responsible for managing configurable product structures for the Drill-1300 product family in Windchill. During your work, you define product options and choices, establish option sets, and create rules that control valid product configurations. You assign expressions to configurable parts and usage links, organize configurable modules, and maintain the relationships between configurable components and product variants. You also apply option filters to validate configuration logic, generate and manage product variants, evaluate variant specifications, and reconfigure existing variants when product requirements change. Finally, you define and validate conditional rules that govern option selection behavior, ensuring that configurable product structures accurately support the available Drill-1300 configurations and variants
+[Image]
+In upcoming exercises, you explore standard options and variants functionality. You will do this by creating an option pool, an option set, choices, and rules. You then will assign these to a product.
+You use a generic eBOM (Drill -1300) and apply configurable product settings. You then define configurable modules and module variants.
+This slide is a simple example of a possible configuration matrix. These are usually defined through inputs from product development (R&D), customers, and marketing and sales organizations. This is meant to be a configuration matrix based on market needs. You create the configurable DRILL-1300 based on these requirements. Most of this example’s requirements demonstrate design variation.
+You will build two variations but can create future variations.
+[Image]
+Consider the product optionality for different business purposes.
+Based on different inputs from cross functional teams and regional regulations, it is possible to create different types of options which are more sales oriented than design oriented. For this course, you will focus on the highlighted options and choices.
+[Image]
+You assign expressions to parts or their usage links in an overloaded product structure to specify conditions. These conditions determine whether an interchangeable or optional component is included in the product structure. These expressions are then matched with the criteria selected for the Option Filter. This produces a desired configuration of the product structure by excluding or including certain variable components.
+Expressions that can be assigned to parts and their usage are contained in the assigned option set. The assigned option set must be present to support expression assignment and filtering.
+To better understand the options and choices that eBOM configurability impacts, you forecast by visualizing the selectable modules and module variants. You examine this for the eBOM (left) and the configured outcome structure.
+If you need assistance as you work through the exercises, ask for help from the PTC Community.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+[4] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab tab and follow the steps to provision your VM.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient desktop icon to start Windchill. The Windchill Client command window will open.
+Please wait while Windchill starts. After around ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+
+======================================================================
+MODULE: 1: Assign Expressions to Parts
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Assign expressions to part usage links.
+- Assign item expressions to parts.
+- Explore editing options for multiple parts in a single operation.
+
+[6] Exercise 1: Create an Option and Choices
+------------------------------------------------------------
+Mike Jones signs in to Windchill and creates an option and choices for the Drill-1300 Series product.
+[Image]
+Task 1: Create a New Option
+1. Select Mike Jones to sign in.
+2. Click the Browse link from the Navigator bar.
+3. Click the Recent Products icon.
+4. Click the View All link.
+5. Click the Drill – 1300 Series link.
+6. Click the Browse link from the Navigator bar.
+7. Expand the Drill – 1300 Series product.
+8. Click the Details link.
+9. Select the Option Pool tab.
+10. Observe the Design Option tab and click the New Option icon.
+11. Type Chuck Type in the first row of the Name field.
+12. Select the row’s Required checkbox.
+13. Clear the row’s Single Selection checkbox.
+14. Click OK to create the option.
+[Image]
+Task 2: Create New Choices
+1. Observe the Chuck Type option in the Options table and right-click Chuck Type.
+2. Select New Choice.
+3. Type Keyless chuck in the first row of the Name field.
+4. Type Keyed chuck in the second row of the Name field.
+5. Click OK to create the choices.
+[Image]
+In this exercise, you:
+- Opened the Drill-1300 Series product
+- Created the Chuck Type option
+- Added Keyless chuck and Keyed chuck choices
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[7] Exercise 2: Create an Option, Choices, and an Exclude Rule
+------------------------------------------------------------
+Mike Jones creates additional choices and an exclude rule for the Drill-1300 Series product.
+Task 1: Create a New Option
+1. Ensure the Drill – 1300 Series node is selected, then click the New Option icon.
+2. Type Engine Size in the first row of the Name field.
+3. Select the row’s Required checkbox.
+4. Clear the row’s Single Selection checkbox.
+5. Click OK to create the option.
+[Image]
+Task 2: Add New Choices
+1. Right-click the Engine Size option.
+2. Select New Choice.
+3. Type Standard in the first row of the Name field.
+4. Type Heavy Duty in the second row of the Name field.
+5. Click OK to create the choices.
+[Image]
+Task 3: Create an Exclude Rule
+1. Select the top-level Drill – 1300 Series product in the left pane.
+2. Select the Exclude Rules tab.
+3. In the Exclude Rules table, click the New Exclude Rule icon.
+4. Select the Chuck Type option.
+5. Select the Keyless chuck checkbox.
+6. Select the Engine Size option.
+7. Select the Heavy Duty engine size checkbox.
+8. Click OK to create the exclude rule.
+[Image]
+In this exercise, you:
+- Created the Engine Size option and its choices
+- Created an exclude rule between selected chuck and engine options
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[8] Assign Expressions for the List-based Option Selection
+------------------------------------------------------------
+[Image]
+You assign expressions to parts or their usage links in an overloaded product structure to specify conditions. These conditions determine whether an interchangeable or optional component is included in the product structure. These expressions are then matched with the criteria selected for the Option Filter. This produces a desired configuration of the product structure by excluding or including certain variable components.
+Expressions that can be assigned to parts and their usage are contained in the assigned option set. The assigned option set must be present to support expression assignment and filtering.
+
+[9] View Expressions Assigned to Part Usage Links
+------------------------------------------------------------
+[Image]
+You view expressions assigned to the part usage in the Assigned Usage Expressions column of the Uses table. To view this column, navigate to the part’s Information page. Select the Structure tab and then select the Uses tab located in the right-side pane.
+
+[10] Assign Expressions to Part Usage Links
+------------------------------------------------------------
+[Image]
+You can assign expressions to the part usage links of the children of a configurable module. Consider these prerequisites for assigning expressions to a part usage in the product structure:
+- An option set must first be assigned to the part or the part’s context, or to the root part or the root part’s context. The context could be a product or library to which this part belongs.
+- The selected part is a child of a configurable module.
+To assign expressions to a part usage link:
+- Navigate to the Uses tab (found in the Structure tab of a part’s Information page).
+- Select a child of a configurable module and use the Assign Expression action. This opens the Assign Basic Expression window, which lists the options and expressions that are defined in the assigned option set (indicated at the top of the window).
+- If date effectivity is supported for the option set, you can specify the Effectivity Date for the expressions. Once the date is selected, only expressions within their effectivity range are available for selection.
+Note: If the assigned option set was created with Allow Date Effectivity For Choices set to Yes, the effectivity date is available in the Assign Option Rules window.
+- Select either the Sales Choice or Design Choice tab.
+- Select the expressions by selecting checkboxes. You may need to scroll down to view all options with available expressions. The expressions that you select are listed in the Summary section of the window.
+- If the assignment of exclude rules is supported, you can select the exclusion expressions (which, if matched with the expressions on the part, cause the part to be excluded). The excluded expressions are added to the Summary section and are listed with the ≠ sign.
+Note: The exclude method is available when you are assigning expressions to part usage links, if the assigned option set was created with Allow Assignment of Exclude Choices set to Yes.
+After completing the operation, the expressions you assigned are listed in the Assigned Usage Expressions column of the Uses table. When using the Assign Basic Expressions window:
+- If options are organized by groups, select a group from the Group menu in the upper right corner of the Assign Basic Expressions window.
+- You can view the Information page for the assigned option set by clicking its View information icon.
+- You can click (+) or (–) next to the option name to expand or collapse option choices.
+- You can remove all selections by using the Clear all values icon at the top of the window.
+
+[11] Override the Version of the Assigned Option Set
+------------------------------------------------------------
+[Image]
+To override the option set version, use the Override Revision action and select a different version. This override does not affect other users of the option set.
+To remove the override:
+1. Right-click the assigned option set.
+2. Select Undo Option Set Override.
+The life cycle selected for the assigned option set influences how the override works. For example, when the option set B.1 is assigned with the life cycle state Released, you as an administrator want to update the same option set in the C.5 version. You can override the B.1 option set with the C.5 version while testing. However, if the life cycle is not used for assigning the option set, then you can only override the option set with
+older versions.
+Note: The ability to override is available to Product Managers, Options Managers, and product members.
+
+[12] Exercise 3: Assign An Option Set
+------------------------------------------------------------
+Mike Jones creates and assigns an option set.
+Task 1: Rename a Tab
+1. Right-click the New Tab tab.
+2. Select Rename Tab.
+3. Type Option Sets in the Name field.
+4. Click OK.
+5. Select the Option Sets tab, if necessary.
+[Image]
+Task 2: Assign an Option Set
+1. In the Option Sets table, click the New Option Set icon.
+2. Type Drill 1300 Standard & Heavy Duty Option Set in the Name field.
+3. Select Yes for Allow Assignment of Exclude Choices.
+4. Select Yes for Allow Date Effectivity for Choices.
+5. Click OK.
+6. Observe the Assigned Option Set table. Click the Assign Option Set icon.
+7. Click the Option Set menu.
+8. Select Drill 1300 Standard & Heavy Duty Option Set, if necessary.
+9. Click the Life cycle state menu.
+10. Select In Work.
+11. Click OK.
+[Image]
+Task 3: Assign Choices to the Option Set
+1. Observe the option set and click the View information icon for the Drill 1300 Standard & Heavy Duty option set.
+2. Select the Structure tab.
+3. Click the Manage Choices icon.
+4. Select the Select All checkbox.
+5. Click OK to add choices to the option set.
+[Image]
+In this exercise, you:
+- Created and assigned an option set
+- Added product choices to the option set
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[13] Assign Expressions to Parts
+------------------------------------------------------------
+[Image]
+You can assign expressions while editing a part.
+Consider these three prerequisites for assigning expressions to parts:
+1. An option set is assigned to the part or its context.
+2. The assigned options set was created with Allow Assignment of Expressions to Non-Configurable Items set to Yes.
+3. The part is checked out.
+To assign expressions to a part, the Assign Expression action can be accessed:
+- From the Actions menu on the part’s Information page.
+- From the toolbar in the Choices table (accessed by adding a new tab to the part’s Information page and selecting Customize > General > Assigned Expressions).
+- From a Folder Contents table row, as a right-click action.
+- From a Search page row, as a right-click action.
+- When editing a part.
+- When editing multiple parts, using Edit Multiple Parts in the Search table or in the Folder Contents table.
+- From the tree view in the Structure tab of the part Information page row, as a right-click action.
+
+[14] Configurable Product, Configurable Module
+------------------------------------------------------------
+[Image]
+There are different approaches to managing configurable product structures. The standard rule is that you can assign usage-link expressions to a variant only if its parent node is a configurable module or configurable product.
+The basic example, on the right, shows assigning an expression directly to the Engine _1300 and Engine_HD_1300 structures. This is because the parent node is a configurable product (Drill-1300).
+The example on the left shows that you may also add a configurable module (Engine) under Drill_1300 and configure module variants of the Engine_1300 and Engine _HD_1300. Finally, to get a correct product variant structure, you set the engine module as collapsible.
+Note: The previous course, Windchill: Options and Configurable Products, discussed the configurable product and configurable module. You can also define a configurable module as collapsible or not. This is very important if the module should not be part of final BOM structure.
+
+[15] Exercise 4: Set up a Configurable Product Structure
+------------------------------------------------------------
+Mike Jones creates a configurable product structure.
+Task 1: Navigate to the Engineering folder
+1. Click the Navigator Browse link.
+2. Select the Folders link for the Drill – 1300 Series product.
+3. Select the Engineering folder.
+4. Type Drill_1300 in the Search in table field.
+5. Press Enter.
+6. Click the View information icon for the Drill_1300 Windchill part.
+[Image]
+Task 2: Make the top-level part configurable
+1. From the Information page, click the Actions menu.
+2. Select Edit Common Attributes.
+3. Click the End Item menu.
+4. Select Yes.
+5. Click the Configurable Module menu.
+6. Select Yes.
+7. Click OK.
+[Image]
+Task 3: Make a lower-level part configurable
+1. Select the Structure tab.
+2. Right-click ENGINE_1300 and select Edit > Edit Common Attributes.
+3. Click the Configurable Module menu and select Yes.
+4. Click OK.
+5. Right-click ENGINE_HD_1300 and select Edit > Edit Common Attributes.
+6. Click the Configurable Module menu and select Yes.
+7. Click OK.
+[Image]
+In this exercise, you:
+- Located the Drill_1300 part and opened its structure
+- Made the Drill_1300 and engine parts configurable modules
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[16] Assigning Expressions to Usage Links of Configurable Modules
+------------------------------------------------------------
+[Image]
+You can assign expressions to usage links of configurable modules. Consider this information for assigning expressions:
+- An option set must be assigned to the part or its context, or to the root part or the root part’s context. The context is a product or library to which this part belongs.
+- The selected part is a child of a configurable module.
+- You can assign basic or advanced expressions, if advanced expressions are supported for your site and product.
+
+[17] Exercise 5: Assign Expressions to the Engine Usage Links and Parts
+------------------------------------------------------------
+Mike Jones assigns expressions.
+Task 1: Assign Expressions to the engine usage links
+1. Select the Uses tab. Ensure the top-level node is selected in the left pane.
+2. In the Uses table, right-click ENGINE_1300 and select Assign Expression.
+You may have to do this twice, as the first time the structure is automatically checked out.
+3. Select the Engine Size option type. Do not select the Exclude checkbox. Select the Standard checkbox under the Engine Size option type.
+4. Click OK in the Assign Basic Expression window.
+5. In the Uses table, right-click ENGINE_HD_1300 and select Assign Expression.
+6. Select the Engine Size option type. Do not select the Exclude checkbox. Select the Heavy Duty checkbox under the Engine Size option type.
+7. Click OK in the Assign Basic Expression window.
+8. Click the Table views icon.
+9. Select Assigned Choices.
+[Image]
+Task 2: Set drill chucks to configurable
+1. Observe the Assigned Usage Expressions column in the Uses tab. In the left pane, right-click GEARBOX_CHUCK_1300.
+2. Select Edit > Edit Common Attributes.
+3. Click the Configurable Module menu and select Yes.
+4. Click OK.
+5. Expand the GEARBOX_CHUCK_1300 part.
+6. In the left pane, right-click KEYED_DRILL_CHUCK_1300.
+7. Select Edit > Edit Common Attributes.
+8. Click the Configurable Module menu and select Yes.
+9. Click OK.
+10. In the left pane, right-click KEYLESS_DRILL_CHUCK_1300 and select Edit > Edit Common Attributes.
+11. Click the Configurable Module menu and select Yes.
+12. Click OK.
+[Image]
+Task 3: Assign Expression to the drill chuck parts
+1. In the left pane, select KEYED_DRILL_CHUCK_1300.
+2. Right-click KEYED_DRILL_CHUCK_1300 and select Assign Expression.
+3. Select the Chuck Type option. Select the Keyed chuck checkbox.
+4. Click OK in the Assign Basic Expression window.
+5. In the left pane, right-click KEYLESS_DRILL_CHUCK_1300 and select Assign Expression.
+6. Select the Chuck Type option. Select the Keyless chuck checkbox.
+7. Click OK in the Assign Basic Expression window.
+8. Click the Recently Accessed menu and select DRILL_1300.
+[Image]
+In this exercise, you:
+- Assigned expressions to engine and drill chuck components
+- Set drill chuck parts as configurable modules and linked them to option choices
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[18] View “Where Used” Information
+------------------------------------------------------------
+[Image]
+You can view a list of objects to which a particular option choice is assigned.
+To view the Where Used information about an option choice, follow these steps:
+1. Access the details page of an option set.
+2. Select the Structure tab to view options within that option set.
+3. Select a choice under an option.
+4. In the right pane, select the Where Used tab to view the list of objects to which the choice is assigned.
+
+[19] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: What do you assign to parts or their usage links in an overloaded product structure to specify conditions?
+   ( ) Options
+   ( ) Choices
+   ( ) Expressions
+   ( ) Pools
+   ( ) Sets
+
+
+======================================================================
+MODULE: 2: Filter Configurable Product Structures
+======================================================================
+
+
+[20] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Explore how to test and validate selection logic.
+- Preview a resulting product structure.
+- Examine the rules for applying an option filter.
+- Consider how to specify filtering criteria.
+
+[21] Filter a Configurable Product Structure
+------------------------------------------------------------
+[Image]
+After options and choices have been assigned to parts in an overloaded product structure, you filter the product structure using the option filter to include or exclude parts based on the assigned choices. After the filtering criteria are applied, the resulting product structure reflects a specific configuration of that product.
+By applying the option filter, you can:
+- Test and validate the selection logic. Although some companies may use a sales configurator to create desired product configurations, filtering allows engineers to validate and troubleshoot the logic in Windchill before it is used in the configurator.
+- Preview the resulting product structure. If option filtering is set up, you can display viewables for the resulting product structure that show only the components included in the filtered structure.
+Note: The Option Filter is available only if the assigned option set is available.
+
+[22] Examine Rules for Option Filter Application
+------------------------------------------------------------
+[Image]
+The option filter can apply filtering based on the options and choices assigned to the product structure.
+The option filter applies the filtering criteria as follows:
+- If the choice selected in the option filter matches the choice assigned to a part usage, the part is included.
+- If the assigned option set allows the assignment of exclude choices, you can exclude parts from the product structure. This is the case when the exclude choice assigned to a part usage matches the filtering criteria.
+- If the assigned option set supports the assignment of choices on parts, the option filter can also filter based on choices assigned to parts. If parts have choices that match the filtering criteria, then both the choices assigned to the usage of the part as well as those assigned to the part are evaluated together to determine if the part should be included or excluded from the product structure.
+For example, an option COLOR can be assigned to a part usage link with the choices RED and BLUE. An attribute COLOR can also be assigned to that part with the values BLACK or WHITE. If the filtering criteria call for the option COLOR with the choices RED or BLACK, these choices are matched against a combined set of values (RED, BLUE, BLACK, and WHITE), and the part is included in the product structure as matching the choices for RED and BLACK.
+
+[23] Specify Option Filter Criteria
+------------------------------------------------------------
+To specify filtering criteria and to apply them to the product structure:
+- Navigate to the Structure page of the top-level part of the structure you want to filter.
+- Use the Edit Filter action.
+- Select the Option Filter tab.
+Before selecting choices, you can:
+- Override the current version of the assigned option set.
+- View the assigned option set.
+- Turn off rule checking.
+Note: If you select turn off Rule Checking when using the Option Filter tab (during the Set Filter step of the part configuration process), the system skips the check for the Minimum Required and Maximum Allowed child parts. This lets you create a variant part that violates the constraint for the number of child parts.
+- Set effectivity for choices (if date effectivity is supported for the option set).
+  - Select the choices from the Sales Choice and Design Choice tabs to define the desired configuration. These selections are matched with the choices assigned to parts and to part usage links.
+  - If the assigned option set supports the assignment of “exclude” choices, you can select the exclude choices which, if matched, cause the part to be excluded.
+  - Review all selected choices in the Summary section.
+When finished, complete the operation. When you close the Edit Filter window, the filtering criteria are applied to the product structure and the page is refreshed.
+The assigned option set is version-controlled. Therefore, a specific version of the option set is used when the option set is assigned. If you want to experiment with a different version of the assigned option set when defining filtering criteria, you can temporarily override the currently assigned option set by selecting another version. This override does not affect other users of the option set.
+Note: The ability to override is available to Product Managers, Options Managers, and product members.
+
+[24] Exercise 6: Apply an Option Filter
+------------------------------------------------------------
+Mike Jones applies an option filter to the configured product structure.
+Task 1: Apply an Option Filter
+1. Observe that both the ENGINE_1300 and ENGINE_HD_1300 parts appear in the current product structure. In the Filter command ribbon, click the Edit Filter icon.
+2. Select the Option Filter tab.
+3. Select the Chuck Type option.
+4. Select the Keyless chuck checkbox.
+5. Select the Engine Size option.
+6. Select the Standard checkbox, if necessary.
+7. Click OK to close the Edit Filter window. Notice ENGINE_HD_1300 is no longer in the product structure.
+8. Click the Expand icon for the GEARBOX_CHUCK_1300, if necessary.
+9. Observe that the KEYED_DRILL_CHUCK_1300 part is not present in the structure. You will now clear the option filters. In the Filter command ribbon, click the Edit Filter icon.
+10. Select the Option Filter tab.
+11. Select the Chuck Type option.
+12. Clear the Keyless chuck checkbox.
+13. Select the Engine Size option.
+14. Clear the Standard checkbox, if necessary.
+15. Click OK to close the Edit Filter window.
+16. Check in any checked-out objects.
+[Image]
+In this exercise, you:
+- Applied an option filter to display a selected product configuration
+- Verified the filtered structure and cleared the option filter settings
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[25] Explore Choice Selection Rules
+------------------------------------------------------------
+[Image]
+Option choices are subject to the rules defined within the assigned option set when you select filtering criteria. Therefore, some of your selections may cause other choices to be automatically selected. In other cases certain choices may become unavailable.
+If the assigned option set has include and exclude rules defined, then:
+- Selecting a choice that is included in an include rule automatically selects all associated choices.
+- Selecting a choice that is included in an exclude rule automatically turns off incompatible choices.
+Rules that govern the choice selection are evaluated by Windchill in the following order:
+- Exclude (global or set-specific) – Excludes incompatible choices.
+- Effectivity date (set-specific) – Excludes choices that are not within the effectivity range.
+- Include (global or set-specific) – Includes related target choices after the source choice is selected.
+Handling of selection conflicts follows certain principles. An option with a single-choice selection has the following effect:
+- A choice selected because of an include rule deselects any choice that may have been previously selected for the single-choice option.
+- A single-choice selection cannot be deselected if the choice is a target choice for an include rule.
+- All target choices of the include rule are ignored if setting them causes a conflict with an exclude rule.
+- If choices are part of an include rule, selecting an effectivity date can make one of the choices unavailable and thus invalidate the include rule. An error message informs you that the selected effectivity date causes a target choice to be cleared.
+Note: If you want to turn off the effect of rules on the choice selection, you can click turn off Rule Checking.
+
+[26] Discuss Saving Filter Criteria
+------------------------------------------------------------
+[Image]
+The filtering criteria that you selected for the option filter are saved as part of the filtering criteria (defined using Edit Filter). The saved filtering criteria can be retrieved and applied to the product structure to create a desired product configuration.
+To save the filtering criteria:
+- In the part’s Structure tab, navigate to the Filter action list.
+- In the Saved Filters menu, select Save.
+- In the Save Filter window, type the name.
+- If you have permissions for sharing, you can use the Share option to share these criteria with the members of your organization.
+Note: The Share these criteria with others option is available only for site administrators, organization administrators, and Product Managers.
+- Complete the operation. The saved expansion criteria are added to the Saved Filters list. The Save Filter window closes, and the saved expansion criteria are applied to the product structure.
+
+[27] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: By applying the option filter, you can do which of the following?
+   ( ) Test and validate the selection logic
+   ( ) Access the details page of an option set
+   ( ) Select the Structure tab to view options within that option set
+   ( ) Select a choice under an option
+   ( ) View the list of objects to which the choice is assigned
+
+
+======================================================================
+MODULE: 3: Create and Manage variants
+======================================================================
+
+
+[28] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Explore part configuration and examine how to specify expansion criteria and apply filters.
+- Capture inputs in a variant specification and define a variant specification.
+- Generate a variant and compare variant specifications.
+
+[29] Create and Manage the variants Process
+------------------------------------------------------------
+[Image]
+
+A part configuration process is the process of creating a variant structure from a configurable module (or configurable product) structure. You can use a part configuration process to fully define the variant based on the filters and logic associated with the configurable module.
+With the configuration process you can:
+- Combine list-based selection with an advanced selection logic.
+- Capture all inputs and definitions in the variant specification.
+- Select any existing matching variant specification or variants for reuse.
+- Generate a variant structure with the module variants for all configurable components, with part numbers assigned to all parts in the structure.
+
+[30] Configure Parts to Create Variant Structures
+------------------------------------------------------------
+[Image]
+Part configuration is a multistep process that you can use to define various aspects of the structure. Depending on the type of logic and the applicable filters used, you can define all configurable aspects for the created variant.
+For example, you may want to select a part version by defining a configuration specification and then specify filtering criteria for only those filters that are applicable to this variant, skipping irrelevant definitions.
+The definitions and inputs you provide are captured in a variant specification. Before saving a variant specification, use the configuration process to reuse any of the existing matching variant specifications to avoid creating duplicate objects. Finally, at the end of the process, you can also generate a deliverable, or you can do this later with a saved variant specification.
+To start the configuration process, use the Configure action. A Configure window opens to guide you through the configuration steps. Some of the configuration steps are optional; you can skip them and make only those selections that are relevant to your configuration process.
+Note: You can also initiate the Configure action in the Product Structure Explorer by selecting File > Options and variants > Configure.
+
+[31] Specify Expansion Criteria and Apply Filters
+------------------------------------------------------------
+[Image]
+In the first step of the configuration process, you can specify the filtering criteria that are applied to the part structure.
+You can apply more than one filter to the part structure.
+Certain filters are available out of the box, such as the Configuration Specification and Spatial Filter. In addition to out-of-the-box filters, your company may implement custom filters to define the contents of the resulting part structure. The option filter is available if an option set is assigned to this part or product (or a corresponding container).
+To complete the Set Filter step:
+- If necessary, choose the configuration specification to use.
+- Select the tab for the filter to set and specify the filtering criteria.
+- Specify how you want to apply selections by choosing Apply to top level object or Apply latest for unresolved dependents.
+- After you have made all your selections on this page, you can save them and continue with the configuration process by clicking Save. If the variant specification has not yet been created, you are placed in the Variant Specification step where you can choose the name of the variant specification that captures your selections. To return to where you were in the configuration process, click Continue.
+- When finished specifying the filters, click Next to go to the next step of the configuration process, or click Finish to save the variant specification with the specified inputs and exit the configuration process.
+
+[32] Provide Inputs for Part Parameters
+------------------------------------------------------------
+[Image]
+In step two of the configure process, you provide input values for the parameters that govern the customizable aspects of the variant part
+To provide inputs for parameters, review the following steps:
+- If the part contains advanced selection logic, you are presented with a few input pages from which you can select values for the specified parameters.
+- Click Next to proceed through the input pages. You can open the left pane of the input pages to view how the product structure is updated based on your selections.
+- After you have made all your selections on each page, you can save them and continue with the configuration process by clicking Save. If the variant specification has not yet been created, you are placed in the Variant Specification step where you can specify the name of the variant specification that captures your selections.
+- To return to where you were in the configuration process, click Continue.
+- After you have finished defining the parameter values, you can review your inputs. The Review Inputs table displays each parameter with its selected value. Additionally, the Notes column displays the value of the calculationExplanation property if it has been defined for a parameter. If you desire to change any of your input values, use the Edit Selected Parameter action.
+- Click Next to view the possible variant solutions. The left pane displays the product structure of a proposed variant solution. The Variant Solution table in the right pane describes the configuration selections for this solution. If more than one solution is available, select the desired solution. Once you have identified the solution, click Next to move to the next step of the configuration process.
+
+[33] Reuse Existing Variant Specifications and Variants
+------------------------------------------------------------
+[Image]
+You can reuse any of the matching existing variant specifications or variants. Any that exist are found during the Preview step.
+You can use the preview step to either reuse any of the matching existing variant specifications or variants, or continue with the configuration process and create a new variant specification. If there are matching results, the Matching Variant Specifications table identifies the variant specifications and variant parts that match the inputs and definitions you provided in the previous steps of the configuration process.
+To complete the preview step:
+- Review the matches in the Matching Variant Specifications table.
+- Select one of these actions:
+  - Go to the selected Variant Specification information page – Click Finish to close the window and go to the Information page of the existing variant specification you selected. This is specific to certain available scenarios depending upon product configuration.*
+  - Go to the selected Module Variant information page – Click Finish to close the window and go to the Information page of the existing variant part you selected. This is also specific to certain available scenarios depending upon product configuration.*
+  - Use selected Variant Specification – When you click Next to continue with the configuration process, input values for the current variant specification are set to those from the selected variant specification. This tool is specific to certain available scenarios depending upon product configuration.*
+  - Create a new Variant Specification – Available for all scenarios.* Click Next to continue with the configure process to create a variant specification and request deliverables.
+*Specific scenario information is found in the Help Center.
+
+[34] Define a Variant Specification
+------------------------------------------------------------
+[Image]
+Use the Configure action to create a variant specification.
+A variant specification is a collection of inputs and selections, specified for a particular configurable module structure in preparation for creating
+a variant.
+In the Variant Specification step of the configure process, you specify the name and description for the variant specification. After you have completed the definition of the variant specification, you click Finish to end the configuration process.
+
+[35] Generate a Variant
+------------------------------------------------------------
+[Image]
+The final step in the process is to generate the variant part.
+In this step, you can either reuse an existing matching variant part found by Windchill or create a new variant part.
+Alternatively, you can request to generate a variant from the Information page of a variant specification by using the Request Deliverables action.
+Review the Matching Variant Part(s) table for possible matches. Select one of these actions to define a variant part:
+- Use Selected Module Variant – If you identified a matching variant part, select this option to reuse that variant part and attach it to the variant specification.
+- Update Selected Module Variant – You can select a non-matching variant part (a part with the matching status as No) and use this option to update this part and make it matching.
+- Revise Selected Module Variant – You can revise the selected module variant, generate the variant part, and associate it to the variant specification. This option is available for the checked in variant.
+- Create New Module Variant – Select this option if no matching variant exists, or if you need to create a new (duplicate) variant part.
+To complete the configuration process, click Finish.
+Note: If you want custom, modeled attributes on your configurable module to be carried over to the variant generated from it, view the documentation on Windchill customization.
+
+[36] Exercise 7: Generate a Variant
+------------------------------------------------------------
+Mike Jones generates two variants for the Drill-1300 Series product and then views the results.
+Task 1: Generate a Variant
+1. Click the Actions menu and select Configure.
+2. Select the Option Filter tab.
+3. Select the Chuck Type option and then select the Keyed chuck checkbox for the Chuck Type option.
+4. Select the Engine Size option and for Engine Size, select the Standard checkbox.
+5. Click Next three times.
+6. Type Variant Spec Keyed Chuck in the Name field.
+7. Click Next. Ensure the Create New Module Variant choice is selected.
+8. Click Finish to create the variant.
+9. Click the Recently Accessed menu and then select the Drill_1300 configurable product.
+10. Click the Actions menu and select Configure.
+11. Select the Option Filter tab.
+12. Select the Chuck Type option and then select the Keyless chuck checkbox for the option.
+13. Select the Engine Size option and for Engine Size, select the Standard checkbox, if necessary.
+14. Click Next three times.
+15. Type Variant Spec Keyless Chuck in the Name field.
+16. Click Next. Ensure the Create New Module Variant choice is selected.
+17. Click Finish to create the variant.
+[Image]
+Task 2: View the Variants
+1. Click the Recently Accessed menu and select the Drill_1300 configurable product.
+2. Ensure that the Structure tab is active and select the New Tab icon to add a new tab for variants.
+3. Click the Customize menu.
+4. Hover over Related Objects.
+5. Select the checkboxes for Variants and Variant Specifications.
+6. Right-click New Tab 2 and select Rename Tab.
+7. In the Rename Tab window, type Variants and click OK.
+8. In the Module variants table, click the View information icon to the right of the first newly created variant.
+9. Select the Structure tab to view the variant structure.
+[Image]
+In this exercise, you:
+- Generated keyed and keyless chuck product variants
+- Reviewed variant specifications and variant structures
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[37] Variant Parts Preferences
+------------------------------------------------------------
+[Image]
+There is a preference that enables an administrator to control who can create deliverables.
+The Variant Requestor set to Generic User preference allows an administrator to control who can create deliverables (variant parts) for a selected structure. If the preference is set to Yes, then the creator of the variant part is determined by the value of the com.ptc.dto.delivery.guy property located in the codebase\com\ptc\wpcfg\wpcfg.properties file. If the preference is set to No, then the current user who requested the deliverables is the variant part creator.
+
+[38] Discuss Module Variant Information Page
+------------------------------------------------------------
+[Image]
+Validations can be run from a module variant’s Information page.
+You can view information on the configurable modules and the variant specifications that are associated with the module variant.
+To access this information, go to the module variant Information page, add a new tab, and then customize the view by selecting Customize > Related Objects.
+You can add variants and variant specifications.
+Module variants
+Display the Module variants table, which displays the configurable modules to which the part is associated as a variant. You can perform the following actions from this table:
+- Remove this module variant so that it is no longer associated with a selected configurable module as a variant. Select a configurable module and use the action “Remove association from being re-used as a variant for the configurable module.”
+- Validate whether the relation between the selected configurable module and the module variant is still valid. Select a configurable module and click the icon for “Verify that a part can be re-used as a variant for a configurable module.” Windchill then reports validation results. If the relationship is no longer valid, it removes the configurable module from the table.
+Variant specifications
+Display the Variant Specifications for this Module Variant table, which lists variant specifications that exist for this module variant. From this table, you can:
+- Compare information between two variant specifications. Select two variant specifications and click the Compare Information icon.
+- Compare variant solutions. Select two variant specifications and click the Compare Variant Solution icon.
+- Delete the variant specification associated with this module variant. Select a variant specification and click the Delete Selected Object icon.
+To compare two variant part structures, you can use the Compare to Part Structure action. From the Actions menu, select Compare > Compare to Part Structure and select another module variant with which to compare.
+
+[39] Explore Variant Specification Information Page
+------------------------------------------------------------
+[Image]
+The information page of a variant specification is accessed by clicking the View information icon in the Folder Contents table.
+From the information page, you can perform actions on the variant specification as well as view attributes and additional information. The information pages contain a list of applicable actions. The availability of these actions depends on the status of the variant specification, as well as your access to the variant specification. These specific actions can be found in the Help Center. You can also customize the tabs to show information specific to your variant specification use cases. Your system administrator may have already performed this customization.
+
+[40] Reconfigure a Variant Specification
+------------------------------------------------------------
+[Image]
+You can reconfigure a variant specification by specifying different filtering criteria and providing different inputs for the parameters that you specified during the part configuration process. When reconfiguring a variant specification, Windchill uses the latest iteration of the configurable module only when “Apply to top level object” is selected; otherwise, it uses the part iteration associated with the variant specification.
+To reconfigure a variant specification:
+- Navigate to the Information page of the variant specification and use the Reconfigure option from the Actions menu.
+- In the Reconfigure window, change the selections as needed and click Next to move to the next page.
+- You can save the selections you made on each page and continue with the reconfiguration process by using the Save option.
+- In the Preview step, select an appropriate action:
+  - Go to the selected Variant Specification information page – Click Finish to close the window and go to the Information page of the existing variant specification you selected.
+  - Go to the selected Module Variant information page – Click Finish to close the window and go to the Information page of the existing variant part you selected.
+  - Create a new Variant Specification – Click Next to complete the modification of the variant specification and request deliverables, if required. You can change the description of the variant specification before proceeding to the next step.
+
+[41] Exercise 8: Reconfigure a Variant
+------------------------------------------------------------
+Mike Jones reconfigures a variant specification and views the variant solution.
+Task 1: Reconfigure a variant specification
+1. Click the Recently Accessed menu and select the Drill – 1300 Series product.
+2. Click the Engineering breadcrumb link in the upper left of your screen.
+3. Delete any content from the Search in Table field.
+4. Click the View information icon for the Variant Spec Keyed Chuck variant specification.
+5. Click the Actions menu and select Reconfigure.
+6. In the Set Filter step window, select the Option Filter tab.
+7. Select the Engine Size option and clear the Standard checkbox.
+8. Select the Heavy Duty checkbox.
+9. Ensure the Chuck Type is still set to Keyed chuck and then click Next.
+10. In the Set Parameters step, click Next.
+11. In the Preview step, click Next.
+12. In the Variant Specification step, click Next.
+13. In the Module Variant step, select the Create New Module Variant option, if necessary.
+14. Click Finish to create the new module variant.
+15. Click the Actions menu and select View Variant Solution to generate the variant parts list.
+16. Click Close.
+17. Close the browser.
+[Image]
+In this exercise, you:
+- Reconfigured a variant specification with a new engine selection
+- Generated and reviewed the updated variant solution structure
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[42] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: In the final step of the part configuration process, you can do which of the following to complete the process?
+   ( ) Use the Configure action
+   ( ) Reuse an existing matching variant part found by Windchill
+   ( ) Preview the existing variant
+   ( ) Provide input values for the parameters that govern the customizable aspects of the variant part
+
+
+======================================================================
+MODULE: 4: Explore Conditional Rules
+======================================================================
+
+
+[43] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Discuss conditional rule principles.
+- Explore conditional rule structure.
+- Examine global and local conditional rule application.
+- Conclude by discussing conditional rule expression validation.
+
+[44] Use Conditional Rules
+------------------------------------------------------------
+[Image: A person holding a tablet in a warehouse Description automatically generated]
+You use conditional rules to control the desired behavior during the choice selection process in the Option filter.
+
+[45] Conditional Rules Principle
+------------------------------------------------------------
+[Image: A screenshot of a computer Description automatically generated]
+Conditional rules use IF and THEN statements to specify when certain option choices should be included, enabled, or disabled based on the choice selections that the user specified in the Option filter.
+For example, if the country is Switzerland and the native language is French, then the included documentation will be in French, German, and Italian.
+
+[46] Conditional Rules Structure
+------------------------------------------------------------
+[Image: A screenshot of a computer Description automatically generated]
+Conditional rules consist of two parts: IF and THEN.
+The IF part describes the selections that trigger a certain action. The IF part contains one or more Boolean expressions that refer to the option choices. Expressions are combined by an OR.
+The THEN part describes the action that should be applied to a set of choices when the IF expression is evaluated to TRUE. The possible actions are turn off, turn on, and include.
+
+[47] Conditional Rule Global and Local Rule Application
+------------------------------------------------------------
+[Image: A screenshot of a computer Description automatically generated]
+Conditional Rule Evaluation
+The rules are evaluated when you specify the choice selection criteria in the Option filter tab of the Edit Filter user interface.
+Global or Local Rule Application
+You can create conditional rules within an option pool (global rules) or within an option set (local rules). You can create, edit, and delete conditional rules in the Conditional Rules tab from the option pool or the Option Set page.
+
+[48] Conditional Rule Syntax
+------------------------------------------------------------
+[Image]
+A conditional rule can have multiple expressions in the IF part. Each row in the If section of the window represents an expression.
+Consider the following guidelines for entering conditional rules.
+A conditional rule can have multiple expressions in the IF part. Each row in the If section of the window represents an expression. The OR operator is implied between the rows of expressions. For example, two expressions can be combined in the following IF statement:
+[Country = Canada && Language = French] OR [Country = Switzerland && Language = German]
+The conditional rule can have multiple THEN statements. For example:
+[Country = Canada && Language = French] OR [Country = Switzerland && Language = German] --> Include (Color = Red, Size = Medium) turn on (Speed = Fast)
+
+[49] Validate Conditional Rule Expressions
+------------------------------------------------------------
+[Image]
+Companies can create their own method for validating assigned expressions, which are used on Part, PartUsageLink, PartUsageOccurances, and ExpressionAlias objects. For details on how to perform this operation, consult the Help Center.
+Note: The ability to assign advanced expressions and validate with customized validation is an advanced capability that is subject to a separate license entitlement.
+
+[50] Exercise 9: Assign Advanced Expressions
+------------------------------------------------------------
+You will sign in as two users in this exercise. First, you sign in as wcadmin to update the mjones user profile. Next, you sign in as mjones and create a conditional rule.
+Task 1: Update the Mike Jones Profile
+1. Launch the browser.
+2. Sign in to Windchill as wcadmin/wcadmin.
+3. Navigate to the PTC Power Equipment organization Profiles page.
+4. In the License Profiles table, click the View information icon for the PTC Smart Platforms license profile.
+5. In the Profile Members table, click the PTC Smart Platforms License link.
+6. Click Actions > Edit Group.
+7. Click the Add Members step.
+8. Click the Add members to group icon.
+9. Type mjones in the User Name field.
+10. Click Search, then click OK.
+11. Select the Gold, Azra member.
+12. Click the Remove Selected Objects icon.
+13. Click Finish.
+14. Close the browser.
+[Image]
+Task 2: Assign an advanced expression
+1. Launch the browser and sign in as mjones/ptc.
+2. Navigate to the Details tab of the Drill – 1300 Series product context.
+3. Select the Option Pool tab, then the Conditional Rules tab.
+4. Click the New Conditional Rule icon.
+5. In the Number field, type 01 and click Next.
+6. In the If Expression field, type (“Heavy Duty” + “Keyed chuck”).
+7. In the Then Choices field, type “Standard” and change the Action to Disable.
+8. Click the Add Rows icon.
+9. In the Then Choices field, type “Keyless chuck” and change the Action to Disable.
+10. Click Finish.
+[Image]
+In this exercise, you:
+- Updated a license profile to include Mike Jones
+- Created a conditional rule using an advanced expression and disabled conflicting choices
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[51] Exercise 10: Filter By Advanced Expression
+------------------------------------------------------------
+Finally, Mike Jones uses the advanced expression to filter the product structure.
+Task 1: Filter the product structure by advanced expression
+1. Click the Recently Accessed menu.
+2. Select the Drill_1300 configurable end item.
+3. Click the Structure tab.
+4. Select the Edit Filter icon.
+5. Select the Option Filter tab.
+6. Click the Engine Size option.
+7. Select the Heavy Duty choice.
+The conditional rule automatically applies the condition to the choices.
+8. Click OK. Note the change to the product structure.
+[Image]
+In this exercise, you:
+- Applied an option filter using an advanced rule
+- Reviewed how the conditional rule changed the product structure
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[52] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Conditional rules use which of the following to specify when certain option choices should be included, turn on, or turn off, based on the choice selections that the user specified in the Option filter?
+   ( ) XML Publishing Rules
+   ( ) sBOM preferences
+   ( ) IF and THEN statements
+   ( ) Compare to Part
+
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[53] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Examine Expressions, Variants, and Conditional Rules course!
+You have successfully learned to assign expressions to parts, filter product structures, and create and manage product variants. This course has equipped you with the skills necessary to utilize advanced conditional rules effectively.
+Throughout this course, you have gained several key skills and insights:
+- Assign expressions to parts and usage links to control product configurations.
+- Filter configurable product structures based on assigned options and choices.
+- Create and manage product variants for the Drill-1300 product family.
+- Implement advanced conditional rules to enhance selection logic in product configurations.
+Thank you for your dedication and hard work throughout this course. Your achievement in mastering these skills will greatly enhance your capabilities in engineering product configuration management. Keep up the great work!
+[Image]

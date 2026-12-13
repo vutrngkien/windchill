@@ -1,0 +1,1119 @@
+# Windchill: Manage Workspaces for Creating CAD Data (course 187)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Manage Workspaces for Creating CAD Data
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview Learn the basic concepts of managing Creo Parametric design data in Windchill. Register a Windchill server with Creo Parametric and explore the Creo Parametric-to-Windchill access points. Learn to create and share your Creo Parametric designs using Windchill. Intended audience Design Engineer Course prerequisites - Windchill: Overview - Windchill: Locate and View Information - Windchill: Explore Document Management - Creo: Fundamentals of Solid Modeling 1 | Course competencies - Describe the Windchill CAD data management process for creating and sharing Creo Parametric design data - Register a Windchill server with Creo Parametric and access Windchill tools from the CAD interface - Create, activate, and manage workspaces for storing and organizing work-in-progress CAD data - Create or import CAD data and store it in Windchill workspaces using appropriate data management actions - Check CAD documents into Windchill commonspace and resolve common data management conflicts during the check-in process
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+
+[3] Course scenario
+------------------------------------------------------------
+Throughout this course, you follow the manage design data step of the CAD data management process.
+Using a server-registered workspace, you create and import new Creo Parametric design files, save them to your private workspace, and check them into the Windchill commonspace.
+Once your CAD files are checked into Windchill, they are available to other users, enabling team collaboration.
+[Image]
+Create a new workspace or use an existing workspace Create and activate a workspace Create new models or import new data from your local drive Create or import new CAD data Manually resolve incomplete objects Resolve any data conflicts Connect Creo Parametric to a Windchill server Register to a Windchill server Store the new data in Windchill commonspace Check in the CAD data
+You will take on the persona of Casey Johnson, a newly-hired mechanical engineer for the belt sander production team at PTC Tools. You are an experienced Creo Parametric user, yet unfamiliar with Windchill’s CAD integration tools. The priority of your first week is to learn the basics of creating, importing, and checking in new CAD data using the Creo Parametric-to-Windchill access points.
+Your team has begun developing a new eco-friendly belt sander motor, and you have also been tasked with designing a new variation of the belt sander table component. You will create your two new models in Creo Parametric and check them into the Windchill database, making your designs available to the rest of your team for collaboration.
+If you need assistance as you work through the exercises, ask for help from the PTC Community.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+[4] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab tab and follow the steps to provision your VM.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient desktop icon to start Windchill. The Windchill Client command window will open.
+Please wait while Windchill starts. After around ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+
+======================================================================
+MODULE: 1: Windchill CAD data management process
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Describe how Windchill stores and manages Creo Parametric CAD data using CAD documents.
+- Explain the relationship between CAD document structures and Windchill product structures (eBOMs).
+- Identify the major steps in the Windchill CAD data management process.
+- Describe how workspaces, CAD creation, and check-in support team collaboration.
+
+[6] Manage CAD data in Windchill: Overview
+------------------------------------------------------------
+[Image]
+Windchill stores and manages computer-aided design (CAD) data. This data is essential for product design.
+CAD data is created using a dedicated CAD tool. The most commonly used CAD tools are:
+- PTC Creo Parametric
+- SolidWorks
+- CATIA
+- AutoCAD
+You can store and manage CAD data that has been created in all of these tools in Windchill.
+CAD integration with Windchill
+The complex structure of CAD data—composed of multiple and interdependent files—requires a specific Windchill integration. Windchill uses CAD document business objects to store and manage CAD content and information developed using a CAD authoring tool, such as Creo.
+For example, if your company manufactures fountain pens, your CAD documents should store the CAD content file, along with its attributes and the dependencies between components and related drawings. Each CAD document has a specific icon depending on its type and authoring application.
+The CAD integration with Windchill will track CAD information and maintain data integrity. For example, you can rename a CAD model in Windchill, yet you will not have issues when opening CAD assemblies in Creo that use this component.
+The CAD integration will also publish Windchill information in the CAD model. For example, CAD document version or lifecycle state information is mapped to specific parameters that can be inserted into a drawing title block. The related set of files forms a CAD document structure.
+CAD and Windchill product structures (eBOMs)
+A Windchill product structure, also called an eBOM (engineering bill of materials), is composed of Windchill part objects (also referred to as Windchill Technology Parts, or WTParts). A part object is represented in Windchill by a gear icon .
+Descriptors such as Windchill or CAD documents can also be added to complete the component definition. In the example above, the Fountain-Pen part is described by a Fountain-Pen CAD assembly, a Pen Drawing, and a Cap Drawing.
+The CAD integration can automatically create the product structure based on the CAD document structure. This dual structure allows greater flexibility when the product structure includes elements that are not modeled by a CAD application. For example, if you manufacture the fountain pen, the ink may be produced by a supplier, and you will not model the ink in your CAD structure.
+The product structure can then be restructured independently from the CAD to form one or more bills of materials (BOMs) that will be used to define the manufacturing and service processes.
+
+[7] Process overview
+------------------------------------------------------------
+[Image]
+Windchill functions as a CAD data management system, intended to address information control and development processes. In its simplest case, CAD data management in Windchill helps you store and retrieve CAD files as you work on them. Windchill can manage data for many different CAD systems (such as CATIA V5, NX, SOLIDWORKS, or Inventor). But this course focuses on Creo Parametric data and on creating and managing Creo Parametric design files.
+There are two high-level steps of Windchill CAD data management:
+1. Manage design data – Enables the creation and management of CAD data from various CAD authoring tools integrated with the Windchill capabilities. This step is discussed in the Windchill: Creo Parametric Data Management 1 course.
+2. Manage design development – Manages the concurrent development of CAD designs from concept through retirement, ensuring participants have access to the required information. This step is discussed in the Windchill: Creo Parametric Data Management 2 course.
+Manage design data
+[Image]
+The goal of the manage design data step of the CAD data management process is to enable the creation and management of CAD data from Creo Parametric (or other compatible CAD authoring tools) and to integrate it with Windchill capabilities. When CAD files are created and checked into Windchill, they are made available to other users, enabling group collaboration.
+The manage design data step involves the following:
+1. Start by registering one or more Windchill servers with Creo Parametric, setting one server as the primary server. Once registered, you can access Windchill functions from the Creo Parametric user interface.
+2. Create and activate a new workspace or activate an existing workspace. In a server-registered Creo Parametric session, the active workspace is your default data storage and retrieval location.
+3. Create new Creo Parametric models and drawings, then save them to the active workspace. If required, specify the model parameter values and designate them in Windchill. You can also import new objects (such as CAD data sent to you from suppliers or customers) into the active workspace from your local disk.
+4. To share your work with others, check in your new CAD data to the Windchill commonspace, specifying a Windchill storage location. You can initiate a check-in from Creo Parametric or from the workspace.
+5. Resolve any data conflicts if they arise.
+6. Complete the check-in. The CAD data now resides in Windchill commonspace, and other designers can access, collaborate on, and use your CAD models and drawings.
+The manage design development step of the CAD data management process is discussed in the Windchill: Modify and manage CAD data course.
+
+[8] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: What is the main goal of the manage design data step in the Windchill CAD data management process?
+   ( ) To create and manage CAD data from Creo Parametric and connect it with Windchill capabilities
+   ( ) To replace Creo Parametric with the Windchill embedded browser
+   ( ) To create manufacturing service plans for every product
+   ( ) To remove product structures from Windchill commonspace
+Q2: What does Windchill use to store and manage CAD content and information from Creo Parametric?
+   ( ) Change notices
+   ( ) Promotion requests
+   ( ) CAD documents
+   ( ) Problem reports
+
+Answer: a
+Answer: c
+
+======================================================================
+MODULE: 2: Windchill server registration
+======================================================================
+
+
+[9] Objectives
+------------------------------------------------------------
+Registering to a Windchill server integrates Windchill functionality with your CAD application. You begin the CAD data management process by registering one or more Windchill servers with Creo Parametric and designating a primary server. Once registered, you can access Windchill tools and utilities from the Creo Parametric user interface.
+By the end of this section, you will be able to:
+- Register a Windchill server with Creo Parametric and set a primary server.
+- Identify the Windchill access points available in the Creo Parametric interface.
+- Use the embedded browser, Folder Browser, and Model Tree to access Windchill functions.
+- Monitor Windchill transactions and resolve issues using Event Management.
+
+[10] Exercise 1: Register to a new Windchill server
+------------------------------------------------------------
+[Image]
+It is your first day on the belt sander production team, and you receive a new computer.
+To begin your assigned CAD work, you will need to register Creo Parametric to the Windchill server for the first time.
+Registering to the server makes Windchill operations available to you within the Creo Parametric user interface, enabling you to create new CAD documents and upload the data to Windchill from Creo Parametric.
+[Image]
+Task 1: Register Creo Parametric to a Windchill server
+1. Launch Creo Parametric using the icon on your desktop, select the Creo Parametric (default) startup configuration, and click Start.
+2. From Creo Parametric, click File > Manage Session > Server Management.
+3. In the Server Management dialog, from the Server menu, select Register New Server.
+You can also right-click in the Server list and select Register New Server from the shortcut menu.
+4. In the Register New Server dialog, type Windchill in the Name field.
+5. Type http://ptc-training.ptc.com/Windchill in the Location field.
+6. Click Check to verify the server connection.
+7. Sign in as user cjohnson with password ptc.
+8. From the Workspace list of the Register New Server dialog, verify that the Workspace on the Belt Sander workspace is selected, and click OK to complete the server registration.
+Since you have not previously worked with Windchill and are establishing your initial connection to the server, you will be presented with the system-generated default workspaces for the products and libraries you have access to. If you had previously worked with Windchill and were reestablishing your server connection, your user-created workspaces would also be available in the Workspace list.
+9. From the Server list in the Server Management dialog, select Windchill and click Server > Set as Primary Server. Notice that the server and workspace icons are active.
+You can also right-click the server name from the Server list and select Set as Primary Server from the shortcut menu. You can register multiple Windchill servers, but you can set only one as the primary (active) server.
+10. Close the Server Management window.
+Creo Parametric is now connected to Windchill. You can access Windchill operations from the Creo Parametric user interface and its embedded browser.
+In this exercise, you:
+- Registered Creo Parametric to a Windchill server
+- Verified the connection and authenticated user credentials
+- Selected the default workspace for the Belt Sander project
+- Set Windchill as the primary server
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[11] Register a Windchill server
+------------------------------------------------------------
+[Image]
+Server Management dialog | [Image]
+Register New Server dialog
+To be able to upload CAD data to Windchill from Creo Parametric, you must first register one or more Windchill servers with Creo Parametric and set one server as the primary server. Registering a server integrates Windchill with Creo Parametric, making Windchill functions available within the Creo Parametric user interface. To do this, access Server Management from Creo Parametric by selecting the File > Manage Session > Server Management menu. The Server Management dialog opens.
+The server registration process involves the following steps:
+1. From the Server Management dialog Server menu, select Register New Server to open the Register New Server dialog. In this dialog, type the name or alias for the Windchill server and specify the server URL. Note: Many configuration options in config.sup and config.pro reference Windchill. These options use the name or alias in the path string. It is a recommended best practice for administrators to establish a standard name for Windchill server registration to ensure proper operation of site-wide configurations that reference Windchill.
+2. Click Check to verify the connection to Windchill. The verification prompts you to enter your Windchill Username and Password.
+3. After verifying the connection, you will see a list of workspaces. Select your active workspace. A workspace is a private project space that manages your data and interactions with Windchill. Click OK in the Register New Server dialog to complete the registration. The Server Management dialog opens.
+  - Note: If this is your first time registering to the Windchill server, Creo Parametric may display a set of default workspaces. These workspaces are system-generated for each context you can access. Initially, they serve as placeholders and remain inactive until you select one. You can either choose a default workspace or create your own for a context.
+4. From the Server Management dialog, activate the primary server by selecting the server's name from the Server list and then selecting the Server > Set as Primary Server menu option. Click Close to exit the dialog. Creo Parametric is now connected to Windchill, the workspace selected in the previous step is active, and you can access Windchill functions from the Creo Parametric user interface. Note: Creo Parametric enables users to register multiple Windchill servers. The primary server is the active server for all data management functions performed with Creo Parametric. All other servers are considered secondary servers, but they can be activated as the primary server. You can have only one primary server at any given time.
+
+[12] Windchill tools in the CAD interface
+------------------------------------------------------------
+After you register and activate (set as Primary Server) a Windchill server with Creo Parametric, a set of Windchill tools and utilities becomes available to you in the Creo Parametric user interface. Use the integrated tools to generate CAD documents, manage Creo Parametric data, upload data to Windchill from Creo Parametric, and view transaction messages.
+Where to find Windchill access points in Creo Parametric:
+- CAD menus – Windchill operations are added to the Creo Parametric menus. Use these menus to perform some of the most common CAD data management functions, such as Check In and Check Out.
+- Model Tree – Right-click a CAD model name in the Model Tree to access additional Windchill commands such as Update and Undo Check Out from the shortcut menu.
+- Folder Browser – Select the Windchill Commonspace and Workspace folders from the Folder Browser to quickly display the contents of the selected location in the Creo Parametric embedded browser. For example, select the Workspace folder to display the contents of your active workspace in the embedded browser.
+- Embedded browser – Creo Parametric includes an embedded (built-in) browser that interacts with your Creo Parametric session. Use the embedded browser to view and browse for data in the locations selected from the Folder Browser.
+- Event Management – Use the Event Management utility to check and act on event messages generated by your Creo Parametric or Windchill sessions.
+Note: As of Creo Parametric 12.4.0, in-graphics messages notify you of unsynchronized server-side changes that originate from the Windchill commonspace. You can control when to synchronize changes to the models open in your Creo Parametric session.
+[Image]
+[Image]
+After you register and activate a Windchill server with Creo Parametric, several Windchill operations are added to the (right-click) shortcut menu of the Model Tree. Open a CAD part or assembly in Creo Parametric, right-click a model name from its Model Tree, and access commonly-used Windchill commands from the shortcut menu, such as Check Out and Update.
+Note: As of Creo Parametric 6.0, the current server status of objects is displayed in the Windchill Server Status column of the Model Tree. When Creo Parametric is connected to the Windchill server and the server is online, the Windchill Server Status appears in a column to the left in the Model Tree (shown above). Glyphs indicating the server status of objects in the workspace appear in the column. This reduces the need to access the workspace table to see the object server status. To add or remove this column, click the Tree Columns icon from the Model Tree toolbar.
+[Image]
+After you register and activate a Windchill server with Creo Parametric, the Windchill Commonspace and Workspace folders are added to the Folder Browser. The contents of a selected folder in the Folder Browser will appear in the embedded browser. For example, select Workspace from the Folder Browser to quickly display the contents of your active workspace in the embedded browser. Selecting Commonspace from the Folder Browser displays the contents of the registered server’s product and library contexts (to which you have access) in the embedded browser.
+Note: Throughout this course, the combination of the Windchill server’s product and library contexts is referred to as the commonspace.
+[Image]
+Creo Parametric embedded browser
+To access Windchill’s full functionality, Creo Parametric includes an embedded (built-in) browser that interacts with your Creo Parametric session. After you register and activate a Windchill server with Creo Parametric, you can use the embedded browser to view, browse for, and open data in the locations selected from the Folder Browser. The embedded browser can be displayed directly in the Creo Parametric graphics window or undocked in a separate window.
+You can perform all CAD data management tasks using the Creo Parametric embedded browser.
+Embedded browser versus stand-alone browser
+The Creo Parametric embedded browser provides full data management functionality. It can access and reference your Creo Parametric session, your local workspace cache (the client-side workspace), the server-side workspace, and the commonspace.
+A stand-alone browser, such as Chrome, is limited because it is unaware of data in your Creo Parametric session and the local workspace cache (the client-side workspace). The stand-alone browser only has access to the server-side workspace and the commonspace. Consequently, your available data management operations are fewer, and you are limited to metadata-only transactions.
+Note: You should not work with the same workspace simultaneously in both the Creo Parametric embedded browser and a stand-alone browser.
+[Image]
+After you register and activate a Windchill server with Creo Parametric, you will see the Event Management utility in the Creo Parametric File menu and in the embedded browser. Use the Event Management utility to view transactions and act on any warning or error messages generated during your server-registered Creo Parametric and Windchill sessions.
+Many transactions between Creo Parametric and Windchill happen asynchronously, so you can initiate an operation (such as Check-In or Upload) and continue working in Creo Parametric while the operation processes. Messages regarding the transactions are reported in the Event Management console. The Event Management console launches automatically when a failed transaction attempt is initiated from Windchill. If a failed transaction is initiated from Creo Parametric, the Primary Server Name (Primary) icon appears in the Creo Parametric status bar.
+To access the Event Management console from Creo Parametric:
+- Click the Primary Server Name (Primary) console status icon in the Creo Parametric status bar. Note: In this Windchill training instance, the icon name is Windchill (Primary).
+- Or click File > Manage Session > Event Management and then select the name of any server to which you are registered
+To access the Event Management console from the embedded browser:
+- Click Pick an Action > Event Management from the Primary Active Workspace page or from an Inactive Workspace page
+- Or click Quick Links > Event Management from any embedded browser page
+You will find two types of conflicts in the Event management utility:
+- Overridable conflicts: These conflicts can be resolved, or the action can be retried directly from the Event Management utility.
+- Non-overridable conflicts: These conflicts require a user to perform actions outside the Event Management utility to resolve them.
+After you register and activate a Windchill server with Creo Parametric, several Windchill operations are added to the Creo Parametric menus. Use the Creo Parametric menus to perform some of the most common data management functions, such as Check In and Check Out.
+Windchill operations in the Creo Parametric File menu:
+- New CAD Document
+- Open >
+  - Update Current
+  - Update All
+- Check In >
+  - Auto Check In
+  - Custom Check In
+  - Check Out
+  - Revise and Check Out
+  - Undo Check Out
+- Save > Save and Upload
+- Manage File >
+  - View Server Properties
+  - Refresh Server Status
+- Manage Session > Event Management
+
+[13] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Which Windchill tool can you use to view transaction messages and act on warnings or errors?
+   ( ) Event Management
+   ( ) New Workspace
+   ( ) Folder Browser
+   ( ) Model Tree
+Q2: Why do you register a Windchill server with Creo Parametric?
+   ( ) To delete all inactive workspaces from Windchill
+   ( ) To create a Creo Parametric license file
+   ( ) To prevent users from opening CAD documents
+   ( ) To make Windchill tools and operations available in the Creo Parametric interface
+
+Answer: a
+Answer: d
+
+======================================================================
+MODULE: 3: Create and activate workspaces
+======================================================================
+
+
+[14] Objectives
+------------------------------------------------------------
+In its simplest terms, a workspace is a private Windchill location for storing and retrieving your work-in-progress CAD data. Create and activate new workspaces using either Creo Parametric or Windchill.
+Alternatively, you can activate existing workspaces that you have created in previous CAD-integrated Windchill sessions. In a server-registered Creo Parametric session, the active workspace is your default CAD data storage and retrieval location.
+By the end of this section, you will be able to:
+- Explain the purpose of a workspace in the Windchill CAD data management process.
+- Create and activate workspaces from either Creo Parametric or Windchill.
+- Identify the storage locations that make up a workspace and describe their roles.
+- Configure workspace preferences and manage workspace contents for different design tasks.
+
+[15] Exercise 2: Create new workspaces
+------------------------------------------------------------
+[Image]
+Now that your Creo Parametric session is connected to the Windchill server, you need to create two new private workspaces where you can store and manage the CAD files you will create for your assigned design work.
+Create a new workspace to store your data for the motor assembly of the Eco Belt Sander product. Create a new workspace to store the belt sander table you are tasked with designing.
+You can create the workspaces using either Creo Parametric or Windchill.
+Check in the CAD data Create or import new CAD data Create and activate a workspace Register to a Windchill server Resolve any data conflicts
+[Image]
+Task 1: Create and activate a workspace in Creo Parametric
+Confirm that you have an open Creo Parametric session connected to Windchill, and that you are signed in as Casey Johnson (cjohnson/ptc).
+1. From Creo Parametric, click File > Manage Session > Server management.
+2. In the Server Management dialog, from the Workspace menu, select New.
+You can also right-click in the Workspace list of the Server Management dialog and click New from the shortcut menu.
+3. Name the new workspace Eco Belt Sander Motor.
+You will use this new workspace to manage and store CAD documents related to your work on the eco belt sander motor design.
+4. From the Context menu, select Eco Belt Sander (Product).
+A product context is (commonspace) storage for information related to a specific product or deliverable. A workspace, in essence, is a folder location within a context that is accessible only to you.
+5. Click OK to create the workspace. Notice the new workspace is shown as active in the Workspace list of the Server Management dialog.
+To activate a different workspace, double-click its name in the Workspace list. You can also select a workspace name and click Workspace > Activate.
+6. Close the Server Management dialog.
+7. From the Folder Browser, click Workspace to display the active workspace in the embedded browser. Notice the workspace is empty.
+The active workspace is your default location for storing and retrieving CAD data.
+[Image]
+Task 2: Create and activate a workspace in Windchill
+1. From the Folder Browser, select Commonspace.
+2. Click the Browse link in the Navigator.
+3. Expand the Belt Sander product and click the Workspaces link to display the My Workspaces table. The table lists all your workspaces associated with the Belt Sander product context.
+To view your workspaces associated with other contexts, you can browse to and select the Workspaces link of other product and library contexts to which you have access.
+4. In the My Workspaces table toolbar, click the New Workspace icon.
+You can also access the My Workspaces table from the Home page by selecting Customize > Workspaces to display the table and then clicking the New Workspace icon. In the Home page, the My Workspaces table lists all your workspaces, regardless of their associated context.
+5. Name the new workspace Belt Sander Table.
+You will use this new workspace to manage and store the CAD documents for your design work on the belt sander table.
+6. Verify that the Belt Sander is selected in the Context menu.
+7. Ensure the Activate Workspace checkbox is selected and click OK to create the workspace. The new workspace appears in the Primary Active Workspace page of the embedded browser.
+To edit the context of a workspace, select Edit Preferences from the Pick an Action menu in the Primary Active Workspace page or click the Edit Preferences icon from the Actions column of the My Workspaces table.
+In this exercise, you:
+- Created and activated a new workspace in Creo Parametric
+- Navigated to Commonspace in Windchill to manage workspaces
+- Created and activated a new workspace in Windchill
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[16] Introduction to the workspace
+------------------------------------------------------------
+[Image]
+Windchill provides an interface called the workspace to facilitate communication with Creo Parametric. The workspace manages CAD documents and serves as a private location where you can track and modify multiple objects and perform basic data management operations. The workspace consists of two storage locations: the client-side workspace (local cache) and the server-side workspace.
+In Windchill, the commonspace is the collection of shared folders (contexts) on a Windchill server that are accessible to you and other users who have the appropriate access privileges. The commonspace is typically subdivided into many Windchill contexts. A context is a defined Windchill product, library, or project folder. A workspace is created by an individual user and associated with a specific context. This association is used only to set the administrative settings and the default storage location for newly created objects. Associating a workspace with a context does not limit the workspace to managing only objects from that context. Working with objects from multiple contexts in a single workspace is common. You can create and manage many workspaces for contexts you have access to. This ability is useful when working on multiple tasks simultaneously. You can create a workspace for each task and separate your data by task affiliation. You can bring data into your workspace from Creo Parametric, from your local file system, or from a Windchill context (commonspace).
+In essence, a workspace is a private folder within a context accessible only to the user who created it. It has a unique characteristic: It can be registered with Creo Parametric and activated as the default location for data storage and retrieval.
+
+[17] Workspace architecture
+------------------------------------------------------------
+Creo Parametric integration with Windchill leverages four distinct storage locations:
+- Creo Parametric session memory
+- Client-side workspace (also known as local cache or local workspace) – Creo Parametric models and drawings are stored in the client-side active workspace when a File > Save action is performed in Creo Parametric.
+- Server-side workspace – Creo Parametric models and drawings are stored in the server-side workspace when a File > Save and Upload action is performed in Creo Parametric or when an Upload action is performed in the Creo Parametric embedded browser.
+  - Windchill commonspace – The commonspace is made up of shared folders called contexts. When a Check In operation is conducted in the Creo Parametric interface or in the Creo Parametric embedded browser, the CAD document is stored in a specified product or library context (also known as commonspace).
+One key feature of the Windchill architecture is the use of a client-side cache and server-side storage for each workspace. There are many benefits to the workspace using both cache and server storage:
+- Performance improves by selectively downloading only the files you need to your local workspace cache. Also, objects can remain in cache, and subsequent requests may be satisfied by using cached data.
+- Uploads and downloads occur asynchronously, enabling users to continue their work while upload and download threads operate in the background.
+- The server-side workspace provides file protection using your company's backup and recovery process.
+- Uploading designs to the server-side workspace allows users to access your work from any workstation connected to the server.
+- If the server connection is down, the CAD application can still connect to a client-side workspace in offline mode, enabling users to continue their work.
+
+[18] Create a new workspace
+------------------------------------------------------------
+[Image]
+Server Management dialog | [Image]
+My Workspaces table
+To store and manage your work-in-progress CAD data, you can either use an existing workspace (that you created in a previous CAD-integrated Windchill session) or you can use a new workspace. It is common to create a workspace for each of your design tasks, using them to separate and organize your data by task. In essence, a workspace is a private folder associated with a Windchill product or library context, used to store and retrieve your work-in-progress CAD data.
+You can create a new workspace from either Creo Parametric or Windchill.
+In Creo Parametric, to create a new workspace from the Server Management dialog. Note: To open the dialog, click File > Manage Session > Server Management.
+- Select the Workspace > New menu. From the Create New Workspace dialog, specify a workspace name and select an associated context.
+Note: Workspace names are user-defined and private.
+- Or right-click the Workspace list and select New from the shortcut menu. From the Create New Workspace dialog, specify a workspace name and select an associated context.
+Note: Once created, the new workspace is active by default.
+In Windchill, to create a new workspace from the My Workspaces table:
+- Click the Home page icon from the embedded browser, display the table by selecting Customize > Workspaces, and click New Workspace from the table toolbar. From the New Workspace dialog, specify a workspace name, an optional description, and select an associated context. In the Home page, the My Workspaces table lists all your workspaces, regardless of their associated context.
+Note: To edit the description or context of a workspace, select Edit Preferences from the Pick an Action menu in the workspace page or click the Edit Preferences icon from the Actions column of the My Workspaces table.
+- Or browse to and expand a Product or Library context, click the Workspaces link, and select New Workspace from the table toolbar. From the New Workspace dialog, specify a workspace name, an optional description, and select an associated context. From the Workspaces link, the My Workspaces table only lists your workspaces that are associated with the current Product or Library context to which you browsed.
+Note: In the New Workspace dialog, select the Activate Workspace checkbox to activate the new workspace upon creation.
+Note: As of Windchill 13.1.2, you can set a default Context preference for the New Workspace dialog. To specify a Context to be automatically populated in the New Workspace dialog, from the embedded browser, select Quick Links > My Settings > Preferences > Workspace > Export from Workspace > Set Default Context For New Workspace, then right-click and select Set Preference. If no default is set, Windchill will prompt you to select a Context in the New Workspace dialog.
+
+[19] Activate a workspace
+------------------------------------------------------------
+Activate a workspace from the: - My Workspaces table - Home page - Product Workspaces link - Library Workspaces link - Creo Server Management dialog - File > Manage Session > Server Management menu - Inactive Workspace page - Pick an Action > Activate menu - Folder Browser - Folder Tree > Server Name > Workspaces folder | [Image]
+The active workspace status is only applicable when working in an environment where Creo Parametric is connected to Windchill. In a server-registered Creo Parametric session, the active workspace is the default location for CAD data storage and retrieval.
+Setting or changing the active workspace can be conducted using the following methods:
+- New workspaces can be activated upon creation. When creating a New Workspace from the My Workspaces table, select the Activate Workspace checkbox in the New Workspace dialog. When you create a new workspace in the Creo Parametric Server Management dialog, it is automatically activated.
+- Change the active workspace by clicking the Activate Workspace icon from the Actions column of the My Workspaces table. The My Workspaces table is located on the Home page or accessible via the Workspaces link of a Windchill product or library.
+  - Note: If the My Workspaces page is not displayed on the Home page, select Customize > Workspaces to display it.
+- Change the active workspace from the Creo Parametric Server Management dialog using any of the following methods:
+  - Right-click an inactive workspace and select Activate > Workspace from the shortcut menu.
+  - Select an inactive workspace, then select Workspace > Activate.
+  - Double-click an inactive workspace from the Workspace list.
+- From an inactive workspace page, click Activate from the Pick an Action menu.
+- From the Folder Browser, expand the Folder Tree > Server Name nodes, right-click an inactive workspace, and select Activate from the shortcut menu. Note: The Server Name in this training instance is Windchill. Expand the Folder Tree > Windchill nodes from the Folder Browser to activate a workspace.
+Note: If you activate a different workspace on the same server, Creo Parametric erases items in session before connecting to the new workspace. If you activate a different workspace on a different server, Creo Parametric does not automatically erase items in session.
+
+[20] Workspace page layout
+------------------------------------------------------------
+[Image]
+All workspace pages have the same fundamental layout. Above the Object List table is a breadcrumb to the associated context, including the workspace user-defined name and status (Primary Active Workspace or Inactive Workspace), as well as the Pick an Action menu. You can activate the workspace, edit workspace preferences, access Event Management, or delete the workspace using the Pick an Action menu. These options vary depending on whether the displayed workspace is active.
+The Object List consists of three areas:
+- Workspace menus – At the top of the Object List table, the menus contain actions you can execute from the workspace. The menus are File, Edit, and Tools. The File menu contains actions for creating new items, managing items, and transferring data. The Edit menu contains actions for editing attributes, finding items, and setting object states. The Tools menu contains actions for importing and exporting data to/from the workspace, as well as synchronizing workspace information. The Tools menu appears only when the current workspace is active.
+- Workspace toolbar – Below the workspace menus, it contains icons to perform available workspace actions, such as Upload and Check In.
+- Object List table – Below the toolbar is a list of all items currently in the workspace. Additionally, the Object List table's Actions column provides actions relevant to each item. You can customize the Object List display by selecting or building table views in the View menus.
+To display a workspace page (either the Primary Active Workspace or an Inactive Workspace) in the embedded browser, use one of the following methods:
+- Select the workspace name link from the My Workspaces table.
+- Select the Windchill Workspace node from the Folder Browser to display the active workspace.
+- Select the workspace name in the Folder Tree > Server Name > Workspaces node from the Folder Browser.
+
+[21] Managing workspaces
+------------------------------------------------------------
+Often, you encounter large datasets in your workspace. You can configure your workspaces to filter which objects are displayed. Sort them, search them, and set specific preferences for how Windchill handles objects:
+- Set preferences – From the Pick an Action menu, select Edit Preferences to set your workspace preferences for how Windchill handles objects. Workspace preferences are typically set to identify the associated context, specify the target storage folder, and configuration options for all objects in a workspace. You can also select the Event Management utility or Delete Workspace from the Pick an Action menu.
+  - View menus – In the upper center of the table, the View menus filter objects displayed in the Object List table. You can create and save custom views to display the data in the way you need it.
+  - Search in table – Show objects in the workspace containing the keywords typed into the Search in table field. It automatically hides any Object List rows that do not match the specified search string.
+  - Sort columns – Click column headers to sort objects displayed in the Object List table. The sorting arrow in the image above indicates that the workspace is sorted in ascending order by Number.
+
+[22] Set the general workspace preferences
+------------------------------------------------------------
+[Image]
+Edit Preferences | [Image]
+Edit Workspace Options dialog
+You can configure your workspaces by setting workspace preferences. To access the General preferences for a workspace, click the Edit Preferences icon from the Actions column of the My Workspaces table or select Edit Preferences from a workspace’s Pick an Action menu. This opens the Edit Workspace Options dialog.
+The General tab configures several preferences:
+- Description – Update the optional description for the workspace.
+- Context – Change the context associated with the workspace.
+- Part Target folder – Specify the check-in location for new Windchill parts within the associated context's folder structure.
+- CAD Document Target folder – Specify the check-in location for new CAD documents within the associated context's folder structure.
+- View for Parts – Specify the view for all the Windchill parts in this workspace, such as Design or Manufacturing.
+- Part filter – Set the default configuration specifications that are used to select the version of Windchill parts when they are added to or updated in the workspace.
+- CAD Document filter – Set the default configuration for selecting the CAD document version when documents are added to or updated in the workspace.
+
+[23] Delete a workspace
+------------------------------------------------------------
+Remove objects from the workspace and delete it when you are finished using it. The active workspace cannot be deleted. Delete a workspace from the: - My Workspaces table - Home page - Product Workspaces link - Library Workspaces link - Inactive Workspace page - Pick an Action > Delete Workspace menu | [Image]
+To maintain a manageable list of workspaces, it is recommended that you remove objects from a workspace and delete it once you have finished using it.
+To delete a workspace, open the My Workspaces table in Windchill, select the workspace, then click the Delete Workspace icon in the toolbar or in the Actions column of the table row. You can also delete a workspace from an inactive workspace page using the Pick an Action menu. To be deleted, the workspace must be inactive (not the current active workspace). During the deletion process, Windchill prompts you to confirm the delete action.
+Note: If any new or modified (not checked out) objects exist in the workspace, they are deleted along with the workspace. If checked-out objects exist in the workspace, you receive an overridable conflict. During the conflict, you can continue and delete the workspace, but any object checkouts will be canceled.
+
+[24] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: A workspace consists of how many storage locations?
+   ( ) 1
+   ( ) 2
+   ( ) 3
+   ( ) None
+Q2: You can create a new workspace from:
+   ( ) Creo Parametric
+   ( ) Windchill
+   ( ) Command line utility
+   ( ) Both A and B
+
+Answer: b
+Answer: d
+
+======================================================================
+MODULE: 4: Create or import CAD data
+======================================================================
+
+
+[25] Objectives
+------------------------------------------------------------
+Windchill uses CAD documents to store and manage new CAD data created using Creo Parametric.
+Create new Creo Parametric models, and if required, set and designate their model parameters. Then, save and upload your work-in-progress design files to your workspace.
+When saved, Windchill creates CAD documents in which to store the new Creo Parametric files and adds them to the workspace.
+You can also import new data from your local disk (such as CAD data from suppliers or customers) into the active workspace for upload to Windchill.
+By the end of this section, you will be able to:
+- Create new CAD documents and save them to an active workspace.
+- Differentiate between the Save, Upload, Save and Upload, and Check In actions.
+- Set and designate model parameters so they are visible in Windchill.
+- Import CAD data from a local drive into a workspace and prepare it for Windchill management.
+
+[26] Introduction to CAD documents
+------------------------------------------------------------
+[Image]
+Windchill uses CAD document objects to store and manage CAD content and information developed using Creo Parametric.
+A CAD document is a revision-controlled, lifecycle-managed object containing a CAD model or drawing file. The CAD model can be a file or a set of files containing information in a CAD application format. While CAD documents can have other information (secondary content) related as attachments, the CAD model file is the primary content. For Windchill users, the CAD document becomes almost synonymous with the CAD model file. For example, initiating the Open action on a selected CAD document in Windchill opens the (primary content) model file in the CAD authoring application.
+CAD documents store:
+- Attributes
+- Version history
+- Model structure information
+- CAD authoring tool file/model file (primary content) – Windchill displays an appropriate CAD document icon based on the CAD file type (assembly, CAD part, or drawing) stored as primary content.
+- Attachments (secondary content)
+- A viewable representation of the primary content
+CAD documents typically represent elements of a CAD assembly structure and can be associated with Windchill part objects that comprise a parallel product structure. This allows the exchange of attributes between Windchill parts and CAD documents.
+
+[27] Understand the Save, Upload, and Check In actions for CAD documents
+------------------------------------------------------------
+[Image]
+There are four methods for storing Creo Parametric files in a workspace: Save, Upload, Save and Upload, and Check In.
+It is important to understand the differences between these functions, where the saved information is stored, and when it is most appropriate to use each action:
+- Save – When you perform a Save from Creo Parametric, your in-session modifications are saved to the active client-side workspace (local cache). If you ever lose your connection to Windchill, Save will still store changes to your design files to the local cache. Because files in the local cache are susceptible to local file system issues, such as viruses or hard disk failures, it is not recommended to store files long-term in the local cache.
+Note: Saving a new Creo Parametric model to the local workspace creates a CAD document (a Windchill object) that contains the Creo Parametric model file.
+- Upload – When you select the Upload action from the workspace’s Object List table in the embedded browser, modifications that were saved to your client-side workspace (local cache) are uploaded to the server-side workspace (your personal folder location on the Windchill server). Use the Upload action to store your design securely on the server while keeping it invisible to other users. It is best practice to upload incremental modifications to your designs when significant changes have occurred. Storing content in the server-side workspace provides additional security, as it is protected by your implementation's backup and recovery process. CAD documents in the workspace do not have iterations, and each upload replaces the existing content with the modified content from the local cache. The Modified Status column in the workspace’s Object List table displays the Upload icon if files have been modified in the local cache but not uploaded. For new objects, uploading will set the initial revision and iteration.
+- Save and Upload – The Save and Upload command available from the Creo Parametric File > Save menu saves in-session modifications to the local workspace cache and uploads the modified files to the server-side workspace. Once again, as with the Upload action, using Save and Upload is a best practice for storing incremental modifications to your designs.
+Note: The config.pro option dm_upload_objects determines whether an upload is performed in the background when the Save operation is run.
+- Check In – The Check In operation stores in-session and workspace CAD documents in a shared Windchill context (commonspace). You can initiate a check-in from Creo Parametric or the workspace. Unlike the Save/Upload/Save and Upload operations, the check-in action does not replace existing content but generates a new iteration of the CAD document in commonspace. A check-in to commonspace signals to other users that modifications are complete and that they can access the shared new designs or design changes from the Windchill context.
+Note: The primary action lines indicate where the Windchill-to-CAD application integration is optimized to enable multiple operations to occur with a single end-user action.
+
+[28] Instructor demonstration: Save, upload, and check-in
+------------------------------------------------------------
+Save, upload, and check-in: - Create a New design file in Creo Parametric. - Use the Save action from Creo Parametric. The CAD document is added and saved to the active client-side workspace. - Use the Save and Upload action from Creo Parametric to save the CAD document to the client-side workspace and upload it to the server-side workspace. - Use the Check In action to store the CAD document in the Windchill database. | [Image]
+Start a Creo Parametric (cjohnson) session connected to Windchill and create a workspace named Belt Sander Table, associated to the Belt Sander (Product) context.
+Task 1: Create and save a Creo Parametric part to the active client-side workspace
+1. Set the Belt Sander Table as the active workspace.
+2. Click New from the Creo Parametric Quick Access toolbar.
+3. Name the Part file PIN.
+4. Clear the Use default template checkbox, then click OK.
+5. Select mmns_part_solid_rel from the Template list and click OK.
+6. From the Folder Browser, click Workspace to display the active workspace. Notice the Primary Active Workspace is empty.
+7. From the Creo Parametric Quick Access toolbar, click Save.
+You can also select the File menu, hover over Save, and click Save.
+8. Notice PIN.PRT has been added to the active workspace.
+The pin CAD document does not have a Number, Version, or State, indicating the object is not available in the server-side workspace and is only available in the active client-side workspace (local cache). The Modified Status column is set to Modifications Need to be Uploaded.
+Task 2: Upload a Creo Parametric part to the server-side workspace
+1. From the Creo Parametric File menu, hover over Save and click Save and Upload.
+The Save and Upload action is only available in Creo Parametric. If a CAD document is saved to a workspace, you can also click the Upload icon from the workspace Object List table.
+2. Notice the pin part has been uploaded to the server-side workspace.
+The pin CAD document now includes a Number, Version, and State, indicating that the object is available in the server-side workspace. The Modified Status column is set to Modifications Uploaded.
+3. Click the View information icon for PIN.PRT.
+If necessary, select the Details tab from the Information page. Notice the values in the tables. The Status value is New, and there is no Location value. The Type value is CAD Document, and the Document Category value is CAD Part.
+The pin part is now available in the server-side workspace, but not in the Windchill commonspace.
+Task 3: Check in a Creo Parametric part to the Windchill commonspace
+1. Display the active Workspace in the embedded browser.
+2. From the Creo Parametric File menu, hover over Check In and select Auto Check In. Notice the part was immediately checked in to Windchill without further prompts.
+You can initiate a check-in from either Creo Parametric or the workspace. The Auto Check In action is only available in Creo Parametric. Unlike an Auto Check In, a Custom Check In from Creo Parametric or a Check In from the workspace requires two additional steps from the Check In dialog. This is discussed in the next section of this course, Check in CAD Data to Windchill.
+3. Select View information for the PIN CAD document.
+If necessary, select the Details tab. Notice the values in the tables. The Status value is now checked in, and the Location value is /Belt Sander.
+4. Click the icon for Go to information about this object in the commonspace.
+5. Based on the breadcrumb trail, the CAD part is located in the Belt Sander product context under the top-level folder.
+The pin CAD document is now available in the Windchill commonspace Belt Sander product context.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[29] Exercise 3: Create a CAD part
+------------------------------------------------------------
+[Image]
+You are tasked with designing a new variation of the belt sander table component. The intent of the new table design is to accommodate multiple belt sizes.
+Create a new Creo Parametric model of the belt sander table and specify values for the required model parameters. Designate the parameters in Creo Parametric to make them visible to Windchill.
+Save and upload the new CAD part to the active Belt Sander Table workspace.
+[Image]
+Task 1: Create a new CAD part in Creo Parametric
+Confirm that you have an open Creo Parametric session connected to Windchill and are signed in as Casey Johnson (cjohnson/ptc).
+1. From the Folder Browser, click Workspace to display the active workspace in the embedded browser. Verify the Belt Sander Table workspace appears in the Primary Active Workspace page.
+Recall, the active workspace is your default data storage and retrieval location. The new belt sander table CAD part will be stored in the active Belt Sander Table workspace.
+2. To create the new belt sander table CAD part, click New on the Creo Parametric Quick Access toolbar.
+From Creo Parametric, you can also select File > New CAD Document and specify the Context (Belt Sander), Category (CAD Part), Template Name, and Attributes in the New CAD Document dialog. To open the new CAD part in Creo Parametric upon creation, verify that the Open in Authoring Application checkbox is selected.
+3. Verify Part is selected as the Type.
+4. In the File name field, type belt_sander_table.
+5. Clear the Use default template checkbox, then click OK.
+6. Select mmns_part_solid_rel from the Template field as the start part template.
+A template contains standard features and metadata, ensuring consistency between your models. This classroom instance of Windchill has been configured to use start part templates stored in the Creo templates folder. To use your company-approved start part templates, your administrator may establish a similar configuration for your Windchill implementation.
+7. Type Belt sander table redesign as the DESCRIPTION parameter value, and click OK. The new BELT_SANDER_TABLE.PRT opens in the Creo Parametric graphics window.
+Typically, at this point, you would define the geometry of the belt sander table. For this training instance, the CAD part will remain empty, containing only the start part template information.
+8. From the Folder Browser, click Workspace to display the active workspace in the embedded browser. Notice the workspace is empty.
+9. To store the belt sander table in the active client-side workspace (local cache), click Save on the Creo Parametric Quick Access toolbar. Notice BELT_SANDER_TABLE.PRT has been added to the active workspace.
+In the Object List table, observe BELT_SANDER_TABLE.PRT does not have a Number, Version, or State. This indicates that the object is only available in the client-side workspace (local cache) and not in the server-side workspace. Also, the Modified Status column is set to Modifications Need to be Uploaded.
+[Image]
+Task 2: Set parameter values for the new CAD part
+1. From the Creo Parametric Model Intent group menu, select Parameters.
+2. In the Parameters dialog, select the Value field for the MODELED_BY parameter and type CJOHNSON. Notice in the Designate column, the MODELED_BY and DESCRIPTION parameters are set as designated.
+If desired, resize the column widths by dragging the column headers. Observe the value of the DESCRIPTION parameter, set in the previous task.
+3. Click the Add new Parameter icon.
+To create a new parameter, you can also select the Parameters > Add Parameter menu. To move the new parameter in the list, click the Shift up selected parameter icon.
+4. Name the parameter FACILITY, select String from the Type field, and type TX in the Value field.
+5. In the Designate column, select the checkbox and click OK to exit the Parameters dialog.
+The purpose of designating parameters is to make model parameters visible to Windchill. You can add additional designated parameters to your Creo Parametric objects. But it requires an administrative action to upload the parameter values as metadata in Windchill.
+6. To save BELT_SANDER_TABLE.PRT to the active client-side workspace and then upload it to the server-side workspace, from Creo Parametric, click File, hover over Save, and select Save and Upload.
+You can also click the Upload icon for BELT_SANDER_TABLE.PRT from the Actions column of the workspace Object List table. Notice the uploaded CAD part now has a Number, Version, and State, indicating the object is available in the server-side workspace. The Modified Status column is now set to Modifications Uploaded.
+7. From the Actions column of the workspace Object List table, click View information for BELT_SANDER_TABLE.PRT.
+8. In the Object Specific table of the Details tab, notice the designated DESCRIPTION, FACILITY, and MODELED_BY parameter values.
+In the General table, observe that the object Type value is CAD Document and the Document Category value is CAD Part.
+9. Click Close from the Creo Parametric Quick Access toolbar to close the belt sander table window.
+In this exercise, you:
+- Created a new CAD part document using a standard start template
+- Saved the CAD part directly to your active Windchill workspace
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[30] Exercise 4: Create an assembly
+------------------------------------------------------------
+[Image]
+Your team has begun development of a new energy-efficient motor subassembly for the Eco Belt Sander product.
+You have been tasked with creating the new motor assembly file in Creo Parametric.
+First, activate the Eco Belt Sander Motor workspace, create the new assembly in Creo Parametric, and save it to the active workspace.
+[Image]
+Task 1: Create a new motor assembly in Creo Parametric
+1. From the File menu, hover over Manage Session. Click Erase Not Displayed and select OK from the Erase Not Displayed dialog.
+It is considered a best practice to select Erase Not Displayed before beginning a task in Creo Parametric. This removes any unsaved changes from the Creo Parametric session memory.
+2. Click the Home icon in the embedded browser. In the table, notice the active Belt Sander Table workspace and the inactive Eco Belt Sander Motor workspace that you created in a previous exercise.
+In the Home page, the My Workspaces table lists all your workspaces, regardless of their associated context.
+3. From the Actions column of the table, click the Activate Workspace icon for the Eco Belt Sander Motor workspace. Click Yes in the Change Workspace window. Notice the Eco Belt Sander Motor workspace icon is shown as active.
+To access the Activate Workspace icon, you may need to resize the width of the Actions column by dragging the column header.
+4. Click the Eco Belt Sander Motor link from the My Workspaces table to display the workspace.
+You can also click Workspace from the Folder Browser to display the active workspace.
+5. To create the new eco belt sander motor assembly, click New on the Creo Parametric Quick Access toolbar.
+From Creo Parametric, you can also select File > New CAD Document and specify the Context (Eco Belt Sander), Category (Assembly), Template Name, and Attributes in the New CAD Document dialog. To open the new assembly in Creo Parametric upon creation, verify that the Open in Authoring Application checkbox is selected.
+6. Select Assembly as the Type.
+7. In the File name field, type eco_belt_sander_motor.
+8. Clear the Use default template checkbox, then click OK.
+9. Select the mmns_asm_design_reltemplate as the start assembly.
+A start assembly template contains standard features and metadata.
+10. Type Eco belt sander motor design as the DESCRIPTION parameter value and click OK.
+Typically, at this point, you would assemble the components of the eco belt sander motor. For this training instance, the assembly will remain empty, containing only the start assembly template information.
+11. From the Folder Browser, click Workspace to display the active workspace.
+12. From Creo Parametric, click File, hover over Save, and select Save and Upload. Notice the assembly has been added to the workspace.
+The eco belt sander motor assembly has been saved in the active client-side workspace (local cache) and uploaded to the server-side workspace.
+13. From the Actions column of the workspace Object List table, click View information for ECO_BELT_SANDER_MOTOR.ASM
+Observe the values of each table in the Details tab, including the DESCRIPTION parameter.
+14. In the General table, the object Type value is CAD Document, and the Document Category value is Assembly.
+15. Click Close from the Creo Parametric Quick Access toolbar to close the eco belt sander motor window.
+In this exercise, you:
+- Saved and uploaded the assembly to the Windchill workspace
+- Reviewed the assembly information and attributes in Windchill
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[31] Creating a new CAD document
+------------------------------------------------------------
+New Creo Parametric design file: / [Image]
+| New CAD document: / [Image]
+You can create new CAD documents from either Creo Parametric or Windchill.
+Creo Parametric
+From Creo Parametric, you create a new model by selecting the File > New menu. You can also click the New icon in the Data group on the Home tab or in the Quick Access toolbar. This opens the New dialog (shown above), where you specify the model Type, File name, and optional Common name. Creo Parametric then uses the default start template defined by your CAD administrator. If a specific model type has multiple start templates and you wish to select one, you can clear the Use default template checkbox. This opens the New File Options dialog, where you can browse for a template or select one from a list of available start model templates. You can also specify any designated parameter values for the selected template. After exiting the New File Options dialog, the new model opens in the Creo Parametric graphics window, and you can define the model’s geometry. When you save the new model to the workspace, Windchill creates a new CAD document that stores the model and adds it to the workspace. You can observe in the workspace Object List table that the Object Type Indicator column for the saved model is set to CAD Document. Using this method of creating a new CAD document, you create the Creo Parametric design file and define the model’s geometry before the new CAD document is created.
+Conversely, you can create a new CAD document and define its attributes before defining the model’s geometry by selecting the File > New CAD Document menu. This opens the New CAD Document dialog (shown above), where you specify:
+- General information – Specify items such as the Context, Category (CAD Part or Assembly), CAD document Type (if more than one exists), and Template Name (the start model template name). Note: When creating a new CAD document from Creo Parametric, the Authoring Application menu defaults to Creo and cannot be edited.
+- Attributes – If your site has defined additional CAD Document attributes, then fields and any default values appear in the Attributes section of the dialog. Specify attributes such as Number, Name, File Name, Revision, Description, and storage Location. The File Name must include a valid extension for the selected CAD document Type. For each attribute, you accept the default value or specify a new value.
+- Create and Associate Part – Optionally, you can create an associated Windchill part at the same time by selecting this checkbox.
+  - Open in Authoring Application – Optionally, you can have the newly created CAD document opened in Creo Parametric by selecting this checkbox.
+Windchill
+From Windchill, you can also create a new CAD document and define its attributes before defining the model’s geometry by selecting File > New > CAD Document from a workspace Object List table menu. You can also click the New CAD Document icon from the workspace Object List table toolbar. This opens the New CAD Document dialog (shown above), where you specify:
+- General information – Specify items such as the Context, Authoring Application (such as Creo, Inventor, NX, or SolidWorks), Category, CAD document Type (if more than one exists), and Template Name.
+  - Note: The context for a new CAD document is a major driving attribute. Values available in the menus for other attributes (such as Template Name and Authoring Application) are determined by the selected context. You cannot create a CAD document without selecting a template from the Template Name menu. If no template is available for an authoring application, then that authoring application is not shown in the Authoring Application menu. Similarly, if no template has been created for a CAD document type, then that type is not shown in the Type menu.
+- Attributes – If your site has defined additional CAD Document attributes, then fields and any default values appear in the Attributes section of the dialog. Specify attributes such as Number, Name, File Name, Revision, Description, and storage Location. The File Name must include a valid extension for the selected CAD document Type. For each attribute, you accept the default value or specify a new value.
+- Create and Associate Part – Optionally, you can create an associated Windchill part at the same time by selecting this checkbox.
+- Open in Authoring Application – Optionally, you can have the newly created CAD document opened in the specified authoring application by selecting this checkbox. This option is available only when the New CAD Document action is initiated from an active workspace in the embedded browser.
+Note: When creating a new CAD document from Windchill, you can select an Authoring Application (such as Creo, Inventor, NX, SolidWorks, or AutoCAD) from the New CAD Document dialog; when creating a new CAD document from the Creo Parametric File > New CAD Document menu, the Authoring Application defaults to Creo and cannot be edited.
+
+[32] Create a new CAD document when creating a new Windchill part
+------------------------------------------------------------
+You can also create a new CAD document and define its attributes before defining the model’s geometry by checking the Create CAD Document box in the New Part window when creating a new Windchill part. The Next button is made available. Clicking the Next button displays the New CAD Document dialog. Unchecking the Create CAD Document box hides the Create CAD Document dialog.
+The CAD Document created in this way will be associated with the Windchill part through the owner link.
+ Checking the Create CAD Document box in the New Part window makes the Next button available. Unchecking box: / [Image]
+| The New CAD Document dialog is displayed. The CAD document that you create here will be linked to the Windchill part through the Owner link. / [Image]
+
+[33] Use start templates in new CAD designs
+------------------------------------------------------------
+Start templates provide initial settings for new Creo Parametric design files: - Use the default template - Browse for or select a start template from the New File Options dialog - Required for the New CAD Document action - Stored and managed in Windchill | [Image]
+A start template is a CAD file that contains standard model information, features, and metadata. Using a start template provides standard initial settings for new Creo Parametric design files, enforcing consistency throughout the design process. Creo Parametric start templates can be defined for assemblies, CAD parts, and drawings. From Creo Parametric, you specify the name of a start template when creating a new design file (File > New) or a new CAD document (File > New CAD Document). From Windchill, you specify the name of a start template when creating a new CAD document from the workspace Object List table (File > New > CAD Document).
+Start templates are stored in CAD documents and managed in a Windchill Product or Library (they may also be stored on a shared drive, but they must be stored in Windchill for the Windchill New CAD Document action to use them). Your administrator can configure the CAD tools to use company-approved start templates when creating new CAD documents.
+Note: It is considered best practice to store CAD start templates in Windchill. This enables Windchill to directly access templates for use when creating CAD documents.
+Elements of a start template can include:
+Note: The above image is of the MMNS_PART_SOLID_REL.PRT start part template, opened in a Creo Parametric session.
+- Parameters
+- Datums
+- Layers
+- Units of measurement
+- Saved/named view orientations
+- Accuracy – Relative or Absolute
+- Combination states
+
+[34] Set parameter values
+------------------------------------------------------------
+Model parameters: - In the New File Options dialog, when creating a new Creo Parametric model - In the Creo Parametric model, from the Parameters dialog - Before check-in, by selecting Tools > Parameters | [Image]
+Parameters are metadata that provide additional information about the model and can be included in start templates and Creo Parametric design files. Your administrator can configure CAD document instance-based attributes in Windchill to map to designated parameters in your Creo Parametric design files. Parameter-to-attribute mapping enables the transfer of parametric information from Creo Parametric models to the Windchill system. It also enables users to update parameter information by updating CAD document attribute values without involving Creo Parametric.
+Specify a model’s parameter values using the following methods:
+- When creating a new Creo Parametric model, if you clear the Use default template checkbox in the New dialog, you can specify the designated parameter values of the start template in the New File Options dialog.
+- With a model open in Creo Parametric, select Parameters from the Model Intent group (found in the Model and Tools tabs) to open the Parameters dialog (shown above). You can also right-click a model name from the Model Tree and select Parameters from the shortcut menu. From the Parameters dialog, select the parameter’s Value cell to edit or set the value.
+- Edit the parameter values before checking in by using the Tools > Parameters selection.
+You can create a new parameter in Creo Parametric by either selecting the Parameters > Add Parameter menu from the Parameters dialog or by clicking the Add new Parameter icon. In the appropriate columns, specify the parameter:
+- Name
+- Type
+  - Integer – The value for the parameter is a whole number, such as 5, 16, and 315.
+  - Real Number – The value for the parameter is any numerical value, such as 1.56, 10.5E3, and pi.
+  - String – The value for the parameter is a sequence of alphanumeric characters, such as VENDOR, FACILITY, and MODELED_BY.
+  - Yes No – The value for the parameter is either YES or NO.
+  - Note – The value for the parameter is the ID of a model note.
+- Value
+In the Parameters dialog, the following advanced parameter options are available:
+  - Designate – You can designate selected system and user parameters to be used as attributes in Windchill. To make the parameter visible in Windchill, select the Designate checkbox. Note: As a Creo Parametric designer, you can create additional designated parameters for your Creo Parametric objects. But it requires an administrative action to upload the parameter values as metadata in Windchill.
+  - Units – The Unit column defines the units for a parameter from the available list of units. You can only define units for parameters of the Real Number type.
+  - Unit quantity – Defines the unit quantity for a parameter. Select a quantity, such as Length or Time, from the available list. You can only define unit quantity for parameters of the Real Number type and only while creating a new parameter.
+  - Access – Defines access to the parameter.
+    - Full – Parameters with full access are user-defined parameters.
+    - Limited – You can set full access parameters to Limited access. You cannot modify parameters with Limited access by a relation.
+    - Locked – Parameters with locked access can be locked by a user or by an external application, such as a Data Management System, an Analysis feature, a Relation, or a Program.
+  - Source – Indicates where the parameter was created or from where it is driven.
+  - Description – Provides an optional description for the parameter.
+  - Restricted – Indicates a restricted value parameter whose properties are defined by an external file.
+  - Reordering parameters – Select a parameter from the list and click the Up or Down arrows on the far-right side of the parameters list.
+
+[35] Windchill system parameters published in CAD
+------------------------------------------------------------
+PTC_WM_ITERATION PTC_WM_VERSION PTC_WM_CREATED_ON PTC_WM_MODIFIED_ON PTC_WM_NAME PTC_WM_NUMBER PTC_WM_LIFECYCLE_STATE PTC_WM_LIFECYCLE PTC_WM_REVISION PTC_WM_CREATED_BY PTC_WM_MODIFIED_BY PTC_WM_ORGANIZATION_ID | [Image]
+When a CAD part or assembly is saved, uploaded, or checked in to Windchill, a set of default Windchill system parameters is automatically published in Creo Parametric. These system parameters can then be used in Creo Parametric drawing formats and annotations. Since the parameter information comes directly from the Windchill system, its values are always up to date (for example, if the PTC_WM_REVISION parameter is used in a Creo Parametric drawing format, its reported value in the drawing reflects the model's current Windchill revision letter). Windchill publishes these default system parameters to Creo Parametric with a locked status, so they cannot be edited.
+Note: Additional system parameters are available for certain third-party CAD integrations. For example, PTC_WM_IS_DRAWING indicates whether an NX file should be managed as a CAD document with a drawing subtype.
+
+[36] CAD document naming and numbering
+------------------------------------------------------------
+[Image]
+Windchill and Creo Parametric support four policies to determine how newly-created CAD documents are named and numbered:
+- Autonumbering – The CAD document Number is provided by the CAD document number generator.
+- Custom – Enables administrators to specify constants and attributes to appear on either side of the autonumber value.
+- Parameter-driven – Enables administrators to set the CAD document Name and Number from the value of a designated CAD model property.
+- Name-driven – The CAD document Number and File Name are copied from the CAD Model Name.
+Note: If Windchill parts are implemented (regardless of the chosen numbering and naming policies), users should keep in mind that, by default, the Auto Associate check-in option associates CAD documents and Windchill parts with identical CAD document and Windchill part numbers. A single numbering scheme may be the most effective approach for this type of implementation.
+Out of the box, Windchill requires that CAD document numbers and file names be unique across the site. Attempting to create duplicate object names in the database causes the operation to fail. So you must rename the duplicate object in the source systems or in the workspace before checking it into the database.
+Windchill also requires that the Windchill part number be unique across the entire site.
+If you wish to import CAD files into the workspace, which are to be recognized as iterations to existing versions in Windchill:
+- Using the workspace – Select Tools > Import to Workspace and set the import option to Add as Modified in the workspace.
+- Using your CAD application – Open files from the hard drive and save to the workspace; the corresponding Windchill documents should first be checked out to the workspace.
+Note: If an operation fails because of a uniqueness violation, but you cannot locate an object in the database that would cause the uniqueness issue, you probably do not have access to view the object of the same name/number that is already in the database.
+Note: It is possible to restrict object Number uniqueness to the Organization level rather than the Site level (which is the default in Windchill out of the box). To configure object Number uniqueness at the Organization level, have your administrator set the following properties and values in wt.properties: wt.inf.container.restrictCrossOrgDataUse=true wt.inf.container.orgNamespace=true.
+These changes need to be made before loading any data to prevent data corruption. This does not change the requirement for site-wide uniqueness of the CAD document filename.
+
+[37] Name and number attributes
+------------------------------------------------------------
+[Image]
+In Windchill, the Name and Number attributes provide an identity for the CAD document and the Windchill part, while the File Name identifies the Creo Parametric design file, which is managed as primary content.
+When a Creo Parametric file is uploaded or checked into Windchill, the default system behavior maps the Creo Parametric:
+- File name to:
+  - The CAD document File Name and
+  - the CAD document Number (with or without the file extension)
+Common name to: The CAD document Name and The Windchill part Name
+To view information about a CAD document, click the View Information icon for the object. The type of information displayed depends on whether you accessed the Information page from the Folders page (commonspace) of a Product or Library or one of your workspaces:
+- If a Creo Parametric Common name was not specified, then the Creo Parametric File name is also mapped to the CAD document Name and Windchill part Name.
+- Note: When creating a new model or drawing in Creo Parametric (File > New), the File name field is required in the New dialog, but the Common name field is optional. If desired, use this field to specify a Common name.
+Out of the box, an auto-sequenced number specifies the Windchill part Number. But you can modify this behavior depending on your administrator's naming and numbering policy.
+Note: It is always a best practice to use a unique base file name for Creo Parametric parts and assemblies
+
+[38] View CAD document information
+------------------------------------------------------------
+[Image]
+To view information about a CAD document, click the View Information icon for the object. The type of information displayed depends on whether you accessed the Information page from the Folders page (commonspace) of a Product or Library or one of your workspaces:
+- The commonspace Information page, indicated by the cabinet icon to the right of the file name, displays the information available in the shared Product or Library context.
+- The workspace Information page, indicated by the workspace icon to the right of the file name, displays information available in your workspace. This includes changes to attributes or content that you have made but have not checked into the shared context. You can access the commonspace Information page from the workspace Information page by clicking the Go to information about this object in the commonspace icon.
+Note: The Information page can be customized to fit your requirements by adding and configuring additional tabs. Customizations can be applied to a specific user or system-wide by an administrator.
+
+[39] Exercise 5: Import CAD data
+------------------------------------------------------------
+[Image]
+A supplier has provided your team with their CAD data for a carburetor assembly, and it is saved to your local drive. You have been tasked with uploading this new CAD data to Windchill. To do this, you will import the supplier’s data from your local drive into a new active workspace and then upload it to your server-side workspace. In the workspace, you notice an incomplete (ghost) object with the imported CAD data.
+[Image]
+Task 1: Import an assembly into a new active workspace
+1. From Creo Parametric, click Erase Not Displayed in the Data group of the Home tab and select OK.
+You can also select File>Manage Session>Erase Not Displayed.
+2. Click the Home icon in the embedded browser.
+If the My Workspaces table is not displayed in the Home page, select Customize > Workspaces.
+3. From the My Workspaces table toolbar, click New Workspace.
+4. Name the new workspace Carburetor Import.
+You will use this new workspace to import a carburetor assembly, which was sent to you by a supplier and is stored on your local drive.
+5. From the Context menu, select Fundamentals Library.
+A library context (commonspace) stores information that can be shared across your organization, such as standard CAD parts and assemblies.
+6. Ensure the Activate Workspace checkbox is selected and click OK to create the workspace. The new workspace appears in the Primary Active Workspace page.
+7. From the Object List table menu, click Tools > Import to Workspace.
+8. In the Import to Workspace window, click the Add icon to add the assembly from the local file system.
+9. Browse to the W:\WCCD-WMCD-Lab-Files\Carburetor_510 folder, select the CARBURETOR_MXF_510.ASM file, and click Open.
+To browse to the W: drive in the Import to Workspace dialog, click your local machine name under Common Folders.
+10. Click Next to proceed to Specify Options.
+11. Click Finish to complete the import process and return to the workspace. Notice the Incomplete CAD Document icon for CARB_BODY_510.PRT.
+The CAD data sent by your supplier did not include the required assembly component, CARB_BODY_510.PRT. The carburetor body is missing from the imported carburetor assembly, so it is shown as incomplete in the workspace.
+12. From the workspace Object List table, select all rows, then click the Upload local contents to server icon in the table toolbar. Notice that you can upload the assembly to the server-side workspace even if the object is incomplete.
+Observe the message (Upload succeeded) in the Creo Parametric status bar.
+13. From the embedded browser, select Quick Links > Event Management to open the Event Management console. Notice in the Status column, the Upload Succeeded with Warnings.
+To open the Event Management window from Creo Parametric, you can select the Windchill (Primary) icon from the status bar or click File > Manage Session > Event Management > Windchill (Primary).
+14. In the Actions column, click the View Warnings icon for the Upload. Select the conflict description link The following documents were created as ghosts: CARB_BODY_510.PRT.
+15. Click Cancel to exit the Conflict Management window, and click Close to close the Event Management window.
+In the following exercise, you will resolve the incomplete object and check in the imported carburetor assembly.
+In this exercise, you:
+- Imported a local CAD assembly file into the active workspace
+- Identified an incomplete component within the imported assembly
+- Uploaded the imported assembly files to the server-side workspace
+- Reviewed the upload warnings and ghost object conflicts in the Event Management console
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[40] Import CAD data into a workspace
+------------------------------------------------------------
+Loads CAD data into the active workspace from a local drive / Alerts you if an object already exists in the commonspace or workspace / Import to Workspace dialog: - Select files to import - Add - Remove - Specify options - Add as New - Add as Modified - Reuse existing workspace or commonspace object | [Image]
+The workspace import functionality moves CAD objects between your local disk and active workspace without explicitly retrieving them into your CAD session. When working with imports, you must consider the following:
+- While objects are being imported, the CAD session is frozen.
+- One object can cause the failure of an entire import operation. Any conflicts encountered during an import operation are reported in the Event Management utility.
+- If an object already exists in the commonspace or workspace, a warning displays in the import Status Messages column.
+- By setting a workspace preference, you can specify that secondary (attached) content is transferred along with the primary file.
+- If a component of an assembly stored in the local file system has been moved to a location other than where the rest of the assembly is stored, importing the assembly from its original location shows the moved component as incomplete (a ghost object). The component's file path is displayed as its former location.
+To import CAD data, select Tools > Import to Workspace from the workspace menu. This opens the Import to Workspace dialog, which involves two steps:
+- Select files to import – Use the Add icon to identify the file(s) that you desire to import. You must also select which dependencies to collect with the selected objects by choosing All, Required, or None from the Add Dependencies menu.
+- Specify Options – Set options to resolve potential conflicts with objects in the target workspace or the commonspace. For example, you can select how new objects are implemented in the workspace:
+  - Imported object will appear as New in the Workspace – This option is available for objects that do not exist in the workspace or commonspace.
+  - Imported object will appear as Modified in the Workspace – This option is the default action for imported objects that have the same name as objects in the workspace or commonspace. This action treats the imported content like a local modification to the existing objects.
+  - Object with the same name in the Workspace or Commonspace will be reused – This option excludes the import of the object and reuses the existing workspace or commonspace content.
+You can also set options to check out objects after import or to exclude objects from being imported.
+Note: You can also save CAD objects into the active workspace using the CAD application. Open the parent object in the CAD session by browsing to its location on the hard drive and then save it to the active workspace. If any of the objects being imported in this manner already exist in the commonspace, they should be added to the workspace before saving. Otherwise, conflicts may arise that require resolution before proceeding. But the best practice is to use the Import feature to move CAD data into Windchill from the local file system.
+
+[41] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: What happens when you save a new Creo Parametric model to the active workspace?
+   ( ) Windchill checks the model into commonspace automatically
+   ( ) Windchill deletes the model from the local cache
+   ( ) Windchill creates a promotion request for the model
+   ( ) Windchill creates a CAD document and adds it to the workspace
+Q2: What does the Upload action do for saved CAD data?
+   ( ) It moves saved changes from the client-side workspace to the server-side workspace
+   ( ) It stores the CAD document in Windchill commonspace as a new iteration
+   ( ) It removes the CAD document from the active workspace
+   ( ) It creates a new Windchill part structure for every model
+
+Answer: d
+Answer: a
+
+======================================================================
+MODULE: 5: Check in CAD data to Windchill
+======================================================================
+
+
+[42] Objectives
+------------------------------------------------------------
+To share your new Creo Parametric designs with other Windchill users, check in your CAD documents to the Windchill commonspace.
+Initiate a check-in from Creo Parametric or the workspace. Specify a Windchill storage location, resolve any data conflicts (if they arise), and complete the check-in.
+After check-in, your CAD data resides in the Windchill database. Other designers can now access, collaborate on, and use your models.
+By the end of this section, you will be able to:
+- Check CAD documents into Windchill commonspace from Creo Parametric or a workspace.
+- Specify storage locations and select appropriate options during the check-in process.
+- Identify and resolve common CAD data management conflicts, including incomplete objects.
+- Share CAD designs in Windchill so other users can access and collaborate on them.
+
+[43] Share Creo Parametric designs
+------------------------------------------------------------
+[Image]
+Once you have generated your design in Creo Parametric, you must take certain steps to add it to the Windchill environment. With your design information shared in Windchill, other designers can access, collaborate on, and use your models.
+Sharing Creo Parametric design information in Windchill is a four-step process:
+1. Windchill creates and structures CAD documents to store the CAD files from Creo Parametric (or other compatible authoring tools such as CATIA V5, NX, SOLIDWORKS, or Autodesk Inventor).
+2. The work-in-progress CAD documents are added to the workspace.
+3. Conduct a check-in action to add the completed CAD documents to a shared context (commonspace). If your company has implemented Windchill parts, you can associate your CAD documents with Windchill parts at check-in.
+4. Finally, depending on your implementation configuration, PTC Product View representations can be created and linked to the CAD document and the Windchill part.
+The product design process generates a tremendous amount of data. To reduce a product's time-to-market, it is beneficial for the engineering team to share design information in a collaborative environment. The challenge in a collaborative environment is maintaining control over the data while distributing it to those who need it. Without the ability to control design data, engineers are often forced to use different variations of the same data, resulting in overlapping or inconsistent designs.
+One of Windchill's functions is a data and configuration management system, designed specifically to address information control and development processes. It can manage data for many different CAD systems. But this course is specific to Creo Parametric data and primarily focuses on managing Creo Parametric design files, which Windchill accomplishes by using CAD document objects and Windchill parts. CAD documents maintain the complex associations and relationships of the stored design files while providing database objects that you can control and administer. Each Windchill part represents a potential BOM (bill of materials) object associated with its respective CAD document. The Windchill parts enable activities such as Configuration Management.
+In general, a Windchill part represents a set of metadata (attributes and other related information) that may be described by a CAD document, such as a CAD part or assembly. A Windchill part does not have content. Instead, it may be a CAD file representation, such as a PTC Product View image.
+Typically, a Windchill part contains more information than the CAD document. A Windchill part is typically associated with a CAD document and other document types, such as Microsoft Word or Excel. So the Windchill part can be considered a center point from which you can traverse other areas of the design, such as a CAD file, a Word document, or other objects.
+
+[44] Exercise 6: Check in new CAD data
+------------------------------------------------------------
+[Image]
+For your teammates to access and collaborate on the new belt sander table and motor assembly you created, you must check them in to Windchill.
+You can initiate the check-in from either Creo Parametric or from the workspace.
+[Image]
+Task 1: Check in the CAD part from the workspace
+1. Click the Home icon in the embedded browser.
+2. From the My Workspaces table, click Activate Workspace for the Belt Sander Table workspace.
+3. Select Yes in the Change Workspace window. Notice the Belt Sander Table workspace is shown as active.
+4. Click the Belt Sander Table link from the My Workspaces table to display the workspace.
+You can also click Workspace from the Folder Browser to display the active workspace.
+5. From the Actions column, click the Check In icon for BELT_SANDER_TABLE.PRT.
+You can also select the checkbox for BELT_SANDER_TABLE.PRT and click the Check in object icon from the table toolbar, or click File > Check In from the table menu.
+6. To specify a Windchill commonspace storage location, click the Set Location icon from the Location column.
+7. From the Set Location dialog, select the CAD Documents folder and click OK. In the Location column, notice the /Belt Sander/CAD Documents path.
+If necessary, drag the Location column header to resize its width.
+8. Click Finish to complete the check-in. BELT_SANDER_TABLE.PRT now resides in Windchill commonspace, accessible to other Windchill users.
+The message in the Creo Parametric status bar reads Checkin succeeded: BELT_SANDER_TABLE.PRT.
+9. From the Actions column of the Object List table, click View information for BELT_SANDER_TABLE.PRT.
+10. Click the Go to information about this object in the commonspace icon at the top of the Information page. If necessary, select the Details tab.
+11. The breadcrumb trail at the top of the Information page and the Location value in the System table verify that BELT_SANDER_TABLE.PRT resides in the Belt Sander product context (commonspace) in its CAD Documents folder.
+In the Visualization and Attributes table, the Status value is Checked in.
+12. Display the active workspace in the embedded browser.
+13. To remove BELT_SANDER_TABLE.PRT from the workspace, select its checkbox, click Remove objects workspace from the table toolbar, and click OK.
+It is considered a best practice to remove objects from the workspace immediately after or during check-in. To remove workspace objects during check-in, use the Remove from Workspace checkbox in the Set Options step of the Check In dialog.
+[Image]
+Task 2: Check in the assembly from Creo Parametric
+1. Set the Eco Belt Sander Motor as the active workspace and display it in the embedded browser.
+2. In Creo Parametric, click Open on the Quick Access toolbar, then select ECO_BELT_SANDER_MOTOR.ASM, and click Open.
+The File Open dialog lists the object(s) in the active workspace, which is your default storage and retrieval location. You can also open the assembly by clicking the Open in Creo icon from the Actions column of the Object List table in the Primary Active Workspace page.
+3. Click File, hover over Check In, and select Auto Check In. Notice the assembly was immediately checked in to Windchill commonspace without further prompts.
+You can also right-click ECO_BELT_SANDER_MOTOR.ASM from the Model Tree and select Check In > Auto from the shortcut menu. If you select Check In > Custom Check In, the assembly is checked in after you select prompts in the embedded browser, as you did in the first task of this exercise.
+4. Verify a successful check-in from the Creo Parametric status bar. The message reads: Checkin succeeded: ECO_BELT_SANDER_MOTOR.ASM.
+You can also verify the check-in was successful using the Event Management window. Click File > Manage Session > Event Management > Windchill (Primary).
+5. Display the active workspace in the embedded browser.
+6. From the Actions column of the Object List table, click View information for ECO_BELT_SANDER_MOTOR.ASM.
+7. Click the Go to information about this object in the commonspace icon at the top of the Information page. If necessary, select the Details tab.
+8. The breadcrumb trail and the Location value verify that ECO_BELT_SANDER_MOTOR.ASM resides in the Eco Belt Sander product context (commonspace) in the top-level folder.
+9. Display the active workspace.
+10. To remove ECO_BELT_SANDER_MOTOR.ASM from the workspace, select its checkbox, and click Remove objects from workspace.
+11. Verify that the Erase object(s) from CAD Application checkbox is selected, then click OK.
+12. Confirm the erase.
+In this exercise, you:
+- Collected new CAD objects and selected their target Windchill storage location
+- Checked in your new CAD designs to share them with the team
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[45] Understanding check-in
+------------------------------------------------------------
+Creo Parametric File > Check In menu: - Auto Check In - Custom Check In Workspace Object List table: - File > Check In menu - Actions column Check In icon - Check in the object toolbar icon / Check In dialog steps: - Collect Objects - Set Options | [Image]
+When you are ready to store your new CAD documents in the Windchill database to make them available to other Windchill users, you can initiate a check-in. You can check in objects from either Creo Parametric or a workspace.
+If you initiate a check-in from Creo Parametric by selecting the File > Check In menu, you are presented with two check-in options:
+- Auto Check In – Applies your workspace preferences to the objects and completes the check-in without further prompting. This check-in method is only available from the Creo Parametric menu.
+- Custom Check In – You can select which models to check in. After making this selection, you are presented with the Check In dialog. This check-in method is also available in the workspace.
+If you initiate a check-in from a workspace Object List table, you are presented with the Check In dialog. (This is the same dialog available by initiating a Custom Check In from Creo Parametric.)
+- Click the Check In icon from the Actions column.
+- Select the File > Check In menu.
+- Click the Check in object icon from the toolbar.
+The Check In dialog has two steps: Collect Objects and Set Options.
+
+[46] The Check In Collect Objects step
+------------------------------------------------------------
+Collect Objects step: - Collect related objects - Specify the Windchill storage location - Select dependents to include or exclude from check-in - Select objects to keep checked out after check-in - Select a build option for CAD documents | [Image]
+The first step of the Check In dialog collects the desired objects for check-in. You can:
+- Collect related objects.
+- Specify the Windchill location (the context and folder).
+- Select dependents to include or exclude from check-in.
+- Select objects to keep checked out after check-in.
+- Select a build option for CAD documents. There are two build status options:
+  - Build associated Part only – This icon appears when you select Edit > Set for Single-Level Build. This indicates a build of attributes or structure for the selected part. In the case of a CAD assembly with an owner association, the build operation adds the immediate children to the structure but does not update their attributes or structure.
+  - Build all associated Parts in structure – This icon appears when you select Edit > Set for Multi-Level Build. This indicates a build for the selected part and immediate children at all levels in the structure.
+
+[47] Set the CAD document storage location
+------------------------------------------------------------
+Specify a new CAD document’s Windchill storage location: - Using Windchill administrative configuration files - Using the workspace General preferences - At check-in time - By editing its attributes | [Image]
+When you check in new CAD documents to Windchill, you need to specify their storage locations. You can do this using several different methods.
+- These methods affect all CAD documents:
+  - The Windchill administrator can specify the default locations for CAD documents using Windchill configuration files.
+  - You can use workspace preferences – Select Edit Preferences from the workspace Pick an Action menu or click Edit Preferences from the Actions column of the My Workspaces table.
+- These methods can be applied individually:
+  - You can specify a storage location in the Collect Objects step of the Check In dialog – use the Set Location toolbar icon or click the folder icon in the Location column.
+  - You can edit a CAD document’s attributes and specify the storage folder location – Select the CAD document’s checkbox from the workspace Object List table, click the Edit > Attributes menu, and select the Set Location icon from the toolbar.
+
+[48] The Check In options step
+------------------------------------------------------------
+Set Options step: - Create Baseline - Auto Associate Parts to CAD Documents - New Promotion Request After Check In - Undo Checkout Unmodified Objects - Remove from Workspace - Auto resolve incomplete objects - Attach Differences Report | [Image]
+In the second step of the Check In dialog, you can:
+- Create a baseline.
+- Automatically associate Windchill parts to CAD documents.
+- Start a new promotion request after the check-in, with all checked-in objects initially selected for the promotion.
+  - Note: If you do not have authorized access to create promotion requests, this option does not appear.
+- Undo checkout for unmodified dependents of the objects selected for check-in.
+- Remove the checked-in objects from your workspace upon successful completion of the check-in.
+- Select how the non-required incomplete objects are handled/resolved during the check-in process. There are two options:
+  - Update with object on server, then ignore – The system searches for an object on the server with the same file name. If one is found, the incomplete object is updated with this file, making it no longer incomplete and available for check-in. If an object is not located, Windchill ignores the incomplete object (which is removed from the check-in list).
+  - Always ignore – The system ignores the incomplete object.
+- Optionally, generate a Differences Report – The report compares the checked-in object to its previous iteration and attaches the report to the checked-in object. This option is only available from an active workspace (embedded browser only).
+Note: Your administrator establishes the default check-in options for your implementation. If the settings are not locked, you may change the defaults by setting your personal preferences using the Preference Management utility (Quick Links > My Settings > Preferences).
+If the CAD document is new, this does not mean that a Windchill part is created during the check-in unless:
+- The Auto Associate Parts to CAD Documents option is selected in the Set Options step.
+The preference Auto Associate upon Check In is set to Yes. By default, it is set to No.
+
+[49] Exercise 7: Check in imported CAD data to Windchill
+------------------------------------------------------------
+[Image]
+After importing the carburetor, an incomplete (ghost) object appears in the workspace.
+Your supplier inadvertently excluded a required component from the provided CAD data, resulting in the ghost object. The supplier was notified, and you received the missing component.
+For the carburetor to be shared with other teams in your organization, you must check it into your company’s standard components library.
+For a successful check-in, manually resolve the ghost object by replacing it with the newly received component.
+[Image]
+Task 1: Attempt to check in the imported assembly
+1. Click the Home icon.
+2. In the My Workspaces table, click Activate Workspace for the Carburetor Import workspace, then select Yes.
+3. Display the active Carburetor Import workspace.
+4. Select the CARBURETOR_MXF_510.ASM checkbox, click the Check in object icon from the table toolbar, and click Finish.
+You can also click the Check In icon from the Actions column for CARBURETOR_MXF_510.ASM.
+5. Open the Event Management window from the Quick Links menu. Notice the failed check-in.
+The Creo Parametric status bar also reports the failed check-in. To open the Event Management console from Creo Parametric, click File > Manage Session > Event management. You can also click the Windchill (Primary) console status icon from the status bar.
+6. In the Actions column, click the View Conflicts icon for the Failed Checkin. The conflict description reads: "Cannot check in placeholder document CAD Part – CARB_BODY_510."PRT, A.1.
+The assembly check-in failed due to the missing CARB_BODY_510.PRT component. You cannot check in the assembly with an incomplete (ghost) object. To resolve the conflict, you must search for and replace the missing component.
+7. Click Cancel to exit the Conflict Management window and close the Event Management console.
+[Image]
+Task 2: Manually resolve the incomplete object and successfully check in the assembly
+1. In Creo Parametric, click Open from the Quick Access toolbar, browse to the W:\WCCD-WMCD-Lab-Files\Missing_Part folder, and select the CARB_BODY_510.PRT file, and click Open.
+The missing CAD Part has been sent to you from your supplier and saved to your local file system in the Missing_Part folder.
+2. Click File, hover over Save, and select Save and Upload.
+3. Notice the warning that an object of the same name exists in the workspace. Click OK to ignore the warning, continue saving CARB_BODY_510.PRT, and overwrite the incomplete object.
+4. From the Folder Browser, click Workspace. Notice the CARB_BODY_510.PRT icon is no longer shown as incomplete.
+5. Select the checkbox for CARBURETOR_MXF_510.ASM, click Check in object from the table toolbar, and select Next.
+6. To make the carburetor assembly available to other Windchill users in your organization, click Finish.
+The carburetor assembly and its four components now reside in the Fundamentals Library context of Windchill commonspace.
+In this exercise, you:
+- Resolved CAD dependencies and incomplete object conflicts
+- Checked in imported CAD drawings and models successfully to the Windchill database
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[50] Typical CAD data management conflicts
+------------------------------------------------------------
+[Image]
+The most common CAD data management problems include incomplete (ghost) objects and attempts to create or import files with duplicate names. Typically, these issues occur when importing data into Windchill from some external source. When you create CAD data completely within Windchill, these issues are rarely observed because Windchill proactively prevents them.
+
+[51] Incomplete objects
+------------------------------------------------------------
+[Image]
+Creo Parametric is fault-tolerant. For example, you may be able to open an assembly in Creo Parametric even if some objects are missing. In contrast, Windchill is particularly focused on managing dependencies. It must create a CAD document object for every single file referenced in an assembly or CAD part. If Windchill cannot locate a reference, it creates a placeholder, commonly known as an incomplete object or a ghost object.
+An incomplete object is one whose metadata is defined but whose physical data does not exist. Incomplete objects are created in the following ways:
+- You imported an object from your local disk into the workspace, but one of its dependents was not imported.
+- You created a new CAD document without any content.
+- You retrieved an object from your local disk and saved it to the workspace, but the object's dependent was not saved to the workspace.
+Incomplete objects have the following properties:
+- They are represented by a unique icon in the workspace.
+- They can be uploaded.
+- They cannot be checked in.
+- Any object with an incomplete object as a dependent cannot be checked in either.
+When a Creo Parametric file depends upon another file that cannot be located, it is referred to as a missing dependency. Creo Parametric cannot retrieve a model into the session if a required dependency is missing. An example of a missing required dependency is a membership dependency. When retrieving an assembly in Creo Parametric, if it is unable to resolve a reference to a component (it cannot locate the model/member), Creo Parametric enters a Failed (Missing Model) mode. Conversely, an assembly can be retrieved in Creo Parametric if a non-required dependency is missing. For example, an assembly that uses a declared notebook can still be retrieved even if the notebook file is missing.
+Note: To ignore missing and incomplete dependent objects, set the preference ignore.missing.dependents in wgmclient.ini, or set the preference Ignore Missing Dependents in the Preference Manager at the Site or Organization level to Yes.
+Windchill does not permit the creation of incomplete objects in the commonspace (they cannot be checked in). But, incomplete objects are created in both the local and server-side workspaces when you perform a Save and Upload operation. You must resolve required dependent incomplete objects before check-in. Incomplete objects are resolved by one of two methods: Manual or Automatic. An example of a manual resolution would be locating the missing object in the local file system and importing it into Windchill. An example of an automatic resolution would include clicking the Auto resolve incomplete objects > Update with object on server, then the ignore option in the Set Options step during check-in. Non-required dependency incomplete objects can be ignored during check-in by clicking Auto resolve incomplete objects > Always ignore. But the incomplete object returns the next time the parent is downloaded to the workspace, modified, and saved.
+
+[52] Creo Parametric dependencies
+------------------------------------------------------------
+[Image]
+A Creo Parametric dependent can either be required or optional (non-required). You cannot check in an object with a missing required dependent into Windchill. But you can specify that Windchill ignore an optional missing dependent. For example, you can check in an assembly with a missing declared notebook file, but you cannot check in an assembly with a missing component (membership). Some of Creo Parametric’s required and non-required (optional) dependency types are listed below.
+Required Creo Parametric dependencies:
+- Membership
+- Drawing Model or Report
+- Drawing Format
+- Generic Model
+- Manufacturing Assembly
+- Merge Part
+- Drawing Overlay
+- Pattern Reference
+- UDF
+- Unplaced Membership
+Optional (non-required) Creo Parametric dependencies:
+- Declared Notebook
+- Relation Reference
+- PDM Submission Form
+- Suppressed Member
+- Accelerator
+- Inheritance Dependency
+- Internal Creo Instance
+
+[53] Resolve incomplete objects from the information page
+------------------------------------------------------------
+[Image]
+There are two Information page actions to resolve incomplete dependencies: Replace and Add Place Holder.
+Replace
+You can resolve an incomplete dependency by replacing a missing object with an object from Windchill Commonspace. The command is only available from the Information page of an incomplete object. To replace an incomplete object, perform the following steps:
+1. From the Information page of an incomplete object, select Replace from the Actions menu.
+2. The Replace missing dependent page appears. Select either Replace with existing file from active Workspace or Replace with file from commonspace, and then type the file name or browse to the file.
+3. All the parents of the incomplete object in the Workspace are updated to reflect the selected object, and the incomplete object is deleted. If the parents are in the CAD session, you are prompted to replace the objects in the session. To persist the changes after replacing the incomplete object, check the updated CAD documents.
+Add Place Holder
+You can attach a CAD document template as a temporary file, enabling Windchill to treat the incomplete dependent as fully defined. To add a placeholder to an incomplete object, perform the following steps:
+1. From the Information page menu of the incomplete object, select Add Place Holder from the Actions menu.
+2. Windchill uses the appropriate Incomplete object template for the placeholder of the incomplete object.
+Note: The incomplete object must first be uploaded before the Add Place Holder action is available on the object’s Information page Actions menu. Also, the Incomplete object templates must exist in Windchill.
+
+[54] Resolve incomplete objects for check-in or upload
+------------------------------------------------------------
+Manual resolution - Locate the missing file on the local hard disk - Modify the related models and disable/delete required incomplete dependencies - Analyze the CAD file: - Create the related missing file - Replace the missing file with an existing file stored in Windchill | Automatic resolution - Auto-resolve incomplete objects during check-in - Update with object on server, then ignore - Always ignore
+In manual resolution, you can correct the missing dependency. For example, you can try to locate the missing component on the local disk and upload it to the Workspace, you can modify the model and disable or delete the required incomplete object dependencies, or you can analyze the specific CAD file and take actions such as creating the related missing parts or replacing the missing parts with other Windchill objects. All required dependencies must be resolved before check-in can occur.
+Automatic resolution can be performed as a check-in option. During check-in, you specify how Windchill should attempt to resolve missing non-required dependencies by setting options under the Auto resolve incomplete objects setting of the Set Options step. There are two options:
+- Update with object on server, then ignore – Executes a search of the server for an object with the same name as the missing dependent. If one is located (you must have at least read access to it), Windchill resolves the missing dependent by adding the existing object to the user's Workspace, and the check-in completes. If a matching object cannot be located, the non-required dependency Incomplete object is ignored, and the check-in occurs.
+- Always ignore – Windchill ignores the Incomplete object(s) and attempts the check-in.
+Note: At check-in, if any incomplete objects remain and you do not select the Auto resolve incomplete objects option, then the check-in will fail.
+
+[55] Create CAD drawings
+------------------------------------------------------------
+[Image]
+CAD drawings are created in two dimensions (2D). They may be generated automatically from a three-dimensional (3D) assembly. You can create drawings in your CAD tool (such as Creo) and then manage them in Windchill.
+
+[56] Instructor demonstration: Create and check in a new CAD drawing
+------------------------------------------------------------
+To create a CAD drawing from a CAD assembly, first add the assembly to your primary active workspace.
+You will then open this assembly in Creo and create the drawing from it.
+After uploading and checking in the drawing, you will review how it is displayed in Windchill and its related objects.
+Task 1: Open the Carburetor assembly in Creo and create a drawing based on it
+1. Open the Carburetor Import workspace.
+2. In the Creo Parametric toolbar, close the CARB_BODY_510.PRT part.
+3. In the File menu, hover over Manage Session, click Erase Not Displayed, and then click OK.
+4. In the CARBURETOR_MXF_510.ASM row, click the Open in Creo icon. You will create a drawing of the engine assembly.
+5. In the top left corner, click the New icon.
+6. In the New dialog, in the Type section, select Drawing.
+7. Clear the Use default template check box,
+8. Select the Use drawing model file name check box, and then click OK to close the New dialog.
+[Image]
+9. In the New Drawing dialog, in the Specify Template section, select the Use template option.
+10. In the Template section, select the a3_drawing template, and then click OK.
+[Image]
+The new drawing opens in a new Creo window:
+[Image]
+You will upload the drawing to the Windchill server and then check it in so that other users can access it.
+Task 2: Upload and check in the drawing
+1. In the Creo Parametric toolbar, click Save.
+2. In the left pane, click the Folder Browser, and then click Workspace. The drawing is displayed in the Object List table:
+3. In the row with the drawing, click Upload. As a result of uploading the drawing object to the Windchill server, it now includes a number as well as a file name:
+[Image]
+4. In the row for the new drawing, click Check In.
+5. In the Check In wizard, click Finish. The drawing is now checked in.
+6. From the Actions column of the Object List table, click View information for CARBURETOR_MXF_510.DRW.
+7. Click the Go to information about this object in the commonspace icon at the top of the Information page. If necessary, select the Details tab.
+[Image]
+8. Select the Related Objects tab.
+9. Scroll to the References table. Review the assembly and the parts referenced in the drawing. If they are modified, the drawing will also be iterated to match. If you modify the drawing (for example, by adding annotations to it), the related assembly on which the drawing is based will not be affected.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[57] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Why do you check CAD documents into Windchill commonspace?
+   ( ) To hide CAD data from the engineering team
+   ( ) To make completed CAD data available to other Windchill users
+   ( ) To remove all CAD document attributes
+   ( ) To erase the Windchill server registration
+Q2: What must you do before you can check in an assembly that has a required incomplete object?
+   ( ) Delete the Event Management utility
+   ( ) Change the server name
+   ( ) Resolve the incomplete object
+   ( ) Create a stand-alone browser session
+
+Answer: b
+Answer: c
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[58] Glossary
+------------------------------------------------------------
+BOM (bill of materials): A product structure report that identifies the items required to assemble a product.
+Business object: A generic name for business data that is added to and managed in Windchill.
+CAD document: A business object that contains a CAD design file, such as a model or drawing, for management in Windchill.
+CAD document template: Defines the default values and features for CAD documents. (May also be known as start model, start part, or start assembly templates.)
+CAD structure: A hierarchical grouping of CAD documents whose relationships reflect the relationships of CAD models in an authoring application's model structure.
+Check In command: Removes the lock placed on an object during checkout, making it available to other users. The check-in action stores a new iteration of the object.
+Commonspace: The sum of locations in Windchill that are available to all users with appropriate access privileges.
+Home page: Provides access to information specific to you, including workspaces, tasks, checked-out work, and updates.
+Library context: Stores information that can be shared across the organization.
+Model: A CAD part or assembly (the primary content of a CAD document).
+Parameter: Model parameters are metadata that provide additional information about a CAD part or assembly.
+Product context: Storage for information related to a specific product or deliverable.
+Product structure: A hierarchical grouping of Windchill parts that form a product or subassembly of a product. (Also known as Part Structure.)
+Workspace: Provides a private location within a Windchill context to manage your work in progress and leverages connectivity between your CAD application and Windchill.
+Windchill context: The defined Windchill projects, programs, products, and libraries within which users work.
+
+[59] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Manage Workspaces for Creating CAD Data course!
+ You have successfully learned to register a Windchill server, create and manage workspaces, and check in CAD documents for team collaboration. This course has equipped you with essential skills for effectively managing design data and enhancing collaboration within engineering teams.
+Throughout this course, you have gained several key skills and insights:
+- Register a Windchill server with Creo Parametric to access integrated tools.
+- Create and activate workspaces for organizing work-in-progress CAD data.
+- Manage CAD documents by saving, uploading, and checking in designs to Windchill.
+- Resolve incomplete objects by replacing missing components during the check-in process.
+- Utilize model parameters to enhance metadata visibility in Windchill.
+Thank you for your dedication and effort throughout this course! Your achievement in mastering these practical skills will greatly enhance your ability to manage design data effectively in a collaborative environment.
+[Image]

@@ -1,0 +1,969 @@
+# Windchill: Apply Advanced BOM Transformation Techniques (course 267)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Apply Advanced BOM Transformation Techniques
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview Examine current advances in BOM transformation and BOM management. These advances include control characteristics, split assemblies, equivalent occurrences, Smart Collections, and location-specific mBOMs. Course audience Manufacturing engineer | Course prerequisites Participants should have: - Windchill: Restructure the Bill of Materials Course competencies - Evaluate Smart Collections and equivalent occurrences - Examine split assembly and assembly use case - Discuss control characteristics - Explore location specific mBOMs - Describe mBOM integration with the change management process
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete each exercise first, and then use the video to review or clarify steps.
+
+[3] Set up the training environment
+------------------------------------------------------------
+Before you begin: Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab tab and follow the steps to provision your VM.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient desktop icon to start Windchill. The Windchill Client command window will open.
+Please wait while Windchill starts. After around ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+
+======================================================================
+MODULE: 1: Evaluate Smart Collections and Equivalent Occurrences
+======================================================================
+
+
+[4] Objectives
+------------------------------------------------------------
+You begin by exploring Smart Collections and using equivalent occurrences within BOM Transformer. You next explore split assemblies and alternate assemblies. Then you discuss equivalent usage and status indicators. Finally, you examine a multi-location manufacturing use case and investigate how to create different mBOM views per location.
+By the end of this section, you should be able to:
+- Explain how BOM transformation connects an eBOM to an mBOM
+- Create and edit Smart Collections in BOM Transformer
+- Explain how equivalent occurrences connect upstream and downstream part paths
+- Interpret equivalent usage and consumption status indicators
+
+[5] What is manufacturing process management (MPM)?
+------------------------------------------------------------
+[Image]
+MPM is the process of defining and managing the manufacturing processes used to make parts and assemble final products. In any product life cycle management (PLM) system, the MPM process is the necessary bridge from product design to production execution. As the digital manufacturing part of the PLM process, MPM is the bridge from product design to production planning, and on to resource and inventory scheduling.
+Although the focus of many engineering-centric processes is on defining what the product is, MPM focuses on defining how to produce it. More specifically, the MPM process is the business process through which the manufacturing department defines the detailed sequences of operations required in production to produce parts from raw material, to assemble the final product, and to perform other production related tasks such as inspection.
+During MPM, the manufacturing engineer accesses the digital product definition, considers the available manufacturing capabilities, and designs the mBOMs, process plans, and work instructions required to produce the product. MPM also involves giving early feedback to engineering based on the preliminary versions of the manufacturing deliverables, validating and optimizing these deliverables, and releasing information to production systems (ERP/MES).
+PTC's manufacturing process management solution, Windchill MPMLink, enables the manufacturing engineer to:
+- Associatively transform the engineering BOM to the manufacturing BOM
+- Manage libraries of manufacturing resources and standardized manufacturing capabilities
+- Define digital definitions of process plans with associative links to the mBOMs
+- Define manufacturing resources
+- Dynamically generate work instructions for the shop floor
+In this course you will focus on the BOM transformation functionality of MPMLink.
+
+[6] What is an mBOM and why do we need it?
+------------------------------------------------------------
+[Image]
+The BOM represents a product through its lifecycle.
+Usually an engineering BOM (eBOM) is created to represent the product as it is being designed. It is created and managed by the engineering or design department, and is organized with regards to how the product is functionally designed. Typically, it is driven from CAD and contains the final assemblies and list of parts and components.
+This eBOM will evolve into a manufacturing BOM (mBOM), which represents the product as it will be manufactured. The mBOM is necessary because typically the eBOM structure does not reflect how the product is manufactured, which is what the mBOM represents to the ERP system and the shop floor.
+It is created and managed by the manufacturing department, and contains all the parts and assemblies required to build a complete and shippable product, reflecting the way a product will be manufactured. It is driven by the eBOM, including additional information that is not required during design, for example, packaging material, assembly process information, tooling, work instructions, paint information, and supplier information.
+The mBOM enables the final transition from product concept to a concrete, touchable object. It drives manufacturing, operations, purchasing, and logistics for a product, feeding business systems used to order parts and build the product, including enterprise resource planning (ERP), materials resource planning (MRP), and manufacturing execution system (MES) solutions.
+
+[7] Advantages of using Windchill MPMLink
+------------------------------------------------------------
+[Image]
+
+Windchill MPMLink supports manufacturing process management (MPM) processes using an integral solution where product, process, and resource data are managed in a single system – without the need for data duplication. As a result, there is concurrent and collaborative development of product designs and manufacturing processes, all supported by common Windchill services, such as change management, configuration, life cycle, and access control. This concurrent and collaborative work environment provides the following benefits to companies:
+- concurrent product development between engineering and manufacturing departments
+- configuration management of engineering and manufacturing data
+- proactive validation of the manufacturability of product designs, which reduces discrepancies between engineering and manufacturing data
+The Windchill MPMLink module extends Windchill PDMLink capabilities with the following additional functionalities: BOM transformation, process plans, manufacturing resources, and work instructions.
+
+[8] Windchill MPMLink architecture
+------------------------------------------------------------
+[Image]
+MPMLink process overview:
+In the above figure, you can see the natural evolution of data in MPMLink.
+It begins with the CAD document structure, which is used to create the initial low-level structure of the eBOM in PDMLink. The eBOM structure is then used to develop the mBOM structure in MPMLink and leads to the definition of the process plans to build that structure.
+Finally, manufacturing resources are allocated to operations within the process plan. They may also be linked to mBOM parts. The mBOM, process plans, and manufacturing resources will then be transferred to an ERP system so that the product can actually be manufactured and sold to customers.
+Process plans provide step-by-step instructions for executing a set of manufacturing tasks on a part or end item. They also contain a structure made up of individual operations which may be linked to manufacturing resources. Operations are usually linked to parts in the mBOM structure. Each operation may also contain work instructions, which are graphical instructions for performing it.
+Manufacturing resources:
+These include plants, skills, materials, and equipment. These resources are linked to relevant operations in the process plan and parts in the mBOM.
+Enterprise resource planning:
+Windchill objects (mBOMs, process plans, and manufacturing resources) are transferred to an ERP system, where they are used for planning production. The most common method of transferring data from Windchill to an ERP system is the Windchill Enterprise Systems Integration (ESI) functionality. Change notices and documents may also be transferred from Windchill to the ERP system.
+
+[9] Transform an eBOM into an mBOM
+------------------------------------------------------------
+[Image]
+Transforming an engineering bill of materials (eBOM) into a manufacturing bill of materials (mBOM) is a key component of the manufacturing process. The as-designed or engineering view of how a product is produced differs from the as-planned or manufacturing view of how the product is intended to be built.
+Windchill MPMLink enables both design and manufacturing engineers to modify their respective bills of materials and maintain associative BOM links (equivalent links) between them. This ensures that any changes to a product's design are communicated to manufacturing engineers and that their impact is immediately known.
+The transformation of an eBOM into an mBOM can be done in the following ways:
+- Renaming eBOM parts (New Part Number)
+- Reusing the eBOM part in the mBOM (Add Selected Part)
+- Creating a new branch of the eBOM part
+- Using the Creo View explorer to copy and paste parts
+
+[10] Explore Smart Collection
+------------------------------------------------------------
+A Smart Collection divides a complex structure into cohesive chunks from which manufacturing planning can be executed.
+[Image]
+
+You can divide a complex structure into cohesive chunks named Smart Collections. This facilitates the BOM transformation and the definition of the manufacturing process for large product structures.
+You can view information and open the Smart Collection from the folder view. The Smart Collection object is not displayed by default in the available views; to see this object, you need to update the view definition.
+
+[11] Exercise 1: Create a Smart Collection
+------------------------------------------------------------
+As the Product Manager, Keith Vaughan, you are tasked with finding methods to help your team manage complexity. One way is to focus on the specific part collections in your complex product structure. After researching, you decide to investigate Windchill’s Smart Collection functionality.
+For your experiment, explore adding a Smart Collection table view and creating a Smart Collection from a downstream BOM. Finally, edit the Smart Collection you created.
+[Image: image]
+Task 1: Create a Smart Collection table view
+1. Select Keith Vaughan from the sign-in page.
+2. Browse to the PTC Motorcycle Windchill Parts folder.
+3. Click the Folder Contents Pick a View menu.
+4. Scroll down and select Customize.
+5. Click the New View icon.
+6. Type Smart Collections in the Name field.
+7. Click Next.
+8. Click the Select all rows checkbox to deselect all selected views.
+9. Scroll down and select Smart Collection.
+10. Click Next three times, then click Finish.
+11. Click OK, and then click OK in the response window.
+[Image: image]
+Task 2: Create a Smart Collection
+1. In the mBOMs folder, right-click on the large-onroad_standalone Windchill part and open it in BOM Transformer.
+2. Expand the Frame_Body_Assemblies phantom part in the downstream panel.
+3. In the downstream panel, select the engine_b part, press Ctrl, and then select the tail_sharp and motor_bracket parts.
+4. Click the Smart Collection icon in the middle pane toolbar.
+5. Select New Smart Collection.
+6. The New Smart Collection window appears. Type 001 in the Number field.
+7. Type Engine Smart Collection in the Name field.
+8. Confirm the location is set to /PTC Motorcycle/Windchill Parts.
+9. Click Finish.
+10. Close BOM Transformer.
+[Image: image]
+Task 3: Edit the Smart Collection
+1. Browse to the PTC Motorcycle Windchill Parts folder.
+2. Change the Folder Contents Pick a View menu to Smart Collections.
+3. The Engine Smart Collection is now available. Click the Engine Smart Collection link.
+4. Note the Details tab contents. Select the Content tab.
+5. Note the Content tab information. Click the Actions menu.
+6. Select Open in > Open in BOM Transformer.
+7. Note the downstream panel shows the Smart Collection. Click the Smart Collection icon and select Edit Smart Collection.
+8. Click Next to access the Content step.
+9. Note that you can copy and paste part path information and remove parts. Click Cancel.
+10. Close BOM Transformer.
+In this exercise, you:
+- Created a Smart Collection table view
+- Created a Smart Collection from downstream parts
+- Reviewed the Smart Collection content
+- Edited the Smart Collection in BOM Transformer
+Helpful links
+- Ask for help or discuss this class in the .PTC Community
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[12] Create a Smart Collection
+------------------------------------------------------------
+The Smart Collection Create/Edit actions are available in the middle pane toolbar of the BOM Transformer window.
+[Image]
+Create a Smart Collection by doing the following:
+1. Select parts from either view, or both views, using BOM Transformer.
+2. Click Smart Collection > New Smart Collection.
+3. Add the proper attributes in the Set Attributes step. These include Name, Number, Type, and Location.
+4. Finally, use either Finish to complete the Smart Collection, or Finish and Open to open the Smart Collection in a new BOM Transformer window.
+
+[13] Open a Smart Collection in BOM Transformer
+------------------------------------------------------------
+[Image]
+There are three places where you can find a Smart Collection:
+- In the product context folder browser page, where the Smart Collection is created
+- The Smart Collection Information page
+- In a search results list
+- Locate the Smart Collection in any of these places and use the Actions menu or the right-click Actions menu to open it.
+
+[14] Exercise 2: Exploring Equivalent Occurrences
+------------------------------------------------------------
+As Keith Vaughan, continue your investigation by setting site-wide preferences for occurrences. Then add reference designators to parts and open a structure in BOM Transformer. Next, create a downstream structure, investigate uses and occurrences, and create multiple new parts. Finish by removing some occurrences and viewing the results.
+[Image: image]
+Task 1: Add reference designators and open in BOM Transformer
+
+You should be signed in to Windchill as kvaughan/ptc.
+1. Browse to the PTC Motorcycle Windchill Parts folder.
+2. Change the Folder Contents Pick a View menu to All.
+3. Browse to the Information page of the sm_front_forks part.
+4. Select the Structure tab and select the Uses tab. Note the Quantity and Reference Designator columns.
+5. Type the following reference designators:
+  - sm_fork_tube_cap – L1,R1
+  - sm_fork_tube_dust_cover – L2,R2
+  - sm_handlebar_clamp – L3,R3
+  - sm_m8-5_10 – 100,101,102,103
+6. Check in the top-level node in the structure.
+7. Ensure the top-level node is selected and use the Actions menu to open in BOM Transformer.
+[Image: image]
+Task 2: Create a new downstream branch and investigate uses and occurrences
+1. Select the Uses tab in the upstream panel. Note the quantities and reference designators.
+2. Click the upstream Structure Views (Default) icon and select Manage Structure Views.
+3. Click the Save As icon and type REF D in the Name field.
+4. Click Next.
+5. Scroll down in the Available Columns and select Reference Designator.
+6. Click Add, then click the Up icon three times.
+7. Click Finish and OK.
+8. Using the same process, create a REF D structure view in the downstream panel.
+9. Using the Structure Views (Default) icon, change the structure view in both upstream and downstream panels to REF D.
+10. In the middle pane toolbar, click the Show Occurrences icon.
+11. Right-click the top-level node in the upstream panel and select New Downstream Branch.
+12. Edit the Child Structure Options to Duplicate with Propagating and click OK.
+13. In the downstream panel, select the first sm_fork_tube_cap part.
+14. Select the downstream Equivalent Parts tab and note the upstream equivalent part.
+15. Select the downstream Equivalent Occurrences tab and note the occurrences.
+16. Right-click the second sm_m8-5_25 occurrence and select Select Equivalent Occurrences on Other Side.
+[Image: image]
+Task 3: Create new multiple parts
+1. Right-click the top downstream node and select Insert > Insert Multiple New.
+2. The New Multiple Parts window appears. Edit the Type menu to Part and click Next.
+3. Edit the following fields:
+  - First Row - Name field – MFG_ASM_Group1
+  - Second Row - Name field – MFG_ASM_Group2
+4. Click Finish.
+5. Select the downstream Visualization tab and use the Toggle the automatic selection preferences icon to turn on both preferences.
+6. Select the following parts:
+  - sm_fork_slider_r
+  - sm_fork_tube_r
+  - sm_upper_triple_tree
+  - sm_fork_tube_cap (the first occurrence)
+7. Drag these selected parts into MFG_ASM_Group1.
+8. Select the following parts:
+  - sm_fork_tube_cap (the remaining occurrence)
+  - sm_lower_triple_tree
+  - sm_head_tube_dust_cover
+9. Drag these selected parts into MFG_ASM_Group2.
+10. Check in all checked out parts. Note the sm_fork_tube_cap occurrences in MFG_ASM_Group1 and MFG_ASM_Group2.
+11. Close BOM Transformer.
+[Image: image]
+Task 4: Remove a part and synchronize the structure
+1. In the Structure tab, select the Occurrences tab and note the occurrences and reference designators.
+2. Right-click the sm_fork_tube_cap with the occurrence of L1.
+3. Select Remove. Click the Propagate the change to CAD checkbox and click OK in the resulting window.
+4. Check in the top-level node, then use the Actions menu to open in BOM Transformer.
+5. Note the top-level nodes are not synchronized. Expand both MFG_ASM_Group1 and MFG_ASM_Group2.
+6. Note that the occurrences are not synchronized. Right-click the downstream top-level node and select Update to Current Upstream Equivalent Object.
+7. The Update Equivalence window appears. Note that the Carry over from upstream checkbox is marked and click OK.
+8. The Update to Current Equivalent Objects window appears. Note the quantity difference and click the checkbox to select the row.
+9. Click Resolve and Update, then click OK in the resulting window.
+10. Note the occurrences have updated and then check in all checked out downstream nodes.
+11. If necessary, expand MFG_ASM_Group1 and MFG_ASM_Group2.
+12. In the middle pane toolbar, click the Show Occurrences icon. If necessary, expand MFG_ASM_Group1 and MFG_ASM_Group2.
+13. Finally, click the Update Status Indicators icon. Note the equivalent occurrence for the sm_fork_tube_cap part.
+14. Close BOM Transformer.
+In this exercise, you:
+- Added reference designators to parts
+- Created a downstream branch and reviewed equivalent occurrences
+- Created manufacturing groups and moved parts into them
+- Removed an occurrence and synchronized the structures
+Helpful links
+- Ask for help or discuss this class in the .PTC Community
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[15] Define Equivalent Occurrence
+------------------------------------------------------------
+Equivalent occurrence links show the occurrence path of a consumed part in an upstream BOM as an equivalent part in a downstream BOM.
+[Image]
+An equivalent occurrence is a manually created link between two part paths. It is used to relate an occurrence path of a part in an upstream context to an occurrence path of a part in a downstream context. Equivalent occurrences are always created between child occurrences of two equivalent parent parts. This enables you to monitor discrepancies on the occurrence level between a downstream BOM and its upstream equivalent. Different occurrences can be allocated to different operations.
+Equivalent occurrence links show the occurrence path of a consumed part in an upstream BOM as an equivalent part in a downstream BOM.
+Creating occurrence links is possible only if the Occurrence Enabler has been set to Yes.
+
+[16] Create an Equivalent Occurrence link
+------------------------------------------------------------
+[Image]
+To create an equivalent occurrence link between an upstream and downstream part:
+1. Select an equivalent part from an upstream structure panel.
+2. Select an equivalent part from a downstream structure panel.
+3. Click Create Equivalent Occurrence Link from the middle toolbar. An equivalent occurrence link is created, and the graphical representation in the Visualization tab is also updated. The equivalent occurrence status is also updated.
+
+[17] Discuss Equivalent Occurrence preferences
+------------------------------------------------------------
+[Image]
+There are three important preferences that concern equivalent occurrences. These are:
+- Automatically Create Occurrences for New Usages – If set to Yes, then occurrences can be created automatically when inserting new or existing parts or inserting new or existing resources in either a resource browser or part structure browser.
+- Enable Equivalent Occurrences – If this preference is set to Yes, then consumption links can be created as needed. If this preference is set to No, then no consumption links can be created, and occurrence management will be turned off.
+- Prevent Over Consumption of Occurrences Downstream – When the preference is set to Yes, the system prevents the user from consuming upstream occurrences that have already been consumed in the downstream structure. When the preference is set to No, the system will prompt the user with a warning if some of the selected occurrences are already consumed in the downstream structure. The warning prompt gives the user the option to continue or cancel the action.
+
+[18] Assess Equivalent Usage and Status Indicator
+------------------------------------------------------------
+[Image]
+There are consumption indicators included with BOM Transformer status indicators. These help understand usages consumption in a structure.
+These are:
+- Equivalent usage is under consumed.
+-  Equivalent usage is over consumed.
+-  Equivalent usage exists, but the equivalent usage status is unknown.
+
+[19] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Which of the following divides a complex structure into cohesive chunks from which manufacturing planning can be executed?
+   ( ) FOSI
+   ( ) Equivalent occurrence
+   ( ) Equivalent usage
+   ( ) Smart Collection
+
+
+======================================================================
+MODULE: 2: Examine Split Assembly and Assembly use case
+======================================================================
+
+
+[20] Objectives
+------------------------------------------------------------
+You start by constructing a split assembly. You next examine split assemblies with varying quantities and, finally, use the assemble feature to create alternate assemblies.
+By the end of this section, you should be able to:
+- Create split assemblies from an upstream product structure
+- Assign parts and quantities to different split assemblies
+- Update downstream quantities after an upstream change
+- Use the Assemble action to create alternate downstream assemblies
+
+[21] Exercise 3: Construct a Split Assembly
+------------------------------------------------------------
+As Keith Vaughan, continue your experimentation and testing. Open the large-onroad standalone part in BOM Transformer. Next, create a split assembly of the rear shock part. Finally, investigate the completed split assembly.
+[Image: image]
+Task 1: Create a new split assembly
+
+You should be signed in to Windchill as kvaughan/ptc.
+1. Browse to the PTC Motorcycle Windchill Parts folder.
+2. Open the large-onroad_standalone part in BOM Transformer.
+3. In the upstream panel, select the lg_rear_shock part.
+4. In the downstream panel, select the top-level node.
+5. Click the upstream New/Add icon and select New Split Assemblies.
+6. The New Split Assemblies window opens. Maximize the window.
+7. Click the down arrow on the Type menu. Note that the options available are the same as creating a new part. Select Part.
+8. Click the Add Row icon.
+9. In the Name field, type Shock Test 1. Note the View is set to Manufacturing.
+10. In the Location section, click the Set the new folder location for this object icon.
+11. Edit the Context to /PTC Motorcycle/Windchill Parts.
+12. Click OK.
+13. Add another row and name this part Shock Test 2.
+14. In the Location section, click the icon for Set the new folder location for this object.
+15. Edit the Context to /PTC Motorcycle/Windchill Parts.
+16. Click OK, then click Next.
+[Image: image]
+Task 2: Set the parameters for the split assembly
+1. You next pick which parts will occur in which split assembly. In the Shock Test 1 column, enter a quantity of 1 for the following parts:
+  - lg_spacer_sleeve
+  - lg_stopper
+  - lg_isolator_mount
+  - lg_end_cap
+  - lg_washer
+  - lg_main_rod
+2. In the Shock Test 2 column, enter a quantity of 1 for the following parts:
+  - lg_main_body
+  - lg_spring
+  - lg_spring_collar
+3. In the Shock Test 2 column, enter a quantity of 3 for the lg_lock_collar part.
+4. Click Finish.
+5. Click the downstream Refresh Structure and Visualization icon. Observe there are two new entries for the split assembly.
+6. Check in the downstream top-level node.
+7. Close BOM Transformer.
+[Image: image]
+Task 3: Examine the resulting split assemblies
+1. Note both assemblies are present PTC Motorcycle Manufacturing Windchill Parts folder.
+2. Click the View information icon for Shock Test 1.
+3. Select the Structure tab, then select the Visualization tab.
+
+If you do not see the Structure tab, refresh the browser.
+4. Note the visualization only shows the parts you split from the assembly. Click the Windchill Parts breadcrumb link to return to the Windchill Parts folder.
+5. Click the View information icon for Shock Test 2.
+6. The Structure tab should already be active. Note the visualization shows the rest of the parts split from the shock assembly. Click the Home icon.
+In this exercise, you:
+- Created two split assemblies
+- Assigned parts and quantities to each assembly
+- Reviewed the completed split assembly structures
+Helpful links
+- Ask for help or discuss this class in the .PTC Community
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[22] Create and manage multiple split downstream assemblies in BOM Transformer
+------------------------------------------------------------
+[Image: image]
+You can efficiently manage multiple BOMs with the Split Assemblies action.
+While using the New Split Assemblies action, you can choose the number of child parts or occurrences to be consumed in the downstream view.
+
+[23] Explain Split Assembly
+------------------------------------------------------------
+The split assembly example shows an upstream, design view of a door assembly with only one part and a quantity of five. The door assembly design view is split into two different manufacturing assemblies, split 1 and split 2, each with a different quantity.
+[Image]
+Next, there is both a design and a quantity change upstream.
+[Image]
+With the quantity change upstream, you do the following to update the downstream quantities:
+1. Detect Discrepancies
+2. The New Split Assemblies dialog opens when you use the action to resolve the discrepancies with Status as Interactive.
+3. Propagate the changes.
+4. Enter appropriate values in the New Split Assemblies dialog.
+[Image]
+
+[24] Explain Assemble Feature
+------------------------------------------------------------
+Use the Assemble action in the upstream or downstream view to create alternate assemblies in the downstream view from assemblies in the upstream or downstream view.
+[Image]
+Assemble feature in BOM Transformer – Use this action in the BOM Transformer to create multiple alternate downstream assemblies from assemblies in the upstream structure. You can also use this action to manage these assemblies. For example, a neutral color car door assembly is present in the upstream structure. You can use the Assemble action to create car door assemblies with various colors in the downstream structure and manage them. All the alternate downstream assemblies created by this action are mutually exclusive.
+The following is a use case for the assemble action: A design engineer creates a car seat assembly in an upstream view, and a manufacturing engineer can use the Assemble action to create an alternate car seat fabric assembly with Nylon, Leather, Polyester, and Vinyl material.
+[Image]
+For example, a design engineer designs a door with a door handle, and the customer needs to manufacture different colors for the door handle, such as red, green, and blue.
+The Assemble function in the BOM Transformer enables the transformation of the door into three separate doors in the mBOM which represent the three different colors. Equivalent links are created, and child parts may also be duplicated.
+
+[25] Exercise 4: Use Assemble to create Alternate Assemblies
+------------------------------------------------------------
+As Keith Vaughan, your experimentation continues. Use the Assemble feature to create two new downstream manufacturing assemblies. Next, investigate the newly created assemblies in both BOM Transformer and in the default table view.
+[Image: image]
+Task 1: Assemble alternate mufflers
+
+You should be signed in to Windchill as kvaughan/ptc.
+1. Browse to the PTC Motorcycle Windchill Parts folder.
+2. Open the large-onroad_standalone part in BOM Transformer and maximize the BOM Transformer window.
+3. Select the lg_muffler part in the upstream panel.
+4. Ensure the top-level node is selected in the downstream panel and click the upstream New/Add icon.
+5. Select Assemble.
+6. The Assemble window appears. Maximize the window.
+7. Click the Type menu and note the options. Select Part.
+8. Click the Add Row icon.
+9. In the Name field, type Glass Pack Muffler.
+10. Ensure the View is set to Manufacturing. Click the Set the new folder location for this object icon.
+11. Edit the Context to /PTC Motorcycle/Windchill Parts.
+12. Again, click the Add Row icon.
+13. In the Name field, type Stainless Steel Muffler.
+14. Again, ensure the View is set to Manufacturing. Click the Set the new folder location for this object icon.
+15. Edit the Context to /PTC Motorcycle/Windchill Parts.
+16. Click Next.
+[Image: image]
+Task 2: Conclude alternate muffler assembly creation
+1. Set the following parts as New Part Per Assembly, using the Transformation Type menu:
+  - lg_exhaust_can
+  - lg_exhaust_pipe_07
+  - lg_exhaust_pipe_08
+2. Click Finish.
+3. Note there are now two new downstream muffler assemblies. Expand the Stainless Steel Muffler assembly.
+4. Note the Stainless Steel Muffler assembly has a Manufacturing view. Also, note there are three new manufacturing view parts in the assembly: the exhaust can and the two exhaust pipes. Check in the large-onroad_standalone part.
+5. Close BOM Transformer.
+[Image: image]
+Task 3: Investigate a newly created alternate muffler
+1. Note the two new assemblies are present PTC Motorcycle Manufacturing Windchill Parts folder.
+2. Open the Glass Pack Muffler in BOM Transformer.
+3. Observe that the upstream panel is the Design view of the generic muffler assembly.
+4. Close BOM Transformer.
+5. Close the browser.
+In this exercise, you:
+- Created two alternate muffler assemblies
+- Created new manufacturing parts for each assembly
+- Reviewed an alternate assembly in BOM Transformer
+Helpful links
+- Ask for help or discuss this class in the .PTC Community
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[26] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Using the New Split Assemblies action, you can do which of the following?
+   ( ) Choose a FOSI to apply to the BOM report.
+   ( ) Create alternate assemblies in the downstream view from assemblies in the upstream or downstream view.
+   ( ) Choose the number of child parts or occurrences to be consumed in the downstream view.
+   ( ) Add a Creo Parametric control characteristic.
+
+
+======================================================================
+MODULE: 3: Discuss Control Characteristics
+======================================================================
+
+
+[27] Objectives
+------------------------------------------------------------
+You start by describing standard control characteristics. You next explore how to create and edit these control characteristics. You then examine how to insert, operate, and remove control characteristics in BOM Transformer. Finally, you discuss detecting and resolving control characteristics within BOM Transformer.
+By the end of this section, you should be able to:
+- Explain the purpose of standard control characteristics
+- Create and edit control characteristics
+- Add and remove control characteristics in BOM Transformer
+- Detect and resolve control characteristic differences between structures
+
+[28] Describe Standard Control Characteristics
+------------------------------------------------------------
+Control characteristic categories
+Angularity | Ordinate Driven Dimension
+Circular Runout | Ordinate Reference Dimension
+Circularity | Parallelism
+Concentricity | Perpendicularity
+Cylindricity | Position
+Datum Tag | Reference Dimension
+Driven Dimension | Straightness
+Flatness | Surface Finish
+Geometric Tolerance | Surface Profile
+Line Profile | Symbol
+Model Item Note | Symmetry
+Ordinate Baseline | Total Runout
+Control characteristics are any functional features, geometrical or material properties, that can be qualified, measured, or quantified, and for which variation or deviation control is necessary.
+Control characteristics can be created and edited. Once created, a standard control characteristic behaves as other Windchill business objects. It can be modified and managed by a life cycle. The common attributes can also be edited.
+There are specific objects within MPMLink that you can associate with a standard control characteristic. These are:
+- Reference documents
+- Standard procedures
+- Processing resources
+Finally, you manage standard control characteristic representations and annotations using a new tab. The tab must be created on the control characteristic’s Information page, and you must add the Representations/Annotations table. Once done, you use the standard table actions to add, manage, and print representations.
+
+[29] Create Control Characteristics
+------------------------------------------------------------
+[Image]
+
+Control characteristics are created using the Actions menu on a Folder page in a Product context. This is only available in MPMLink.
+The following attributes are required:
+- Category
+- Name
+- Location
+The following attributes are optional:
+- Number – Could be automatically generated, depending upon system configuration.
+- Description
+- Long Description
+- Nominal Value
+- Upper Limit
+- Lower Limit
+If your Windchill implementation requires control characteristics beyond those available by default, you must ask your System Administrator whether they can be added.
+
+[30] Edit Control Characteristics
+------------------------------------------------------------
+[Image]
+Edit control characteristics by using the Check Out and Edit action on its folder page, or the Action menu of its Detail tab.
+The following attributes are editable:
+- Description
+- Long Description
+- Nominal Value
+- Upper Limit
+- Lower Limit
+
+[31] Exercise 5: Create and edit Control Characteristics
+------------------------------------------------------------
+To better understand how to use control characteristics, sign in to Creo Parametric as Keith Vaughan and create an annotation and a standard control characteristic. Next, upload the CAD data to Windchill and examine the control characteristic in BOM Transformer.
+[Image: image]
+Task 1: Create an annotation and standard control characteristic in Creo Parametric
+1. Launch Creo Parametric.
+2. Select the kvaughan startup configuration.
+3. Sign in as kvaughan/ptc.
+4. Click Commonspace in the left pane.
+5. Browse to the CAD Documents folder of the PTC Motorcycle product context.
+6. Open the sm_float_bowl_plug in Creo.
+7. Select the Annotate tab and click the Annotation Feature icon.
+8. Click OK in the resulting Conflicts window.
+9. The Annotation Feature window appears. Click the Create Datum Feature Symbol icon.
+10. Click anywhere on the plug’s Point:Surface:F5(PROTRUSION).
+11. Drag away from the cap and middle-click then left-click.
+12. In the Annotation Feature window, click in the Element Name field.
+13. Click the Edit Annotation Columns icon.
+14. Select Control Characteristic, then click Add.
+15. The Designate column should now be selected. Click Add and then OK.
+16. In the Annotation Feature window, click the Designate checkbox, then click the Control Characteristic checkbox.
+[Image: image]
+Task 2: Add a geometric tolerance control characteristic
+1. In the Annotation Feature window, click the Specify a geometric tolerance icon.
+2. Locate and click the Point:Surface:F5(PROTRUSION) on the bottom of the model.
+3. Drag away from the model and middle-click then left-click.
+4. In the Annotation Feature window, click the Geometric Tolerance icon in the Type column.
+5. Click the Designate checkbox, then click the Control Characteristic checkbox.
+6. Click OK in the Annotation Feature window.
+7. Click Save.
+[Image: image]
+Task 3: Upload the model to Windchill
+1. Click File > Check In > Custom Check In.
+2. The Check In window appears. Click Next.
+3. Click the Auto Associate Parts to CAD Documents checkbox and the Auto resolve incomplete objects checkbox.
+4. Select Always Ignore, then click Finish.
+5. Close Creo Parametric.
+6. Click Yes in the confirmation dialog.
+[Image: image]
+Task 4: View the control characteristic in BOM Transformer
+1. Launch the browser and sign in as Keith Vaughan.
+2. Browse to the Windchill Parts folder of the PTC Motorcycle product context.
+3. Open the sm_engine_a part in BOM Transformer.
+4. Expand the sm_carburator part and select the sm_float_bowl_plug part in the upstream panel.
+5. In the upstream panel, select the Control Characteristics tab. Note the control characteristics uploaded from the CAD data.
+6. Close BOM Transformer.
+7. Close the browser.
+In this exercise, you:
+- Created an annotation control characteristic in Creo Parametric
+- Added a geometric tolerance control characteristic
+- Uploaded the model to Windchill
+- Viewed the control characteristics in BOM Transformer
+Helpful links
+- Ask for help or discuss this class in the .PTC Community
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[32] Create Control Characteristics in BOM Transformer
+------------------------------------------------------------
+[Image: image]
+You can perform several operations with control characteristics, including the following, in the control characteristics tab of a BOM Transformer:
+- Add an existing or a new control characteristic
+- Copy, paste, remove a control characteristic
+
+[33] Insert a Control Characteristic in BOM Transformer
+------------------------------------------------------------
+[Image: image]
+You insert either a new or an existing control characteristic.
+To insert an existing control characteristic:
+- Search for the control characteristic using the Insert Existing icon on the Control Characteristics tab within BOM Transformer.
+- Once located, use the Add Existing dialog to add.
+To insert a new control characteristic:
+- Use the Insert New icon on the Control Characteristics tab.
+- This opens the New Standard Control Characteristics dialog, which is the same process as creating a new control characteristic.
+
+[34] Remove a Control Characteristic in BOM Transformer
+------------------------------------------------------------
+[Image]
+To remove a control characteristic:
+- Select the control characteristic.
+- Use either the Remove icon in the Control Characteristics tab, or right-click and select Remove Standard Control Characteristic.
+
+[35] Detect and resolve Control Characteristic changes in BOM Transformer
+------------------------------------------------------------
+[Image]
+As with several other discrepancies between upstream and downstream structures, control characteristic differences are detected and resolved uses the Propagate Upstream Changes panel. Other processes exist that provide similar detection and resolution, including the BOM Transformer Review and Resolve Discrepancies tool.
+You must select a part in the upstream structure before starting the search. This is only relevant for the upstream panel. Parts selected in the downstream panel have no impact. There are several search criteria available, and you can filter the search results using multiple filters. Specifically, there is a filter for control characteristics. Once a discrepancy is found, you propagate the control characteristic change to the downstream view.
+
+[36] Knowledge Check  (QUIZ)
+------------------------------------------------------------
+Q1: Which of the following are any functional features, geometrical or material properties that can be qualified, measured, or quantified, and for which variation or deviation control is necessary?
+   ( ) BOM transformation
+   ( ) Redline
+   ( ) Control characteristic
+   ( ) Smart Collection
+
+
+======================================================================
+MODULE: 4: Explore location specifics mBOMs
+======================================================================
+
+
+[37] Objectives
+------------------------------------------------------------
+You start by exploring an out-of-the-box, location-specific mBOM use case. You then configure new BOM Transformer table views using View Administration. You examine specific Product contexts for specific locations.
+You finally create an mBOM for two different geographical locations from the same design data.
+By the end of this section, you should be able to:
+- Explain how product contexts support location-specific mBOMs
+- Configure product structure views for different locations
+- Manage user access to regional product contexts and shared views
+- Create downstream mBOM branches for different geographic locations
+
+[38] BOMs and Plants
+------------------------------------------------------------
+[Image]
+A company may use different BOMs at different plants.
+Many companies have multiple plants (factories). They may use different BOMs at the different plants. The out-of-the-box scenario of having an eBOM and an mBOM will not satisfy their requirements. They will need to have a more complex view network. You can create new views in Windchill in the View Administration tool. This tool is easy to use and flexible. Understanding and confirming the view network is one of the first steps in a successful MPMLink implementation.
+
+[39] Case Study
+------------------------------------------------------------
+For this case study, you create a different mBOM view for a North American and an EMEA geographic location.
+First, review the Windchill configurations that have already been completed to allow this Windchill application. You first review the requirements.
+[Image]
+Company profile: A global Motorcycle manufacturer produces the same model in multiple plants across Europe, Asia, and North America.
+Challenge:
+While the product design is standardized, each plant has:
+- Different suppliers
+- Unique tooling and equipment
+- Varying workforce skills
+- Local compliance requirements
+[Image]
+Process differences: The Asian plant uses automated welding, while the European plant uses manual assembly.
+Regulatory needs: The U.S. plant must meet specific EPA standards, requiring different materials.
+Efficiency optimization: Each mBOM is tailored to the plant’s layout, reducing transport time and improving workflow.
+These are the requirements for this geographically dispersed mBOM development use case. This process will include two users, access control already set by the Site administrator, along with the North American and EMEA product contexts.
+Regional mBOM ownership
+- The system must support the creation and management of mBOMs specific to each regional plant:
+  - North America (NAR)
+  - Europe, Middle East & Africa (EMEA)
+- Each region must have full control and accountability over its own mBOM data.
+Access control
+- Local manufacturing teams must not have permission to modify central development design data.
+- Regions must have read and download access to mBOMs from other factories to enable data reusability and reference.
+Administrative oversight
+- A designated Windchill administrator must have support access to all regional mBOMs.
+- The administrator must have full control over the mBOM data. There should be no permission to modify eBOM data.
+
+[40] Examine multiple product contexts
+------------------------------------------------------------
+[Image: image]
+
+This use case includes geographically dispersed product contexts.
+- There is a product context for EMEA and one for North America.
+- The design is controlled by the Product Design product context.
+- Each product context also includes a folder structure.
+- This configuration is provided. The design context was created with a standard product template, while the others were created using a standard MPMLink template.
+
+[41] Explore access control configuration
+------------------------------------------------------------
+A new context team (MFG_TEAM) was created, and access control was modified for this team.
+The access modification allowed MFG_TEAM members to view but not change the controlling design data.
+The users are then added to the context team.
+[Image]
+
+[42] Examine a BOM Transformer view
+------------------------------------------------------------
+[Image: image]
+- A configured BOM Transformer view is provided.
+- This view was created in much the same way used in the earlier Exploring Equivalent Occurrences exercise.
+- This view is designed to be familiar with users of ERP systems.
+
+[43] Exercise 6: Administer product structure views
+------------------------------------------------------------
+As the Site administrator, create and position two new BOM views. This is something typically outside the scope of a Product Manager’s responsibilities.
+However, because as you are experimenting with solving complexity, you are granted the sign-in permissions to do so. Each BOM view represents a separate plant
+[Image: image]
+Task 1: Administer site views
+1. Launch the browser and sign in as wcadmin/wcadmin.
+2. Browse to Site Utilities.
+3. Select View Administration.
+4. The View Administration window appears. Click the New View icon
+5. Type MFG_NA in the Name field and click OK.
+6. Again, click the New View icon.
+7. Type MFG_EMEA in the Name field and click OK.
+8. You now need to move the newly created views. Right-click on the MFG_EMEA view table row and select Move View.
+9. Click the Parent View menu and select Design.
+10. Click OK.
+11. Using the same procedure, move the MFG_NA under Design.
+12. Close the View Administration window.
+[Image: image]
+Task 2: Explore set view preferences
+1. View preferences were set by the site administrator for a few specific users. To examine this preference setting, click the Preference Management link.
+2. Click the Find icon to the right of the Context field.
+3. Change the Type menu to User.
+4. Click the Search button.
+5. Select the mfg_na user and then click OK.
+6. Expand Associativity>Filter>Downstream>Configuration Specification.
+7. Note the View is currently set to MFG_NA. There is a similar preference set for the mfg_emea user. Close the browser. This preference ensures the BOM is filtered to the appropriate view in the BOM transformer.
+In this exercise, you:
+- Created product structure views for North America and EMEA
+- Moved the new views under the Design view
+- Reviewed downstream view preferences for regional users
+Helpful links
+- Ask for help or discuss this class in the .PTC Community
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[44] Exercise 7: Add users to product context
+------------------------------------------------------------
+Revert to a more traditional Product Manager task as Avi Diamond.
+Avi is the Product Manager for the Product Design International Motorcycle product.
+As Avi, add users to a context team. In this case, the context team is for the Product Design International Motorcycle.
+After adding the users, share BOM Transformer structure views.
+[Image: image]
+Task 1: Add users to product context as Product Manager
+1. Launch the browser and sign in as Avi Diamond (adiamond/ptc).
+2. Navigate to the Product Design International Motorcycle Team link.
+3. For the MFG_TEAM role, add the following members:
+  - mfg_na
+  - mfg_emea
+4. Navigate to the Engineering BOM folder within the same product context.
+5. Sort the Folder Contents table by Name.
+6. Open the cb22 Windchill part in BOM Transformer.
+7. Click the upstream Structure Views icon and select Manage Structure Views.
+8. Click the Edit icon for the ABTT view.
+9. Click the Share with checkbox and ensure the Members of context field reads Product Design International Motorcycle.
+10. Click the Finish button and then click OK.
+11. Repeat the procedure in the Downstream view.
+12. Close BOM Transformer.
+13. Close the browser.
+In this exercise, you:
+- Added regional users to the product context team
+- Opened the product structure in BOM Transformer
+- Shared upstream and downstream structure views with context members
+Helpful links
+- Ask for help or discuss this class in the .PTC Community
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[45] Exercise 8: Create the NA Downstream Branch
+------------------------------------------------------------
+Now that the views have been administered and the context team is in place, it is time for the geographical users to sign in and create their mBOMS.
+First, sign in as the North American user and create the downstream mBOM branch. Notice you do not have permissions to change the original design data.
+[Image: image]
+Task 1: Create a downstream branch as the mfg_na user
+1. Launch the browser and sign in as mfg_na/ptc.
+2. Navigate to the Engineering BOM folder of the Product Design International Motorcycle product context.
+3. Open the cb22 Windchill part in BOM Transformer.
+4. Right-click and create a New Downstream Branch of the cb22 Windchill part.
+5. Note the Downstream View matches the View preference shown earlier. Edit the Child Structure Options to Do not duplicate, if necessary.
+6. Edit the Downstream Context to MFG_NA.
+7. Edit the Downstream Location to /MFG_NA/mBOM.
+8. Click OK.
+9. In the upstream panel, right-click the cb22_seat Windchill part. Note the mfg_na user does not have the proper permissions to check out the part.
+10. Close BOM Transformer.
+11. Navigate to the mBOM folder of the MFG_NA product context.
+12. Click the View information icon for the cb22 Windchill part, and then click the Structure tab.
+13. In the Editing group, click the Insert New icon and then select Insert New.
+14. Edit the Type to Part.
+15. Type Engine_Container in the Name field, then edit the Phantom Manufacturing Part to Yes.
+16. Click Finish.
+17. Open cb22 in BOM Transformer.
+18. Click the Visualization tab in both views.
+[Image: image]
+Task 2: Complete the downstream branch
+1. Locate and expand the cb22_engine Windchill part.
+2. Select the first three Windchill parts within the parent cb22_engine parent part.
+3. Right-click and copy all three Windchill parts, then right-click on the Engine_Container phantom manufacturing part and select Paste as New Branch.
+4. The New Branch window appears. Edit the Downstream Context to MFG_NA.
+5. Edit the Downstream Location to /MFG_NA/mBOM and click OK.
+6. In the upstream panel, select the next three Windchill parts within the cb22_engine parent.
+7. Click and drag the selected parts to the downstream Engine_Container. Note the different views (Design and MFG_NA).
+8. Check in all checked-out downstream objects.
+9. Close BOM Transformer.
+10. Close the browser.
+In this exercise, you:
+- Created a North American downstream branch
+- Created a phantom manufacturing part
+- Added engine parts to the downstream structure
+- Checked in the completed downstream objects
+Helpful links
+- Ask for help or discuss this class in the .PTC Community
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[46] Exercise 9: Create the EMEA Downstream Branch
+------------------------------------------------------------
+To complete your testing, sign in as the EMEA user. As that user, create the EMEA downstream mBOM branch and examine the provided ERP-link BOM Transformer table view.
+[Image: image]
+Task 1: Create a downstream branch as the mfg_emea user
+1. Launch the browser and sign in as mfg_emea/ptc.
+2. Navigate to the Engineering BOM folder of the Product Design International Motorcycle product context.
+3. Open the cb22 Windchill part in BOM Transformer.
+4. Right-click and create a New Downstream Branch of the cb22 Windchill part.
+5. Note the Downstream View matches View preference shown earlier. Edit the Child Structure Options to Do not duplicate, if necessary.
+6. Edit the Downstream Context to MFG_EMEA.
+7. Edit the Downstream Location to /MFG_EMEA/mBOM.
+8. Click OK.
+9. Select the Visualization tab in both views.
+[Image: image]
+Task 2: Complete the downstream branch
+1. Locate and expand the upstream cb22_shock Windchill part.
+2. Select all the Windchill parts within the parent cb22_shock, then select the parent Windchill part.
+3. Right-click and copy all Windchill parts, then right-click on the downstream cb22 Windchill part and select Paste as New Branch.
+4. The New Branch window appears. Edit the Downstream Context to MFG_EMEA.
+5. Edit the Downstream Location to /MFG_EMEA/mBOM and click OK.
+6. In the downstream view, click the Structure Views icon and then select ABTT.
+7. Check in all checked-out downstream objects.
+8. Close BOM Transformer.
+9. Close the browser.
+In this exercise, you:
+- Created an EMEA downstream branch
+- Copied shock parts into the downstream structure
+- Applied the ABTT structure view
+- Checked in the completed downstream objects
+Helpful links
+- Ask for help or discuss this class in the .PTC Community
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[47] Instructor demonstration: Investigate both the MFG_NA and MFG_EMEA downstream mBOMs
+------------------------------------------------------------
+Instructor demonstration are tasks performed only by a live instructor.
+Task 1: Examine both downstream mBOMs
+1. Sign in as adiamond/ptc.
+2. Navigate to the MFG_NA product context, access the mBOM folder, and open the cb22 Windchill part in BOM Transformer.
+3. Examine the downstream cb22 mBOM, checking upstream and downstream visualizations, check in/out access, and if desired, add or change the mBOM as the adiamond user.
+4. Close BOM Transformer.
+5. Navigate to the MFG_EMEA product context, access the mBOM folder, and open the cb22 Windchill part in BOM Transformer.
+6. Examine the downstream cb22 mBOM, checking upstream and downstream visualizations, check in/out access, and if desired, add or change the mBOM as the adiamond user.
+Helpful links
+- Ask for help or discuss this class in the .PTC Community
+- Watch a video demonstration of this demonstration (in English).
+[Video]
+
+[48] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: A Windchill Product Manager’s typical tasks include which of the following?
+   ( ) Add members to a context team.
+   ( ) Create a context team.
+   ( ) Modify access control for a context team.
+   ( ) Administer new views.
+
+
+======================================================================
+MODULE: 5: Integrating mBOMs with the change management process
+======================================================================
+
+
+[49] Objectives
+------------------------------------------------------------
+By the end of this section, you should be able to:
+- Implement best practice recommendations
+- Implement the integrated change management process for BOM transformation
+- Implement the integrated change management process for mBOM maintenance
+
+[50] Best practices – recommendations
+------------------------------------------------------------
+[Image]
+- Ensure that Windchill PDMLink is successfully implemented in the engineering department.
+- Ensure that the View network is confirmed.
+- A robust process (ideally change management) must be in place for releasing engineering data.
+- Integrate the BOM transformation process with the existing change management process. This point is critical and is covered in the activities of this module.
+- Reuse as many Design View parts during BOM transformation as possible.
+- Ensure that there are no issues affecting data transfer between Windchill and the ERP system.
+
+[51] Best practices – integrate mBOM creation with the change process
+------------------------------------------------------------
+[Image]
+
+You have used the eBOM and mBOM as examples. These steps apply to transformation between all BOMs. The graphic shows an example of integration between a change process and BOM transformation.
+The process you implement for BOM transformation for each customer will be different because it will depend on their existing engineering release and change process.
+Create change notice for mBOM creation
+When the eBOM is in a state where it is considered ready, the mBOM may be created. This decision depends on the customer business rules and requires alignment between engineering and manufacturing departments.
+The eBOM could be released or not. Some parts of the eBOM may be released.
+Typically, the design engineer or engineering manager will create the change notice.
+The eBOM is added to the Affected Objects table in the change task. No objects are added to the Resulting Objects table.
+Create the mBOM
+Manufacturing receives the change notice task for mBOM creation. They open the eBOM in the BOM Transformer and transform it into the mBOM. When complete, they complete the change notice task.
+Review the mBOM
+The reviewer of the change task reviews the mBOM. This could be a product manager or manufacturing engineering manager.
+Resolve change notice
+At the end of this step, the change notice is in the Resolved state. The mBOM is in the In Work state.
+
+[52] Best practices – integrate mBOM maintenance with the change process
+------------------------------------------------------------
+[Image]
+
+Create a change notice with 2 tasks
+The mBOM has been created. This information has been tracked and stored in the mBOM creation change notice.
+When updating the eBOM after the mBOM has been created, you will create a change notice with 2 tasks: eBOM update and mBOM update.
+This step ensures that you track and record all changes made both to the eBOM and mBOM. Sequencing must be set on the change tasks to ensure that the eBOM update task is completed and reviewed before the mBOM update task begins.
+eBOM Update Task
+This task is assigned to the design engineer, who will update the eBOM according to design requirements. The eBOM and parts to be updated will be added to the Affected Objects table and revised, if necessary, with new revisions in the Resultant Objects table. This task will be the same as existing design change tasks for updating the eBOM.
+mBOM Update Task
+This task is assigned to the manufacturing engineer. Typically, the mBOM will still be in the In Work state. If it is released, it may be revised.
+Important note: The eBOM is added to this task as an affected object.
+Perform eBOM updates
+This task is assigned to the design engineer, who will update the eBOM according to design requirements.
+Review eBOM updates
+The reviewer of the change task reviews the eBOM. This could be a product manager or design engineering manager.
+Perform mBOM updates
+This task should be received by the manufacturing engineer after the completion of the Review eBOM updates task. The manufacturing engineer analyses the changes made to the eBOM and updates the mBOM accordingly. Relevant manufacturing information updates may be recorded at this point.
+Review mBOM updates
+The reviewer of the change task reviews the mBOM. This could be a product manager or manufacturing engineering manager.
+Resolve the change notice
+At the end of this step, the change notice is in the Resolved state. The objects which changed in the eBOM are released. The mBOM is in the In Work state.
+After this step, when ready, a separate change notice will be created to release the mBOM.
+Advantages of integrating the change process with mBOM creation and maintenance
+- The creation of and updates to the mBOM will be tracked and captured through the change notice. This provides a historical record.
+- The integrated process ensures that the design engineers are still following the release and change process they have implemented before implementing MPMLink.
+- Both engineering and manufacturing data is managed in the same change notice, increasing collaboration between engineering and manufacturing.
+- By following this process, the manufacturing team is aware of when to create the mBOM and when to update it.
+- Configuration management is extended to manufacturing data.
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[53] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Apply Advanced BOM Transformation Techniques course!
+You have successfully explored key concepts such as Smart Collections, split assemblies, and location-specific mBOMs. This course has equipped you with practical skills to effectively manage and transform engineering BOMs into manufacturing BOMs, ensuring seamless integration with change management processes.
+Throughout this course, you have gained several key skills and insights:
+- Evaluate Smart Collections to manage complex BOM structures efficiently.
+- Transform eBOMs to mBOMs while maintaining associative links for effective communication between engineering and manufacturing.
+- Create and manage split assemblies to optimize manufacturing processes.
+- Implement control characteristics to ensure quality and compliance in manufacturing.
+- Utilize location-specific mBOMs to tailor manufacturing processes to regional requirements.
+Thank you for your dedication and hard work throughout this course. Your achievement in mastering these essential skills will significantly enhance your capabilities in manufacturing engineering. We wish you the best in applying your new knowledge!
+[Image]

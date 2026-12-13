@@ -1,0 +1,999 @@
+# Windchill: Control CAD-Driven Product Structures with Creo Parametric​ (course 131)
+
+
+======================================================================
+MODULE: Introduction
+======================================================================
+
+
+[1] Windchill: Control CAD-Driven Product Structures with Creo Parametric​
+------------------------------------------------------------
+[Image]
+Copyright © 2026 PTC Inc. and/or Its Subsidiary Companies. All Rights Reserved.
+Training guides and related documentation from PTC Inc. and its subsidiary companies (collectively “PTC”) are subject to the copyright laws of the United States and other countries.
+No part of this guide or documentation may be reproduced in any form without permission from PTC.
+Last revised: October 2026
+
+[2] About this course
+------------------------------------------------------------
+Course overview Learn about the Windchill processes and tools used to define and manage a CAD-driven Windchill product structure. Use a defined Creo Parametric CAD document structure to create, edit, and update a Windchill part structure. Leverage the information built into your Creo Parametric models to use in the Windchill product structure and bill of materials. Intended audience Design engineer. | Course prerequisites Participants should have: - Windchill: Overview - Windchill: Locate and View Information - Windchill: Explore Document Management - Windchill: Explore Part Management - Creo: Fundamentals of Solid Modeling 1 Course competencies - Understand CAD document and Windchill part association types - Use the Product Structure Browser (PSB) tools to view and manage the CAD document and Windchill part structures - Demonstrate data management for CAD documents
+Translation notice
+Translated versions of this course were completed using artificial intelligence. This may result in minor inaccuracies in translated text, terminology, or phrasing.
+
+[3] Course scenario
+------------------------------------------------------------
+[Image]
+In this course, you take on the persona of Katya Petrova, the lead mechanical engineer for the belt sander production team at PTC Tools.
+Your team has collaborated to create Creo Parametric designs for the belt sander components and checked the CAD documents into the Windchill database, defining the CAD document structure.
+You will now define a parallel CAD-driven Windchill part structure based on your CAD document structure, using associated Windchill parts. Windchill will leverage the information you built into the CAD document structure to use in the Windchill part structure and bill of materials (BOM).
+If you need assistance as you work through the exercises, ask for help from the PTC Community.
+Demonstration videos
+A short demonstration video is available at the end of each exercise.
+Complete the exercise first, and then use the video to review or clarify steps.
+
+[4] Set up the training environment
+------------------------------------------------------------
+Before you begin - Set up the training environment
+This course requires you to work directly in Windchill. Begin by setting up the PTC training environment.
+Task 1: Launch the course virtual machine and start Windchill
+1. Open the VM lab tab and follow the steps to provision your VM.
+The virtual machine takes around ten minutes to generate.
+2. Double-click on the WindchillClient desktop icon to start Windchill. The Windchill Client command window will open.
+Please wait while Windchill starts. After around ten minutes, Google Chrome will open automatically to a sign-in page unique to PTC training. You are now ready to begin the course exercises.
+
+======================================================================
+MODULE: 1: Associate CAD documents and Windchill parts
+======================================================================
+
+
+[5] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Associate a CAD document with a Windchill part.
+- Choose the right association type for each CAD document.
+- Check in a CAD structure to build a Windchill part structure.
+- View the CAD and part structures on their Information pages.
+
+[6] Associate CAD documents and Windchill parts
+------------------------------------------------------------
+When you create a CAD document structure with Creo Parametric and save it to a workspace, you can also create a parallel product structure in Windchill. You do this by associating Windchill parts with the CAD documents in your structure, then checking the structure into Windchill. Upon check-in, the Windchill build process uses the CAD document associations to build a product structure composed of Windchill parts. This process enables the exchange of attributes between Windchill parts and CAD documents. | [Image]
+Establishing associations between your CAD documents and Windchill parts enables the propagation of structure, attribute, and representation information. When related Windchill part objects and product structures are included and managed, CAD data management becomes elevated to product data management (PDM).
+
+[7] Process overview: Creating a CAD-driven product structure
+------------------------------------------------------------
+[Image]
+CAD-driven product structure development
+CAD-driven (bottom-up) design is the traditional method of using CAD-defined structures to define, edit, and update a Windchill part structure used by an enterprise to represent a product structure or bill of materials (BOM). The product structure may be CAD-driven, either fully or partially, based on business requirements.
+Using the CAD-driven approach, the design process begins by creating assembly and part models with Creo Parametric and saving them to your workspace. Once completed, the CAD assembly structure is checked into the Windchill database to generate a parallel enterprise part structure. This action links the two structures (the CAD document structure and the Windchill part structure) together for the continual exchange of information, such as attribute values and visual representations. The relationship between the CAD structure and the part structure is known as “association.” If the association context is set to the strongest type (Owner), CAD designers can update (build) the part structure with each check-in of a modified CAD structure, enabling data sharing across the enterprise.
+Using CAD data to generate a product structure involves the following:
+1. Create CAD models in Creo Parametric and save them to the workspace – Begin by creating assembly and CAD part models in Creo Parametric and saving them to your active workspace. This step defines your CAD document structure.
+2. Associate CAD models with Windchill parts – In the workspace, use auto-association or manually associate CAD documents with new Windchill parts. You can also use the Auto Associate Parts to CAD Documents option during check-in to automatically create new Windchill parts and associate them with the CAD document(s) you are checking in.
+3. Check CAD documents and their associated Windchill parts into Windchill – Once CAD documents and parts are associated, by default, a check-in creates or updates the structure, attribute, and viewable information. The part structure is built each time the CAD document structure is modified and checked in.
+4. The Windchill build process creates a part (product) structure – Depending on the strength of the association between a CAD document and Windchill part, members of a CAD document structure are also represented/updated in the part structure.
+5. The CAD structure and Windchill part structures appear on Information pages – The structures are displayed in the Structure tab of the Information page for the CAD document or Windchill part assembly. You can then compare the CAD and Windchill part structures to check for and resolve differences. Actions for viewing and manipulating structures are available from the Information pages.
+The main objective of CAD-driven design is to leverage the wealth of information built into your CAD models and document structures. Windchill automatically extracts this information from CAD, making it available for the part structure and BOM without you having to recreate or reenter any data.
+Top-down product structure development
+The alternative to CAD-driven (bottom-up) design is top-down design. Using the top-down design method, product architects begin the design process in Windchill and share it with other teams, enabling concurrent design. The product (part) structure is created first using assembly templates, without the need to define geometry or place components immediately. Then, tasks can be delegated to members of CAD design teams. For example, once the Windchill product (part) structure framework has been fully created, reviewed, and approved, the various subassemblies of the framework can then be passed on to the CAD design teams for geometry definition (modeling) and product assembly build out.
+This approach is flexible. You are not limited to always creating a Windchill part before the associated CAD Document. This approach can be part of a hybrid model in which additional structural layers and details are provided by the CAD assembly structures.
+The top-down approach ensures that new designs originate under the latest business configurations.
+A CAD-driven (bottom-up) design method creates the assembly geometry (CAD document structure) in Creo Parametric first and then builds a parallel Windchill product (part) structure; while a top-down design method creates the Windchill product structure first, distributes appropriate tasks and subassemblies to CAD design teams, and then creates the CAD models (CAD document structure).
+This course focuses on CAD-driven product structure development.
+Asynchronous product structure development
+Windchill supports asynchronous product structure development by letting you specify that a part (product) structure not be automatically built when checking in a CAD document structure. This provides greater flexibility within a CAD-driven design methodology by allowing the CAD and Windchill part structures to remain temporarily out of sync.
+Using a Windchill preference, you can specify that the product structure “not be built” upon check-in. This enables you to continue experimenting with designs in Creo Parametric and check them in without affecting the initial product structure. Later in the development cycle, when the checked-in CAD modifications are determined to be valid and worthy of a product structure update, you can execute the build process directly from the structure compare user interface in Windchill without having to perform another check-in of the CAD data.
+To specify whether to build product structure upon a check-in, in Windchill, set the administrator preference Operation > CheckIn Operation > Build After Check In to All (automatic build execution) or None (no build execution). By default, the value is set to All, so that all eligible and specified CAD documents checked in to a build or update their associated Windchill parts after check-in. If this preference is set to None, then the Windchill part build is disabled for all CAD documents being checked in. At a later time, once the designs have matured further, this preference can be re-enabled, and the Windchill part structure can be manually built from the CAD structure.
+
+[8] Introduction to Windchill parts and part structure
+------------------------------------------------------------
+[Image]
+In general, a Windchill part represents a set of metadata (attributes and other related information) that may be described by a CAD document, such as a CAD part or assembly. A Windchill part has no content. Instead, it may be a CAD file representation, such as a Creo View image. Windchill parts are shown as gears in the image above.
+Typically, a Windchill part contains more information than the CAD document. A Windchill part is typically associated with a CAD document and other document types, such as Microsoft Word or Excel. So, the Windchill part can be considered a center point from which you can traverse other areas of the assembly, such as a CAD file, a Word document, or other objects.
+You may wonder why you need a Windchill part, and whether you can simply use the CAD document instead. In Windchill, you can select to represent your assemblies using CAD documents alone or with Windchill parts described by CAD documents.
+There are distinct advantages to using Windchill parts:
+- Windchill parts may be created manually and have no associated CAD document. This is useful for purchased parts for which you do not have CAD files, or for the workgroup manager who needs to create a CAD document from the supplier-provided CAD file.
+- Windchill parts may be associated with different view versions. For example, a product can have two separate BOMs: one for design and one for manufacturing. If you use Windchill parts, both versions may be described by a single CAD document, while still enabling restructuring of the BOMs. This ensures that both manufacturing and design use the same CAD file.
+- A single CAD document may represent multiple Windchill parts or versions of a Windchill part. This eliminates redundancy.
+- You do not need a workgroup manager or CAD application to create Windchill parts. You may describe your Windchill parts with documents or select not to describe them at all.
+- You can manage occurrences, allocations, and incorporations, and use serialized parts.
+For these reasons, it is best practice to manage CAD information using Windchill parts and CAD documents. But some organizations may not require the additional functionality provided by Windchill parts and may decide to use CAD documents to solely represent their CAD information. Windchill fully supports both approaches.
+A Windchill part may represent a part or an end item part. An attribute controls this. Consider a Windchill end-item part to be a salable object. The Windchill part/end item part structures enable a user to perform additional configuration management operations, such as creating end-item configurations and end-item instances. End items are represented by a gear with a black rectangle in the image above.
+Note: The dark arrows represent Owner associations, and the green arrow represents a Contributing Content association.
+
+[9] Exercise 1: Windchill part and CAD document association types
+------------------------------------------------------------
+[Image]
+In this exercise, you activate a workspace containing several newly modeled CAD documents.
+Associate four of the CAD documents to four new Windchill parts using various association types.
+Assemble the four newly associated CAD documents into a single assembly. Check in the assembly with its related drawing and automatically associate a new Windchill part to the assembly.
+The Windchill build process defines the assembly product structure.
+[Image]
+Task 1: Specify the default check-in folders
+1. Double-click the Creo Parametric icon on your desktop to launch Creo Parametric.
+2. Select Creo Parametric connected to Windchill (kpetrova) in the Select a Creo Parametric startup configuration window and click Start.
+3. Sign in as Katya Petrova (kpetrova/ptc) from the Enter Credentials dialog.
+If the Enter Credentials dialog is hidden behind a Creo Parametric window, use the Windows taskbar to bring it to the foreground.
+4. Activate and display the Link Types workspace in the embedded browser from the Belt Sander product context.
+Activate the workspace from a My Workspaces table in the embedded browser or the Creo Parametric Server Management dialog.
+5. Click the Pick an Action menu and select Edit Preferences.
+Before you check in an assembly, set the workspace General preferences to specify the default check-in folders for all new CAD documents and Windchill parts being checked in from this workspace.
+6. Specify the Part Target Folder as the Windchill Parts folder.
+Click Browse beside the Part Target Folder field, select the Windchill Parts folder from the Set Location dialog, and click OK.
+7. Specify the CAD Document Target Folder as the CAD Documents folder.
+8. Click OK from the Edit Workspace Options dialog.
+[Image]
+Task 2: Associate the CAD documents to Windchill parts
+1. Select the checkboxes for OWNER.PRT, IMAGE.PRT, CONTRIBUTING_IMAGE.PRT, and CONTRIBUTING_CONTENT.PRT CAD documents.
+The CAD documents have been named to match the type of association you are to create.
+2. Click the Associate parts and documents automatically icon on the toolbar.
+You can also select the Edit > Auto Associate menu.
+3. Verify the CAD document OWNER.PRT is set to an Owner Association Type.
+Windchill defaults to an Owner type association if the selected CAD document does not have an existing Windchill part association.
+4. Set IMAGE.PRT to an Image Association Type. Set CONTRIBUTING_IMAGE.PRT to a Contributing Image Association Type. Set CONTRIBUTING_CONTENT.PRT to a Contributing Content Association Type.
+5. You do not need to specify the folder location because you have set your workspace default check-in folders. Click OK from the Auto Associate window.
+To change the folder Location, select the object’s checkbox, click the Location icon on the toolbar, and select the desired context Folder.
+6. Notice the four new Windchill parts in the active workspace.
+[Image]
+Task 3: Assemble the OWNER.PRT CAD document
+1. Click the Open in Creo icon for the ASSEMBLY.ASM CAD document.
+You do not need to check out the assembly because it has not been checked into Commonspace yet.
+2. Click Assemble, select OWNER.PRT, and click Open.
+3. From the Constraint Type menu in the Placement tab, select Default.
+The assembly Constraint Type is set to Automatic by default.
+4. The Status appears as fully constrained. From the Component Placement dashboard, click OK and notice OWNER.PRT appears in the Model Tree.
+[Image]
+Task 4: Assemble the remaining CAD documents
+1. Click Assemble, select IMAGE.PRT, and click Open.
+2. Set the Constraint Type to Default and click OK. Notice IMAGE.PRT appears in the Model Tree.
+3. Repeat the two previous steps to assemble CONTRIBUTING_IMAGE.PRT and then CONTRIBUTING_CONTENT.PRT.
+OWNER.PRT, IMAGE.PRT, CONTRIBUTING_IMAGE.PRT, and CONTRIBUTING_CONTENT.PRT now appears in the Model Tree.
+[Image]
+Task 5: Save and Check In the assembly
+1. From the Quick Access toolbar, click Save and Close.
+2. From the Folder Browser, click Workspace to display the active workspace.
+3. Click the Check In icon from the Actions column for the ASSEMBLY.ASM CAD document.
+4. From the Check In window, select the ASSEMBLY.ASM checkbox and click the Collect related drawings icon. Notice the drawing ASSEMBLY_DRAWING.DRW is added to your Object List table.
+A drawing of the CAD document ASSEMBLY.ASM, named ASSEMBLY_DRAWING.DRW is in the Link Types workspace.
+5. Select the Select all rows checkbox and click Next to advance to the Set Options step.
+6. Select the Auto Associate Parts to CAD Documents checkbox and click Finish to check in the assembly and drawing. Notice the new Windchill part named ASSEMBLY in your workspace.
+Find the Windchill part name ASSEMBLY in the Name column of the workspace Object List table.
+In this exercise, you:
+- Set the default check-in folders for new CAD documents and Windchill parts.
+- Auto-associated four CAD documents with new Windchill parts using different association types.
+- Assembled the associated CAD documents into a single assembly.
+- Checked in the assembly and its drawing to build the product structure.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[10] Exercise 2: View CAD and part structures
+------------------------------------------------------------
+[Image]
+
+You can now view the part structure of the assembly you checked in during the previous exercise.
+Verify that the associations between the CAD documents and Windchill parts have been created correctly.
+You will also create and associate another assembly drawing with the part structure. You can now view the part structure of the assembly you checked in during the previous exercise.
+[Image]
+Task 1: View the assembly product structure and details
+Confirm you have an open Creo Parametric session connected to Windchill and that you are signed in as Katya Petrova (kpetrova/ptc).
+1. Erase all objects from your Creo Parametric session memory.
+Close all Creo Parametric windows from the Quick Access toolbar, click Erase Not Displayed from the Data group of the Home tab, and click OK to confirm the erase from the session.
+2. Display the active Link Types workspace in the embedded browser.
+From the Folder Browser, click Workspace.
+3. Click View information for the ASSEMBLY Windchill part.
+4. Select the Structure tab, then select the Uses tab in the lower-right pane.
+5. Notice all the Windchill parts have contributed to the part structure except the CONTRIBUTING_CONTENT Windchill part.
+6. In the lower-left structure pane, right-click the CONTRIBUTING_IMAGE Windchill part and select View Information.
+7. Select the Details tab. In the Type Attributes table, notice the DESCRIPTION attribute. This value was published from the CONTRIBUTING_IMAGE.PRT CAD document.
+This verifies that the Contributing Image association type contributes to structure and attributes.
+8. Click the Recently Accessed menu.
+9. Select 0000000525, assembly A.1 (Design), and then select the Structure tab.
+The generated Windchill part Number, 0000000XXX, for assembly A.1 (Design) may differ in your training instance.
+10. In the lower-left structure pane, right-click the IMAGE Windchill part and select View Information.
+11. Select the Detailstab. In the Type Attributes table, notice the DESCRIPTION attribute. No value was published from the IMAGE.PRT CAD document.
+This verifies that the Image association type contributes to structure but not to attributes.
+12. Using the Recently Accessed menu, navigate to the 0000000525, assembly, A.1 (Design).
+13. Select the Structure tab.
+14. In the lower-left structure pane, right-click the OWNER Windchill part and select View Information.
+15. Select the Details tab. In the Type Attributes table, notice the DESCRIPTION attribute. This value was published from the OWNER.PRT CAD document.
+This verifies that the Owner association type contributes to structure and attributes.
+[Image]
+Task 2: View the Windchill part and CAD drawing association type
+1. Navigate to the 0000000525, assembly, A.1 (Design) using the Recently Accessed menu.
+2. Select the Related Objects tab.
+3. There are two objects in the CAD/Dynamic Documents table, one for the assembly and one for the drawing. Notice that the drawing has a Calculated Association type.
+By default, Windchill creates a calculated association type from Windchill parts to CAD drawings.
+[Image]
+Task 3: View the assembly CAD structure
+1. From the CAD/Dynamic Documents table, select View information for the ASSEMBLY.ASM assembly.
+2. In the Structure tab, select the Uses tab in the lower-right pane.
+3. In the lower-left structure pane, notice that all the CAD documents have contributed to the CAD structure, including CONTRIBUTING_CONTENT.PRT.
+[Image]
+Task 4: Create and associate another assembly drawing
+1. From the Creo Parametric Quick Access toolbar, click New.
+2. In the New dialog, click Drawing as the Type, type assembly_drawing_2 in the File name field, and click OK.
+3. Select ASSEMBLY.ASM as the Default Model, select Empty to specify the template, and click OK.
+To select the Default Model, click Browse, select ASSEMBLY.ASM from the Open dialog, and click Open.
+4. Using the Quick Access toolbar, save the drawing and close the window.
+5. In the Creo Parametric Navigator Folder Browser tab, click Workspace.
+6. Click the Upload icon for the ASSEMBLY_DRAWING_2.DRW CAD document.
+7. Select the ASSEMBLY_DRAWING_2.DRW checkbox, then click the Associate parts and documents automatically icon.
+8. For ASSEMBLY_DRAWING_2.DRW, set the Association Type to Content, and click OK.
+9. Notice in the workspace table that the Auto Associate action automatically checked out the ASSEMBLY Windchill part.
+10. Click View information for the ASSEMBLY Windchill part and select the Related Objects tab.
+There are three objects in the CAD/Dynamic Documents table, one of which is the newly created Content association to ASSEMBLY_DRAWING_2.DRW.
+In this exercise, you:
+- Viewed the assembly product structure on the Windchill part Information page.
+- Verified how each association type contributed to the part structure.
+- Checked the association between a Windchill part and a CAD drawing.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[11] CAD document and Windchill part association types
+------------------------------------------------------------
+[Image]
+Windchill uses different associations to distinguish between document types and behaviors.
+Five different CAD document association types describe a Windchill part: Owner, Contributing Image, Image, Contributing Content, and Content/Calculated.
+Owner association
+The term Owner association refers to the primary type of Windchill part association recognized by the build rule when creating a structure. If a CAD document is iterated and its latest iteration is owner-associated with a Windchill association, Windchill iterates its Windchill part. Any properties driven from the CAD document, such as attributes or structure, are derived from the originally checked-out CAD document. The remaining properties specific to the Windchill part are derived from the latest iteration of the part. The representation viewable is transferred from the CAD document to the associated Windchill part. An Owner association is the only type that allows auto-creation of Windchill parts during the check-in auto-associate action.
+The Owner association will drive the structure below the linked part.
+Windchill supports multiple Owner association relationships (a single CAD document can be Owner-associated to multiple Windchill parts); thereby, multiple Windchill part structures (eBOMs) can be driven from a single CAD model.
+This advanced functionality (not covered in this course) has limitations that you should fully understand before implementing multiple Owner associations. By default, multi-owner association relationships are disabled. The multi-owner feature must be enabled by a preference in Windchill.
+Contributing Image association
+A Contributing Image association is a secondary CAD document association where the representation viewable is transferred, and attributes are published or contributed to the associated Windchill part. Any associated Windchill part with this association type contributes to the structure of the parent assembly. A CAD document can only be associated with one Windchill part using this type of association.
+Image association
+An Image association is a secondary CAD document association in which the viewable representation is transferred from the CAD document to the associated Windchill part. Many CAD documents can provide representations. Any associated Windchill part with this association type contributes to the structure of the parent assembly. Many CAD documents can be associated with the same Windchill part. However, a single CAD document cannot be associated with multiple Windchill parts using this type of association.
+Contributing Content association
+A Contributing Content association is a CAD document association where the attributes are published or contributed from the CAD Document to the associated Windchill part. This association does not contribute to the structure. Only one CAD document can be associated with a given Windchill part using this type, but the same CAD document can be associated with multiple parts with this type of association.
+Calculated or Content association
+Content association (or Calculated association) refers to a secondary association that provides additional descriptive content in the CAD document to describe the Windchill part. For example, a drawing associated with a Windchill part, in which the CAD document describing the part does not need to be included in the product structure. You explicitly create Content associations. By default, Windchill creates Calculated associations to drawings during check-in. Many CAD documents can be associated with the same Windchill part using this type of association.
+Note: From a Windchill part’s Information page, you can view its associated CAD documents in the CAD/Dynamic Documents table in the Related Objects tab.
+
+[12] Understand calculated and content associations
+------------------------------------------------------------
+[Image]
+While CAD model drawings do not form part of product structures, they contain important product information. Drawings derived from CAD models have reference links to their models. Drawings can be related to Windchill parts using explicit Content associations, or implicitly by means of a Calculated association created by default when a drawing’s model is associated with a Windchill part.
+There are differences in behavior when objects, such as drawings, are associated with Windchill parts via Content or Calculated associations. Calculated associations are not stored in Windchill. Think of them as placeholders when Content associations are not used.
+Calculated associations:
+- are not used by any Windchill part collectors. They must be gathered from the related CAD document.
+- allow independent revision of the drawing relative to the Windchill part while maintaining the relationship.
+- generate when the drawing is created. You do not need to associate them.
+- can have their objects collected automatically by setting the collector preferences to gather CAD models and drawings automatically.
+Note: Out-of-the-box, Calculated associations are the default association type for drawings. You can change a drawing’s association from Calculated to Content using the Auto Associate action or from the workspace Edit > Edit Associations menu. If you want Windchill to use Content associations for drawings by default, you can configure this by setting an administrative preference.
+
+[13] Example: CAD document and Windchill part associations
+------------------------------------------------------------
+[Image]
+The above example demonstrates how the five types of associations contribute to the Windchill part build.
+Step 1: Associated objects in commonspace
+Four CAD documents and their associated Windchill parts, with their respective association types, exist in commonspace. The CAD document/Windchill part pairs have no references to one another.
+Step 2: Assemble CAD documents
+The four CAD documents are checked out to a workspace. An assembly is created, the CAD documents are added to the assembly, and an assembly drawing is generated in Creo Parametric.
+Step 3: Check in to commonspace
+The assembly is checked into commonspace. The Windchill part structure is built during the check-in, and the resultant structure is displayed above. Notice that the Contributing Content association does not contribute to the assembly’s Windchill part structure, and the assembly drawing is associated with the assembly Windchill part by a Calculated association.
+Note: By default, Windchill creates a calculated association type from Windchill parts to CAD drawings.
+
+[14] Example: Associate multiple CAD documents with a common Windchill part
+------------------------------------------------------------
+[Image]
+Consider an example where you need to route the same cable multiple times within the same CAD assembly. Each routing represents a unique geometry that must be represented by a unique file name in the assembly model. But from a product structure perspective, these routings should be represented by a single part number.
+Step 1: Associate multiple CAD documents with a common Windchill part
+Assume you have a CAD structure composed of an assembly named engine.asm, with three CAD documents named WIRE.PRT, WIRE_1.PRT, and WIRE_2.PRT. Using a combination of the Owner and Image association types, you associate the WIRE.PRT, WIRE_1.PRT, and WIRE_2.PRT CAD documents to the new Windchill part WIRE.
+Step 2: Check in to commonspace
+When the engine assembly is checked into Windchill, the Windchill part structure is created, and it is composed of the ENGINE Windchill part with three occurrences of the WIRE Windchill part. The BOM report will list the ENGINE assembly containing the WIRE with a quantity of three.
+
+[15] Associating Windchill parts with CAD documents
+------------------------------------------------------------
+[Image]
+There are two methods for creating an association between Windchill parts and CAD documents: auto associate and manual associate.
+Auto associate
+There are two methods to auto associate Windchill parts and CAD documents:
+- Perform at check-in by selecting the Auto Associate Parts to CAD Documents check-in option.
+- Perform in the workspace by selecting the CAD document and clicking Edit > Auto Associate from the workspace table menu.
+The benefits of auto associate include:
+- Provides a better view of associations between the Windchill part and the CAD document
+- Provides the end-user more control of associations and CAD-driven Windchill part attributes
+- Follows custom/configured rules but provides additional flexibility
+Manual associate
+To manually associate Windchill parts and CAD documents:
+- Perform in the workspace by selecting the CAD document and clicking Edit > Edit Association from the menu.
+- Choose either auto or manual associate, then a window opens to search for, browse for, or create the Windchill part to make the association.
+If a Windchill part revision and associated (through the owner link) CAD document revision are not synchronized, you can use the Edit Association command to associate the correct revision of the Windchill part with the correct revision of the CAD document.
+Note: Disassociating a Windchill part from a CAD document must be performed in the workspace using the Edit > Edit Association command.
+
+[16] Auto associating Windchill parts with CAD documents
+------------------------------------------------------------
+[Image]
+The workspace Auto Associate action:
+- Automatically associates each CAD document with a Windchill part, but does not commit the new associations until the CAD document is checked in.
+- Generates an error when multiple Windchill parts are located as an association match.
+- Only works on qualified CAD documents.
+- Creates an owner association unless one already exists.
+The Edit > Auto Associate workspace action enables users to automatically find and associate existing Windchill parts with a CAD document or create a new Windchill part if none already exists. This action can create any of the five possible associations between a Windchill part and CAD document, including Owner, Content, Image, Contributing Content, and Contributing Image.
+The following conditions govern the Auto Associate feature:
+- Auto Associate automatically associates each selected CAD document with a Windchill part. Selected CAD documents can be new, checked out, or checked in. If the CAD document is checked in, an automatic checkout to the workspace is attempted during the auto-associate action. CAD documents and associated Windchill parts remain checked out to the workspace after the association, and the association is not committed until the CAD document is checked in.
+- Auto Associate, while automatically searching for existing Windchill parts, if more than one Windchill part per CAD document is returned, the operation ignores the CAD document. An error message is displayed in the Event management console.
+- Auto Associate, if multiple objects are selected, only qualified CAD documents are valid. If a Windchill part is selected for auto associate, a status message is displayed, indicating that the selection is invalid. If none of the selected objects are valid, a status message indicates that none are eligible.
+- Auto Associate, when using a Windchill part with a CAD document containing a model, attempts to create an owner association if one does not exist for the part.
+
+[17] Preview the Auto Associate Default Associations
+------------------------------------------------------------
+[Image]
+The workspace Edit > Auto Associate action uses the Auto Associate window to preview and modify the default associations created by your Windchill build rules configuration. This enables users to select specific, controlled relationships for each object or accept the default associations added to the table based upon the administrative configuration.
+The Auto Associate window also enables users to identify potential data issues, such as a CAD document without an associated Windchill part or an incorrect Association Type.
+In the image above, the workspace Edit > Auto Associate action previews PUMP_HANDLE_6600.PRT will not have an associated Windchill part created for this auto-associate action. This is a common error during the auto-associate process. The Windchill build rules configuration will create new Windchill parts that are named the same as the associated CAD document, minus its file extension. For example, the system will create a new Windchill part, named PUMP_HANDLE_6600, associated with the PUMP_HANDLE_6600.ASM CAD assembly. If the system creates and associates a new Windchill part for the PUMP_HANDLE_6600.PRT CAD part, the system would also need to name its new Windchill part PUMP_HANDLE_6600. Since Windchill part names cannot be duplicated, the system will not create or associate a new Windchill part with PUMP_HANDLE_6600.PRT CAD part, since a PUMP_HANDLE_6600 Windchill part already exists for the assembly. Either the affected PUMP_HANDLE_6600.PRT CAD part or the PUMP_HANDLE_6600.ASM CAD assembly would need to be renamed for each CAD document to have an auto-associated Windchill part.
+
+[18] Set the Windchill part storage location
+------------------------------------------------------------
+Storing new Windchill parts Specify the Windchill storage location of new Windchill parts: - Using the workspace General preferences - Using the Auto Associate window - At check-in - By editing its attributes - Using Windchill administrative configuration files | [Image]
+When new Windchill parts are checked into Windchill, their storage locations must be specified. This can be accomplished through several different methods.
+- These methods affect all Windchill parts:
+  - Your Windchill administrator can specify the default locations for Windchill parts using Windchill configuration files. Note: The administrative preference Store New Parts with CAD Documents can be set to Yes. This instructs Windchill to store Windchill parts in the same location as their associated CAD documents.
+  - You can use the workspace General preferences. Note: Select Edit Preferences from the workspace Pick an Action menu or from the Actions column of a My Workspaces table.
+- These methods can be applied individually:
+  - You can specify during the check-in Collect Objects step using the toolbar or the row’s folder icon.
+  - You can edit a Windchill part’s attributes and specify the folder location.
+  - You can specify during the auto-association action using the Auto Associate window.
+
+[19] Windchill Build Process – Build Rules and Build Links
+------------------------------------------------------------
+[Image]
+Upon checking in associated CAD documents and Windchill parts, the Windchill build process is used to build and update CAD and part structures in Windchill.
+Build rules
+Build rules are used by the Windchill build process to create or update CAD and Windchill part structures. In a CAD-driven design, the build rules determine how the CAD document structure maps to the corresponding part structure, based on the relationships (build links) between the CAD documents and their associated Windchill parts.
+Build links
+Build links are the Structure, Attribute, and Representation building blocks, or build link types. They define the build rules that correspond to the association types that you assign in the Windchill interface. An exception is the Content association type, which has no build links and does not participate in the build process.
+The Owner association type specifies that you want to pass all the children of a CAD document to its corresponding Windchill part. For this to work, each child must be associated with a corresponding Windchill part that has at least a Representation build link in its build rule. This is because an Owner association has a Structure build link as part of its build rule.
+The different association types have the following build links incorporated in their corresponding build rules:
+- Owner association
+  - Structure – Creates a companion Windchill product structure. Only one CAD document can drive the Windchill product structure.
+  - Attribute – Allows attribute information to be passed between the CAD structure and the associated Windchill product structure. Many CAD documents can drive the attributes of the Windchill product structure.
+  - Representation – When the CAD document is added to a CAD structure, add its associated Windchill part to the generated Windchill product structure. A CAD document can only represent one Windchill part; a Windchill part can have many CAD documents representing it.
+  - Contributing Image association
+  - Attribute
+  - Representation
+  - Image association
+  - Representation
+  - Contributing Content association
+  - Attribute
+  - Content association
+  - Not applicable – It does not participate in the build process.
+The Auto Associate and Edit Association actions prevent you from creating or associating a CAD document if:
+- It is an unsupported Representation type of association; for example, attempting to create a second Owner association or a second Contributing Image association to a Windchill part.
+- The CAD document is manually flagged to not associate.
+
+[20] Specify the Build Status at check-in
+------------------------------------------------------------
+[Image]
+The Collect Objects step window contains a Build Status column. There are three status options:
+- Build associated Part only – This icon appears when you select Edit > Set for Single-Level Build. This indicates a build of attributes or structure for the selected part. In the case of a part assembly with an owner association, the build adds the immediate children to the structure but does not update their attributes or structure.
+- Build all associated Parts in structure – This icon appears when you select Edit > Set for Multi-Level Build. This indicates a build for the selected part and immediate children at all levels in the structure.
+- Do Not Build (blank) – No build is attempted.
+If the CAD document is new, this does not mean that a Windchill part is created during this check-in unless:
+- The auto associate option is selected in the Set Options step.
+- The preference Auto Associate upon check-in is set to Yes. By default, it is set to No.
+If the CAD document is being iterated, the Windchill part is also iterated and updated to reflect any metadata changes.
+Whether the Windchill part build occurs is controlled by the Build After check-in preference. By default, the value is set to All, indicating that all eligible and specified CAD documents checked in build or update their associated Windchill parts after check-in. If this preference is set to None, the Windchill part build is disabled for all checked-in CAD documents. When the designs have further matured, this preference can be allowed again. The Windchill part structure can be manually built from the CAD structure using the Compare tool, a subsequent check-in, or the Build Associated Part action from the CAD document Information Page Actions menu. If an administrator locks this preference value to All, the build status options are disabled in the menu.
+
+[21] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Which of the following actions enables users to preview the default associations created by your Windchill build rules configuration?
+   ( ) Part Associations Preview
+   ( ) Edit Associations
+   ( ) Auto Associate
+   ( ) Parameter Preview
+Q2: Which of the following is a Windchill part CAD document association?
+   ( ) Owner
+   ( ) CAD Link
+   ( ) Markup
+   ( ) Mechanicareport
+Q3: How is a Windchill part characterized regarding content?
+   ( ) It creates all view versions and every end item
+   ( ) It contains only drawings and excludes all assemblies
+   ( ) It has no content and may use a representation
+   ( ) It stores all CAD geometry and every model parameter
+
+Answer: c
+Answer: a
+Answer: c
+
+======================================================================
+MODULE: 2: Use the Part Structure Browser (PSB)
+======================================================================
+
+
+[22] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Open a part structure in the Part Structure Browser.
+- Compare a CAD document structure with its Windchill part structure.
+- Link several CAD documents to one Windchill part.
+- Open a filtered assembly in Creo Parametric from the browser.
+
+[23] Exercise 3: Associate multiple CAD documents with a common Windchill part
+------------------------------------------------------------
+[Image]
+Three CAD documents (WIRE.PRT, WIRE_1.PRT, and WIRE_2.PRT) have been assembled into the ENGINE.ASM assembly.
+Manually associate the three wire components to the same new Windchill part using various association types.
+During check-in, automatically associate a new Windchill part to the ENGINE.ASM assembly.
+After check-in, you can view the resulting assembly product structure and BOM report.
+[Image]
+Task 1: Associate three CAD documents to a new Windchill part
+Confirm that you have an open Creo Parametric session connected to Windchill and are signed in as Katya Petrova (kpetrova/ptc).
+1. Erase all objects from your Creo Parametric session memory.
+2. Display the active Link Types Workspace in the embedded browser.
+3. Select the checkboxes for WIRE.PRT, WIRE_1.PRT, and WIRE_2.PRTCAD documents.
+The three wire CAD documents have already been assembled into the ENGINE.ASM assembly.
+4. Click the Edit menu and select Edit Associations to perform a manual association.
+5. Select the Select all rows checkbox and click the Create New Part for Association icon.
+This associates all three CAD documents to the same WIRE_1 Windchill part.
+6. Verify that Windchill has set an Association Type of Owner for WIRE.PRT and Image for WIRE_2.PRT.
+7. Set an Association Type of Image for WIRE_1.PRT.
+8. Click OK to complete the manual association. Notice the new Windchill part named WIRE_1 in your workspace.
+9. Click to View information for the WIRE_1 Windchill part and select the Related Objects tab, if necessary.
+10. Notice there are three objects in the CAD/Dynamic Documents table, one for each of the three manually associated WIRE CAD parts.
+[Image]
+Task 2: Check in the engine assembly
+1. Display the active Link Types workspace in the embedded browser.
+2. Click the Check In icon for the ENGINE.ASM CAD document.
+3. Click Next to advance to the Set Options step.
+4. Select the Auto Associate Parts to CAD Documents checkbox and click Finish. Notice the new Windchill part named ENGINE in your workspace.
+[Image]
+Task 3: View the Uses and bill of materials report
+1. Click the View information icon for the ENGINE Windchill part.
+2. If necessary, select the Structure tab, then select the Uses tab. Notice the ENGINE Windchill part uses the WIRE_1 Windchill part.
+3. In the far-left structure pane, right-click the WIRE_1 Windchill part, hover over Show/Hide Related Information, and select CAD Documents.
+You can also select WIRE_1 from the structure pane and select Show > CAD Documents from the Viewing group.
+4. Notice that WIRE.PRT, WIRE_1.PRT, and WIRE_2.PRT are all related to the WIRE_1 Windchill part.
+5. Select the ENGINE Windchill part from the structure pane. From the Reports group, click the Reports icon and select Single-Level Consolidated BOM.
+Ensure the Reports group is visible in the command ribbon. If necessary, click the double arrow on the far-right side of the command ribbon, hover over the Reports menu, and click Single-Level Consolidated BOM.
+6. Notice that Windchill reports the ENGINE Windchill part consists of the WIRE_1 Windchill part with a Quantity of 3 each.
+7. Close the BOM Report.
+[Image]
+Task 4: Compare the engine part structure to its CAD document structure
+1. From the Tools group of the Structure tab ribbon, select Compare > Compare to CAD Structure.
+You can also select Compare > Compare to CAD Structure from the Information page Actions menu.
+2. Click OK from the Part to CAD Document Browser dialog. The ENGINE.ASM CAD document structure is shown in a side-by-side comparison tool with the ENGINE Windchill part structure.
+3. At the bottom of the Compare window, select the Uses tab. Notice the WIRE_1 Windchill part, with a quantity of 3, is compared to the three WIRE CAD documents.
+4. Select the Related CAD Documents tab. Notice ENGINE.ASM is related to the ENGINE Windchill part.
+You can also select the Related Parts tab.
+5. Close the Compare Part to CAD Document window.
+In this exercise, you:
+- Manually associated three wire CAD documents with one new Windchill part.
+- Checked in the engine assembly and auto-associated a new Windchill part.
+- Ran a single-level consolidated BOM report to confirm the quantity of three.
+- Compared the engine part structure with its CAD document structure.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[24] The Part Structure Browser overview
+------------------------------------------------------------
+[Image]
+A part structure is a dynamic, expandable representation of a bill of materials (BOM) that captures a product’s content as it evolves over time. The part structure browser (PSB), located in the Structure tab on a Windchill part Information page, is used to view, create, and edit part structures and related information.
+The part structure (navigation) pane, in the lower-left of the Structure tab, displays the hierarchical assembly of the Windchill part. You can expand and collapse the part structure, navigate it, view its parts and assemblies, and expand the assemblies to see the component parts.
+For each node, additional information about that Windchill part is displayed, and you can perform actions (like opening an Information page) on that part. The content of the part structure is determined by the selected configuration specification and filtering criteria. If you change either the configuration specification or filtering criteria, the part structure is updated accordingly. Be aware that when you use filtering criteria, the part structure may hide some components.
+The PSB can be used to further manipulate Windchill parts and part structures. It consists of a dual-pane panel. The left pane, or structure (navigation) pane, displays the Windchill part structure in a tree table. The right pane displays tabs (such as Uses and Occurrences) that contain information pertaining to the currently selected Windchill part in the structure pane. If you have selected more than one part in the structure, the tabs display information for the last selected part.
+To perform actions on an object selected in the structure pane, right-click for a shortcut menu or select from the menus and icons at the top of the window.
+
+[25] Product Structure Browser – Uses tab
+------------------------------------------------------------
+[Image]
+In Windchill, a usage (or Use) refers to components assembled (used) within a specific assembly Windchill part structure. The Uses tab in the PSB contains a table that displays the children of the selected Windchill part in the part structure pane.
+Use this table to:
+- View attribute information about child parts in an assembly.
+- Add existing or new parts to the parent part.
+- Remove parts from the parent part.
+- Edit attributes on the usage relationship between a child part in the table and the parent part selected in the part structure.
+The following part attributes are shown in the default table view on the Uses tab:
+- Number
+- Name
+- Version
+- End Item
+- Line Number
+- Quantity
+- Unit
+- Trace Code
+- Reference Designator
+- Find Number
+Note: Reference Designator is an alphanumeric code used to identify individual occurrences of a part used within a product structure. Find Number is an attribute used to cross-reference a part in a product structure with that same part in an assembly drawing.
+
+[26] The Compare tool
+------------------------------------------------------------
+Compare CAD and Windchill part structures: - Side-by-side comparison of structures - Highlight and navigate differences - Additional cross-highlighting reporting in the lower pane - Lightweight editing - Bottom-up (CAD-driven) and top-down design build support | [Image]
+Windchill includes a built-in structure comparison tool for side-by-side comparisons of Windchill part and CAD document structures. Using the PSB comparison tool, you are guided by status icons that indicate whether and where the two structures differ. For example, when comparing a Windchill part product structure to a CAD document structure, differences are highlighted with icons, and you can choose whether to reconcile them. If you choose to reconcile, the Build Status column indicates the intent to build or not build a CAD document into the CAD model structure the next time you initiate a build of the CAD structure from the Windchill part structure.
+You can initiate a compare from the Actions menu or the Structure tab ribbon of a Windchill part or CAD document Information page:
+- Compare to CAD Structure – Compares the current part structure to the equivalent CAD document structure in a side-by-side comparison tool.
+- Compare to Part Structure – Compares the current part structure to another chosen part structure in a side-by-side comparison window.
+- Compare Information – Opens a window to search for a part to compare against the current part. The comparison results are displayed in a Comparison Report window.
+You use compare for:
+- Side-by-side comparison of structures. You can compare:
+  - CAD to Windchill part structures
+  - Windchill part to CAD structures
+  - Windchill part to Windchill part structures
+- Highlight and navigate differences
+  - You can select an object in either structure, and if a corresponding object exists in the other structure, it is highlighted. You can also view information about any of the objects.
+- Additional cross-highlighting reporting in the lower pane
+  - Additional information about the highlighted objects displays in the lower pane. There are tabs to display information on Attributes, Uses, Related Parts, and Related CAD documents. You can also hide the lower pane to provide additional viewing area for the structures.
+- Lightweight editing. You can:
+  - Check Out, Check In, and Undo Check Out.
+  - Set the Build Status for selected Windchill part objects.
+  - Build CAD model structures for selected Windchill part rows.
+  - Edit the Windchill part usage attributes.
+- Supports both bottom-up (CAD-driven) and top-down design builds
+Note: As of Windchill 13.1.2.0, suppressed components of the CAD structure are marked with a distinct glyph and can be filtered from the display by customizing the structure view.
+
+[27] Show and Hide related information
+------------------------------------------------------------
+The Show and Hide icons display or hide related objects within product structures. | [Image]
+When viewing the PSB of a Windchill part, only Windchill part objects are displayed in the part structure pane by default.
+But you can use the Show list within the Viewing group of the command ribbon to choose which related objects you want to display in the structure pane. The related objects may include CAD documents, Documents, Replacement Parts, and Engineering Materials. If your installation includes the Supplier Management module, you will also see AML (Approved Manufacturer List) and AVL (Approved Vendor List) entries.
+Selecting the Hide icon in the Viewing group deselects all items in the Show list.
+Note: You can also right-click a Windchill part from the structure pane and select Show/Hide Related Information from the shortcut menu to access the show and hide options.
+
+[28] Exercise 4: Open a filtered assembly in Creo from the structure browser
+------------------------------------------------------------
+[Image]
+In the structure pane of the PSB, you filter the part structure of the belt sander assembly to display only the components of interest: the base plate and housing.
+Using a Structure tab tool, you retrieve the filtered assembly structure directly in Creo Parametric.
+Only the components included in the filtered part structure are added to your workspace
+[Image]
+Task 1: Filter the assembly part structure
+Confirm that you have an open Creo Parametric session connected to Windchill and are signed in as Katya Petrova (kpetrova/ptc).
+1. Erase all objects from your Creo Parametric session memory.
+2. Create and activate a new workspace named Sander related to the Belt Sander (Product) context.
+3. In the global Search field, type belt_sander and press Enter.
+4. From the Search Results table, click View information for the BELT_SANDER Windchill part.
+5. In the Structure tab, select the Visualization tab. Notice the part structure in the structure pane and the visualization image in the Visualization tab.
+6. From the Filter group of the Structure tab toolbar, click Edit Filter.
+7. Select the Attribute Filter tab.
+8. From the Criteria menu, select Name.
+9. Type BASE_PLATE in the far-right field and click Apply.
+10. From the Criteria menu, select Name again.
+11. Type HOUSING in the far-right field and click OK.
+12. Click OK from the Edit Filter dialog to apply the filter. Notice the filtered part structure and visualization image.
+[Image]
+Task 2: Open the filtered part structure in Creo Parametric
+1. In the Tools group of the Structure tab toolbar, click Open in > Open Filtered in Creo.
+2. From the Quick Access toolbar, close the window.
+3. In the Folder Browser, click Workspace.
+4. Notice that only the filtered objects have been added to the workspace.
+5. From the Recently Accessed menu, select the belt sander Windchill part, 0000000009, BELT_SANDER, A.1 (Design).
+6. Select the Structure and Visualization tabs, if necessary.
+7. From the Filter group of the Structure tab toolbar, click Saved Filters > System Default to return the part structure and visualization image to their unfiltered state.
+In this exercise, you:
+- Created a new workspace for the belt sander assembly.
+- Applied an attribute filter to show only the base plate and housing.
+- Opened the filtered part structure directly in Creo Parametric.
+- Restored the structure to its unfiltered state with a saved filter.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[29] Open a filtered part structure in Creo Parametric
+------------------------------------------------------------
+[Image]
+When using the PSB in the Creo Parametric embedded browser, you can filter an assembly’s part structure using a spatial, attribute, or path filter, then directly open the filtered structure in Creo Parametric using the Open Filtered in Creo action. Only the CAD documents related to the filtered parts shown in the structure pane are added to the workspace. In Creo Parametric, an internal, simplified representation is created on the fly without modifying the assembly.
+To open a filtered set of objects from a part structure in Creo Parametric:
+1. Select the Structure tab from the commonspace Information page of a Windchill assembly part.
+2. Using the Edit Filter tool from the Filter group of the Structure tab toolbar, filter the product structure to reduce it to the components of interest. Apply a Path Filter, Attribute Filter, or Spatial Filter of your choice.
+3. From the Structure tab toolbar, click Open in > Open Filtered in Creo. Only the filtered objects are added to the active workspace.
+- Note: This enables you to open the CAD document more quickly, since fewer objects are downloaded and opened in Creo Parametric.
+To open a filtered set of objects from a CAD structure in Creo Parametric:
+1. Select the Structure tab from the commonspace Information page of an assembly CAD document.
+2. Using the Edit Filter tool from the Filter group of the Structure tab toolbar, filter the product structure to reduce it to the components of interest. Apply a Path Filter, Attribute Filter, or Spatial Filter of your choice.
+3. From the Structure tab toolbar, click Open in > Open Filtered in Creo. Only the filtered objects are added to the active workspace.
+Note: This feature is only available for Creo Parametric 12.0.0.0 and above and Windchill 13.1.1.0 and above.
+
+[30] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: The Uses tab of the Product Structure Browser contains a table displaying which of the following?
+   ( ) All Gathering parts
+   ( ) By default, all CAD documents which have been associated
+   ( ) All parts linked through the Auto Associate action
+   ( ) The children of the part selected in the part structure pane
+Q2: Before starting the association task, the Creo Parametric session should be offline and not signed in to Windchill.
+   ( ) True
+   ( ) False
+Q3: What command starts the manual association process for selected CAD documents?
+   ( ) The Edit menu command named Edit Associations
+   ( ) The View menu command named Related Objects
+   ( ) The File menu command named Check In
+   ( ) The Tools menu command named Open in Creo
+
+Answer: d
+Answer: False
+Answer: a
+
+======================================================================
+MODULE: 3: Manage CAD documents
+======================================================================
+
+
+[31] Objectives
+------------------------------------------------------------
+By the end of this section, you will be able to:
+- Revise Windchill parts and their CAD documents.
+- Copy CAD and part structures with the Save As action.
+- Lock CAD documents in your workspace to protect your work.
+- Mark gathering parts so they stay out of the BOM.
+
+[32] Exercise 5: Revise Windchill parts and CAD documents
+------------------------------------------------------------
+[Image]
+In this exercise, you revise Owner-associated Windchill parts and CAD documents to observe the association behavior.
+Use the following methods for creating revisions:
+- Revise both the Windchill part and the CAD document in a single operation.
+- Revise the Windchill part on its own.
+- Revise the CAD document independently.
+[Image]
+Task 1: Revise as a Windchill part and CAD document pair
+Confirm that you have an open Creo Parametric session connected to Windchill and are signed in as Katya Petrova (kpetrova/ptc).
+1. Erase all objects from your Creo Parametric session memory.
+2. Browse to the Belt Sander/Revise folder.
+There are three Windchill part/CAD document Owner-associated pairs in this folder.
+3. Right-click the REVISE-PART-CAD Windchill part and select Revise.
+You can also select the REVISE-PART-CAD checkbox and select Actions > Revise from the Folder Contents table toolbar.
+4. Select the REVISE-PART-CAD checkbox.
+5. Click the Collect related CAD/Dynamic documents icon.
+6. In the Object List table, notice that the New Revision is B and click OK.
+7. The Windchill part and CAD document are now Version B.1. Click the View information icon for the REVISE-PART-CAD Windchill part.
+8. Select the Related Objects tab.
+9. In the CAD/Dynamic Documents table, notice the REVISE-PART-CAD Windchill part version B.1 has an Owner association to the REVISE-PART-CAD.PRT CAD document version B.1.
+[Image]
+Task 2: Revise only the Windchill part
+1. At the top of the Information page, click the Revise breadcrumb link to return to the Belt Sander/Revise folder.
+2. Right-click the REVISE-PART-ONLY Windchill part and select Revise.
+3. In the Object List table, notice that the New Revision is B and click OK.
+4. The Windchill part is now version B.1, but the CAD document is still version A.1. Click the View information icon for the REVISE-PART-ONLY Windchill part.
+5. In the CAD/Dynamic Documents table, observe that the REVISE-PART-ONLY Windchill part version B.1 has an Owner association to the REVISE-PART-ONLY.PRT CAD document version A.1.
+6. Click the View information icon for the REVISE-PART-ONLY.PRT CAD document.
+7. Select the Related Objects tab. Notice the REVISE-PART-ONLY.PRT CAD document version A.1 has Owner associations to versions B.1 and A.1 of the REVISE-PART-ONLY Windchill part.
+[Image]
+Task 3: Revise only the CAD document
+1. At the top of the Information page, click the Revise breadcrumb link to return to the Belt Sander/Revise folder.
+2. Right-click the REVISE-CAD-ONLY.PRT CAD document and select Revise.
+3. Notice that the New Revision is B, then click OK.
+4. The CAD document is now version B.1, but the Windchill part is still version A.1. Click the View information icon for the REVISE-CAD-ONLY.PRT CAD document.
+5. Notice that the REVISE-CAD-ONLY.PRT CAD part version B.1 has no association with any Windchill part.
+In this exercise, you:
+- Revised a Windchill part and its CAD document together in one operation.
+- Revised only the Windchill part and observed the association it kept.
+- Revised only the CAD document and saw that it lost its part association.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[33] Revise design documents
+------------------------------------------------------------
+Creates a new revision of the CAD document and Windchill part Creates a new revision of the CAD document The revision number or letter is incremented Iteration value is reset to the beginning of the sequence The new version is set to a state: - Specified by the administrator. - That enables modification through checkout and check-in. | [Image]
+Your business rules may preclude you from altering CAD documents beyond a certain development stage. In this situation, you must use a Revise action to generate a new object version before making any changes. Note: The Revise action is only available if the user has revise permissions. By default, the revise action is available to Windchill administrators.
+As part of the revision process, Windchill applies business rules and administrative settings in generating the new object version. These include, but are not limited to:
+- Incrementing the revision number or letter to the next value in the revision sequence.
+- Resetting the iteration number or letter to the beginning of its sequence.
+- Setting the life cycle state. Typically, the administrative rules designate a state with access rules that enable modification using the check-in and check-out operations. Note: Administrators can also configure the system to automatically revise as part of a state change.
+There are multiple locations in Windchill where you can manually initiate a Revise action:
+- From the workspace browser, the objects must not be checked out.
+- From the Actions menu in the workspace, product/library folder, and Information page.
+- From within the CAD tool, select the Revise and Check Out action. Note: The Revise and Check Out action only revises the CAD document. It does not revise any associated Windchill part.
+- From a Change Notice implementation plan or task.
+When you select the Revise action, the New Revision window appears. You can set the configuration, add dependents, collect, remove, include, and exclude objects for the revise action. You can also modify the location for any or all objects by clicking the Set Location icon. Depending on your site's settings, you may be able to assign a revision label other than the default. Set the revision label for one or more objects by selecting them in the Object List table, then clicking the Select Revision icon in the toolbar. Revisioning is highly configurable, so your administrators will need to explain the specifics of revisioning for your implementation.
+To revise a CAD model, associated Windchill part and drawing, select the CAD model in the New revision window and select the icons for collecting Related Parts and Related Drawings.
+Note: It is possible to revise associated Windchill parts and CAD documents independently of one another. Independently revising the CAD document results in a new revision with no associated Windchill part. Independently revising the Windchill part results in the CAD document link being copied forward to the new revision so that the revised Windchill part is associated with the same CAD document version as the prior Windchill part revision. Consequently, a best practice typically dictates that the Windchill part and CAD document revision be kept synchronized by revising both in the same Revise operation.
+
+[34] Revise from the non-latest version
+------------------------------------------------------------
+The Revise action is configurable to enable users to revise from a non-latest version of an object. If this feature is enabled by an administrator, you can revise the earlier version by browsing to it in version history. | [Image]
+If an administrator turns on this feature, you can revise the latest iteration of a prior revision and use it as a starting point for your incremental work. You can browse to the earlier version by clicking the History tab from the object’s commonspace Information page, clicking the View information icon of the version to be revised, and from the Action menu of this prior version, selecting the Revise action. Your account must have the revise authorization to perform this or any revise action.
+
+[35] Revise and Check Out action
+------------------------------------------------------------
+[Image]
+The Revise and Check Out action is an additional option in the Creo Parametric File menu, the Model Tree, and the Conflicts dialog. It enables users to revise and check out selected objects in a single operation (not available for objects in a project context). Your account must have the proper authorization to perform this action.
+Note: If you revise a CAD Document using the Revise and Check-Out action, you cannot revise the associated Windchill part simultaneously.
+
+[36] Exercise 6: The Save As action for CAD and product structures
+------------------------------------------------------------
+[Image]
+Perform a Save As action to create a duplicate CAD model and product structure, preserving associations.
+Notice the behavior of the associated model and structure, and verify the objects are copied as expected.
+[Image]
+Task 1: Perform a Save As of the Windchill part
+Confirm that you have an open Creo Parametric session connected to Windchill and are signed in as Katya Petrova (kpetrova/ptc).
+1. If necessary, erase all objects from your Creo Parametric session memory.
+2. Browse to the Belt Sander/SaveAs folder.
+In this folder, there is an assembly composed of a skeleton model (ASM1-SKEL.PRT) and three other CAD parts (COMP1.PRT, COMP2.PRT, and COMP3.PRT). The CAD documents of the assembly and three CAD parts are Owner-associated with a Windchill part of the same name. The skeleton model has no associated Windchill part. The Windchill part structure has one additional Windchill part, WTPART-ONLY, that has no associated CAD document.
+3. Right-click the ASM1 Windchill part and select Save As.
+You can also select the ASM1 Windchill part checkbox and select Actions > Save As from the Folder Contents toolbar.
+4. In the Save As table toolbar, select the Dependents menu and click All. The entire Windchill part structure now appears in the Save As table.
+5. Select the Select all rows checkbox and click the Collect related CAD/Dynamic documents icon. The CAD documents for the assembly and the three parts have been added to the Save As table.
+The skeleton model is not included in the Save As table because it has no corresponding Windchill part in the ASM1 Windchill part structure.
+6. Click Cancel.
+[Image]
+Task 2: Perform a Save As of the CAD document
+1. Right-click the ASM1.ASM CAD document and select Save As. The entire CAD document structure, including the skeleton CAD document, is added to the Save As table.
+2. Select the Select all rows checkbox and click the Collect related parts icon. The Windchill parts that are associated with the CAD documents are added to the Save As table.
+The WTPART-ONLY Windchill part is not included in the Save As table because it has no related CAD document in the ASM1.ASM CAD document structure. The skeleton CAD document has no related Windchill part.
+3. Click Cancel.
+[Image]
+Task 3: (Optional) Manually associate a Windchill part to the skeleton CAD document
+1. From the Folder Contents table of the Belt Sander/Save As folder, right-click the ASM1-SKEL.PRT CAD document and select Edit Associations to create a Contributing Content association between the skeleton CAD document and the ASM1 Windchill part.
+2. From the Edit Associations window, select the ASM1-SKEL.PRT checkbox and click the Existing Part icon from the toolbar.
+3. In the Name field of the Find Object dialog, type ASM1, click Search, select the ASM1 Windchill part checkbox from the Search Results table, and click OK.
+4. In the Edit Associations Object List table, verify the Association Type for ASM1-SKEL.PRT is set to Contributing Content and click OK.
+5. Verify the manual association by clicking the View information icon for the ASM1 Windchill part, selecting the Related Objects tab, and noticing ASM1-SKEL.PRT is in the CAD/Dynamic Documents table.
+6. From the Information page, click Actions > Check In > Finish.
+7. From the Folder Contents table of the Belt Sander/Save As folder, perform a Save As to duplicate the complete associated Windchill part/CAD document structures. Name the top-level objects ASM2 and ASM2.ASM.
+Right-click the ASM1 Windchill part and select Save As. Select the Dependents menu from the toolbar and click All. Select the Select all rows checkbox and click the Collect related CAD/Dynamic documents icon. Type ASM2 in the New Name field for the ASM1 Windchill part. Type ASM2.ASM in the New File Name and New Name fields for the ASM1.ASM CAD document. Select the Select all rows check box, then click OK.
+In this exercise, you:
+- Performed a Save As from the Windchill part and collected its related CAD documents.
+- Performed a Save As from the CAD document and collected its related parts.
+- Compared which objects each starting point left out of the copy.
+- Associated a skeleton model with a part, then duplicated the full structure as ASM2.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[37] Use Save As for duplicating CAD and product structures
+------------------------------------------------------------
+[Image]
+Duplicating associated CAD models and product structures can be accomplished using the Save As action. By performing the Save As action on associated product and model structures in a single operation, the resulting structures will be associated with one another. However, care must be taken for the initial selection and collection of the objects.
+In the image, the model structure contains a skeleton part, ASM1–SKEL.PRT, that does not have an associated Windchill part. In this example, all Windchill parts are selected except for WTPART-ONLY.
+You can start the selection process by picking:
+- The CAD assembly model (ASM1.ASM) – By default, Windchill will select all required dependents of the assembly, which would include the complete structure in this example. Then you would select all CAD documents and collect their related Windchill parts. In this example, all Windchill parts are selected except for WTPART-ONLY. So, in this resulting Save As, the copied ASM1 Windchill part structure would not contain WTPART-ONLY. If you wanted WTPART-ONLY included, it would need to be manually inserted into the product structure after the Save As action was completed.
+- The product assembly Windchill part (ASM1) – By default, Windchill does not select any dependent Windchill parts. (This can be changed to select all dependents by default by setting the preference Save As > From Commonspace Collector > Include dependent Parts to “All”.) Using the Dependents setting in the Save As toolbar, Windchill selects all dependents, which then selects the entire product structure (parts related through the part uses relationship), and CAD with drawing relationships. You then select all Windchill parts and collect their related CAD documents. This example would select the entire ASM1 model structure except for the skeleton part, ASM1–SKEL.PRT. So in this resulting Save As, the copied ASM1.ASM model structure would not contain ASM1–SKEL.PRT. If you wanted, it would need to be manually inserted into the model structure after the Save As was completed.
+You can also add the Windchill part and CAD structures to a workspace, select all objects, and perform the Save As. But you cannot view the structures and relationships using this method.
+Note: You may want to implement a rule to associate skeletons with the appropriate Windchill parts, such as the Windchill part in the CAD assembly where a skeleton is used.
+
+[38] Save As
+------------------------------------------------------------
+Save As supports using the same base number scheme for creating new CAD documents and Windchill parts. | [Image]
+Users can copy CAD documents and Windchill parts using the Save As action and choose the same base number scheme to maintain consistent naming and numbering conventions between the new objects.
+For example, you copy an existing part and its related CAD document to create a new part and related CAD document with the following conventions: Part No. 12345, CAD Doc No. 12345, and CAD Doc Filename 12345.<extension>. This feature is supported in Creo 2, Creo 3, Creo 4 F000, all Windchill 11 supported workgroup managers, and the server commonspace. The new (target) objects are associated in the same way as their original source objects. Save As conflicts resulting from non-compliance with naming conventions as set by a Windchill administrator are tracked and reported in the Event Manager.
+Note: The base number is calculated using a default or a user-defined expression stored in the server-side preference Operation > General > Base Number Regular Expression.
+
+[39] Lock CAD documents in the workspace
+------------------------------------------------------------
+[Image]
+Locking a CAD document in the workspace sets the content stored in the local workspace cache to read-only. To lock a CAD document, select the object in the workspace and click File > Lock. It is also possible to lock CAD documents when they are added to the workspace by selecting the Automatically lock all non-checked-out objects added to the workspace option on the Add to Workspace Advanced tab. The default behavior of this option can be controlled via a preference that automatically locks objects added to the workspace.
+It may be desirable to make an object read-only for any of the following reasons:
+- To reduce the number of times the Conflicts dialog is presented for objects that are not intended to be modified.
+- To provide better visibility into changes made implicitly by the CAD application. For example, you are alerted to unplanned or unexpected changes that may be required during regeneration.
+- To prevent the object from being accidentally modified.
+This individual object lock differs from the workspace lock, which locks the entire workspace’s contents.
+Note: Using the workspace object lock is highly recommended to help prevent inadvertent changes to CAD files. It is best practice to lock all CAD objects in the workspace, except those you intend to modify.
+Note: You can lock/unlock an object in the Creo Elements/Direct Modeling session as well. The lock status is synchronized between the workspace and the CAD session.
+Note: Do not confuse the Windchill workspace object lock with the Pro/INTRALINK 3.X locking functionality. The Windchill workspace object lock is valid only within the workspace where the object is locked and has no effect outside that workspace. The Windchill workspace object lock is equivalent to the Pro/INTRALINK 3.X workspace read-only status.
+
+[40] Exercise 7: Check in the engine assembly
+------------------------------------------------------------
+[Image]
+
+The engine subassembly for the 6600 Series gas-powered pump has been newly-modeled and is currently in the Pump workspace.
+Check in the engine assembly to Windchill and create the engine part structure by auto-associating Windchill parts to the CAD documents.
+[Image]
+Task 1: Specify the default check-in folders
+Confirm that you have an open Creo Parametric session connected to Windchill and are signed in as Katya Petrova (kpetrova/ptc).
+1. If necessary, erase all objects from your Creo Parametric session memory.
+2. Activate and display the Pump workspace from the Belt Sander product context in the embedded browser.
+3. Click the Pick an Action menu and select Edit Preferences.
+Before you check in the engine assembly, set the workspace General preferences to specify the default check-in folder for all new CAD documents and Windchill parts being checked in from this workspace.
+4. Specify the Part Target Folder as the Windchill Parts folder.
+5. Specify the CAD Document Target Folder as the CAD Documents folder.
+6. Click OK from the Edit Workspace Options dialog.
+[Image]
+Task 2: Check in the engine assembly
+1. In the Search in table field, type *comp* and press Enter.
+2. Click the Open In Creo icon for the ENGINE_COMPLETE_6600.ASM CAD document. Notice the engine appearance and model structure in the Model Tree.
+3. Select File, hover over Check In, and click Custom Check In.
+Creo Parametric creates the CAD document viewables on the client-side during the check-in process.
+4. You do not need to specify the folder location because you have set your workspace default check-in location. Click Next from the Check In window.
+5. In the Set Options step, select the checkboxes for Auto Associate Parts to CAD Documents and Remove from Workspace.
+The engine assembly will be removed from the active workspace upon a successful check-in.
+6. Click Finish to complete the check-in.
+7. Click OK to confirm and erase the objects from the Creo Parametric session.
+8. Notice the ENGINE_COMPLETE_6600.ASM CAD document has been removed from the active workspace and the Creo Parametric window.
+In this exercise, you:
+- Set the default check-in folders for the Pump workspace.
+- Opened the engine assembly in Creo Parametric and reviewed its model structure.
+- Ran a custom check-in that auto-associated Windchill parts and removed the assembly from the workspace.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[41] Exercise 8: Check in the pump assembly
+------------------------------------------------------------
+[Image]
+The base component of the pump assembly is a weldment created by merging two other reference models.
+Create a NOPART parameter in each reference model to prevent CAD documents from being auto-associated with Windchill parts during check-in.
+Identify a Gathering Part in the pump assembly (a subassembly of fittings) by creating a NOBOM parameter in the subassembly. This parameter prevents the fittings subassembly from appearing in the final BOM.
+[Image]
+Task 1: Open the pump assembly in Creo Parametric
+Confirm that you have an open Creo Parametric session connected to Windchill and are signed in as Katya Petrova (kpetrova/ptc).
+1. Display the active Pump Workspace in the embedded browser.
+2. If necessary, type *comp* in the Search in the table field.
+3. Click the Open in Creo icon for the PUMP_COMPLETE_6600.ASM CAD document. Notice the pump's appearance and model structure in the Model Tree.
+[Image]
+Task 2: Create a NOPART parameter for the base stand CAD document
+1. In the Model Tree, expand the PUMP_BASE_6600.PRT node. Notice its STAND-MERGE and SUPPORT-MERGE features.
+The PUMP_BASE_6600.PRT CAD document is a weldment consisting of two other reference CAD documents that have been merged. You do not want the two reference CAD documents to receive auto-associated Windchill parts during the check-in process.
+2. In the Model Tree, right-click STAND-MERGE and select Open Reference Model to open BASE_STAND_6600.PRT.
+3. In the Model Tree, right-click BASE_STAND_6600.PRT and select Parameters from the shortcut menu.
+4. From the Parameters dialog, click the Add new Parameter icon.
+You can also select Parameters > Add Parameter from the Parameters dialog menu.
+5. The Name field is selected by default. Type NOPART.
+You can type the parameter name in uppercase or lowercase letters. Creo Parametric will convert the string to uppercase.
+6. Click in the Type field to activate and select Yes No.
+7. Activate the Value field and select YES.
+In this training instance, Windchill has been configured so that if the value of a designated Yes/No parameter named NOPART is set to YES, the CAD document will not receive an auto-associated Windchill part.
+8. Select the Designate checkbox for the NOPART parameter and click OK.
+When the Designate checkbox is selected, the parameter is uploaded to Windchill.
+9. From the Quick Access toolbar, Save and Close BASE_STAND_6600.PRT.
+[Image]
+Task 3: Create a NOPART parameter for the base support CAD document
+1. In the Model Tree, right-click SUPPORT-MERGE and select Open Reference Model to open BASE_SUPPORT_6600.PRT.
+2. In the base support Model Tree, right-click BASE_SUPPORT_6600.PRT and select Parameters.
+3. From the Parameters dialog, click the Add new Parameter icon.
+4. Type NOPART in the Name field.
+5. Set the Type to Yes No.
+6. Set the Value to YES.
+7. Select the Designate checkbox and click OK.
+8. From the Quick Access toolbar, Save and Close BASE_SUPPORT_6600.PRT.
+[Image]
+Task 4: Create a NOBOM parameter for the included fittings assembly CAD document
+1. In the pump assembly Model Tree, select the included component PUMP_INLET_FITTINGS.ASM and click Open from the mini toolbar.
+An included component has no visible geometry and is not assembled using assembly constraints. A component is included in an assembly by clicking Assemble > Include from the Component group.
+2. In the fittings Model Tree, select PUMP_INLET_FITTINGS.ASM and click Parameters from the mini toolbar.
+The fittings assembly is being used as a placeholder for the inlet fittings that come standard with the pump. You do not want the fittings assembly to appear in the product BOM, but you do want the assembly’s dependents (uses) to appear. You will accomplish this by making use of Windchill’s Gathering Part functionality.
+3. Click the Add new Parameter icon.
+4. Type NOBOM in the Name field.
+5. Select Yes No from the Type field.
+6. Select YES from the Value field.
+In this training instance, Windchill has been configured so that if the value of the designated Yes/No parameter named NOBOM is set to YES, the CAD document will be identified as a Gathering Part and will not be included in the product BOM. The components of the Gathering Part (the individual inlet fittings) will be included in the BOM.
+7. Select the Designate checkbox and click OK.
+8. From the Quick Access toolbar, Save and Close PUMP_INLET_FITTINGS.ASM.
+[Image]
+Task 5: Check in the pump assembly and auto-associate the Windchill parts
+1. Select File, hover over Check In, and click Custom Check In
+2. Click Next to advance to the Set Options step.
+3. In the Set Options step, choose to Auto Associate Parts to CAD Documents and Remove from Workspace upon successful submission. Click Finish.
+Windchill creates the pump product structure during check-in by auto-associating Windchill parts to the CAD documents.
+4. Click OK to confirm the objects are erased from the Creo Parametric session.
+5. Notice that the pump assembly has been removed from the workspace. Click the Clear icon to clear the Search in table field.
+6. In Windchill commonspace, browse to the Information page of the PUMP_COMPLETE_6600 Windchill part.
+Browse to the Belt Sander/Windchill Parts folder.
+7. Select the Structure tab and notice the assembly structure in the structure pane. Windchill parts corresponding to the CAD documents for STAND-MERGE and SUPPORT-MERGE are unavailable.
+8. Expand the PUMP_INLET_FITTINGS node in the structure pane. Notice the unique glyph for the Gathering Part PUMP_INLET_FITTINGS. The three components of the Gathering Part have auto-associated Windchill parts and will be included in the BOM report, yet the PUMP_INLET_FITTINGS Gathering Part will not.
+[Image]
+Task 6: View the bill of materials report
+1. Select the PUMP_COMPLETE_6600 Windchill part from the structure pane.
+2. From the Reports group of the Structure tab toolbar, click Reports > Single-Level Consolidated BOM.
+3. Notice that Windchill reports the PUMP_COMPLETE_6600 Windchill part consists of the three PUMP_INLET Windchill parts, but not the PUMP_INLET_FITTINGS Gathering Part.
+4. Close the BOM Report.
+In this exercise, you:
+- Added a designated NOPART parameter to two reference models so they skip auto-association.
+- Added a designated NOBOM parameter to the fittings assembly to make it a gathering part.
+- Checked in the pump assembly and built its product structure.
+- Ran a BOM report to confirm the gathering part stayed out of the BOM.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[42] Specify a Gathering Part using a Windchill part attribute
+------------------------------------------------------------
+[Image]
+A CAD document structure does not always reflect the desired Windchill part structure BOM. Sometimes CAD subassemblies are used in assembly designs to group components to be included in the BOM. The subassembly itself is not to be included in the final BOM, but its components are. These types of subassemblies are referred to as Gathering Parts.
+In the example above, a subassembly named DRILL_BITS.ASM has been included in the DRILL_CHUCK.ASM assembly. The components in the DRILL_BITS.ASM subassembly (the three BIT CAD parts) are to be included in the BOM, but the DRILL_BITS.ASM subassembly itself is not, because it is only being used as a collector of bits for the drill chuck assembly and does not require a place in the BOM. To specify the DRILL_BITS.ASM subassembly as a Gathering Part, so it can be filtered out of the BOM, set the Gathering Part attribute of the DRILL_BITS Windchill part to Yes.
+You can identify Gathering Parts by their unique glyph (as shown in the image above) and their Windchill part attribute named Gathering Part. Gathering Parts are visible in the part structure hierarchy and are easily filtered from the BOM reports by setting their Gathering Part Windchill part attribute to Yes. The children (components) of Gathering Parts are elevated up one level when they are filtered out of the BOM reports, as shown in the image above.
+A Phantom attribute identifies a part that is not physically assembled and stored but is created to facilitate the product manufacturing process (such as a welding jig). The value of this attribute can be set to Yes or No.
+Note: A CAD document attribute can be used to specify the Gathering Part Windchill part attribute's value. Windchill also supports SolidWorks’ Exclude from bill of materials feature when creating Windchill BOMs. Windchill also supports Inventors’ Phantom assembly and References BOM features.
+- When a subassembly is designated as a Phantom, it is treated the same as a Windchill Gathering Part; it does not appear in the BOM, and its children are elevated up one level.
+- When a subassembly or part is designated as a Reference, neither the subassembly nor its children are shown in a structured or parts-only BOM.
+
+[43] Specify a Gathering Part using the Creo Parametric NOBOM parameter
+------------------------------------------------------------
+[Image]
+To specify a CAD document as a Gathering Part in Creo Parametric, create a designated Yes/No parameter in the CAD assembly named NOBOM and set it to YES.
+For Windchill to look for this specific Creo Parametric parameter, an administrator must first set the value of the server-side preference Operation > Auto Associate > Phantom Assembly Override Attribute Name to a BOOLEAN customer-defined soft attribute. Once the Windchill preference is set and the NOBOM parameter is created, set to YES, and designated in the CAD assembly using Creo Parametric, the Auto Associate action creates a Gathering Part attribute on the Windchill part when it is created.
+In this course’s Windchill instance, the administrator has implemented this functionality to use the parameter/attribute name NOBOM. For any CAD documents you want to label as Gathering Parts in the part structure, add the NOBOM parameter to the CAD document using Creo Parametric, set the value to Yes, and select the Designate checkbox.
+Note: Windchill parts can be labeled in Windchill as Gathering Parts without adding this parameter in Creo Parametric by setting a Windchill part’s Gathering Part attribute to Yes.
+
+[44] Specify CAD documents to not receive auto-associated Windchill parts
+------------------------------------------------------------
+[Image]
+When you auto-associate Windchill parts with CAD documents, all CAD document types will have a Windchill part Owner associated, except for those specified by the Disallow Structure CAD Document Types preference. The highest-priority association type for these is Contributing Image (one only), followed by Image during an auto-associate.
+In conjunction with this are the preferences: Disallow Product Structure Links by Document Sub-types, which list the sub-types that cannot be associated with Windchill parts, and Disallow Structure CAD Document Sub-types.
+The former specifies the sub-types that cannot contribute to the product structure. The latter specifies the sub-types that cannot have an Owner association. By default, these are the following:
+- SKEL_MODEL
+- EXTERNALSIMPREP
+To control individual CAD documents that should not receive associated Windchill parts during an Auto Associate, the administrators can configure Windchill to look for a specific Creo Parametric Yes/No parameter/Windchill Boolean attribute. The attribute name is specified by the preference, Part Structure Attribute Override Attribute Name. This attribute must be created in Windchill and added to the CAD document type. In this course’s Windchill instance, the administrator has implemented this functionality to use the parameter/attribute name NOPART. For any CAD documents you do not want Windchill parts auto-associated, add the NOPART Yes/No parameter to the CAD document, set its value to Yes, and select the Designate checkbox.
+Note: A value of Yes means no Windchill part will be associated. This parameter is not required in CAD models that you want to have associated Windchill parts.
+
+[45] Exercise 9: Check in the handle assembly
+------------------------------------------------------------
+[Image]
+Check in the handle assembly to Windchill and create the handle part structure by auto-associating Windchill parts to the CAD documents.
+Use the Custom Check In option within Creo Parametric to create CAD document viewables on the client-side server.
+[Image]
+Task 1: Auto Associate the handle assembly in the workspace
+Confirm that you have an open Creo Parametric session connected to Windchill and are signed in as Katya Petrova (kpetrova/ptc).
+1. Display the active Pump Workspace in the embedded browser.
+If necessary, click the Clear icon to clear the Search in table field.
+2. Select the Select all rows checkbox and then click the Associate parts and documents automatically icon. Notice that all CAD documents now have prospective Windchill parts to which they will be Owner associated.
+3. Observe the Location folders of the CAD documents and Windchill parts. Click OK to complete the auto associate.
+You do not need to specify the folder location because you have set your workspace default check-in location.
+[Image]
+Task 2: Check In the handle assembly
+1. Click the Open in Creo icon for the PUMP_HANDLE_6600.ASM CAD document. Notice the handle appearance and model structure in the Model Tree.
+2. From the Creo Parametric File menu, perform a Custom Check In.
+Use the Creo Parametric Custom Check In option so that the viewables are immediately available after check-in completes.
+3. Click Next to advance to the Set Options step.
+4. Select the Remove from Workspace option and click Finish to complete the check-in.
+You do not need to select the Auto Associate Parts to CAD Documents option because you performed this function already.
+5. Click OK to confirm the erase from the session.
+6. The handle assembly CAD documents have been removed from the workspace, but the Windchill parts have not. Select the Select all rows checkbox and clear the workspace using the Remove objects from workspace icon.
+The Windchill parts were created during the auto association action you performed earlier and were not part of the check-in operation.
+7. Exit Creo Parametric and click Yes to confirm.
+In this exercise, you:
+- Auto-associated all handle CAD documents with new Windchill parts in the workspace.
+- Ran a custom check-in so the viewables were ready right away.
+- Cleared the remaining Windchill parts from the workspace.
+Helpful links
+- Ask for help from the PTC Community.
+- Watch a video demonstration of this exercise (in English).
+[Video]
+
+[46] Knowledge check  (QUIZ)
+------------------------------------------------------------
+Q1: Which action is used to copy CAD and part structures?
+   ( ) The Save As action copies CAD and part structures
+   ( ) The Gather action links related documents to a revision
+   ( ) The Revise action updates existing CAD and part versions
+   ( ) The Lock action protects workspace CAD documents during editing
+Q2: What is the purpose of marking gathering parts?
+   ( ) Keep gathering parts locked for the bill of materials
+   ( ) Keep gathering parts copied into the bill of materials
+   ( ) Keep gathering parts revised with the bill of materials
+   ( ) Keep gathering parts excluded from the bill of materials
+Q3: Which revision method updates an Owner-associated pair in one step?
+   ( ) Copy the Windchill part and CAD document together
+   ( ) Revise the CAD document without the Windchill part
+   ( ) Revise the Windchill part and CAD document together
+   ( ) Revise the Windchill part without the CAD document
+Q4: Where is the Owner association between revised objects displayed?
+   ( ) In the Object List table of the Part Information page
+   ( ) In the Workspace Status tab of the Part Information page
+   ( ) In the Related Objects tab of the Part Information page
+   ( ) In the Folder Contents table of the product
+
+Answer: a
+Answer: d
+Answer: c
+Answer: c
+
+======================================================================
+MODULE: Conclusion
+======================================================================
+
+
+[47] Summary
+------------------------------------------------------------
+Congratulations on completing the Windchill: Control CAD-Driven Product Structures with Creo Parametric course!
+You have successfully learned how to manage CAD documents and their associations within Windchill, ensuring a seamless integration of product structures. This course has equipped you with practical skills to enhance your design processes and improve collaboration in product development.
+Throughout this course, you have gained several key skills and insights:
+- Associate CAD documents with Windchill parts using the right association type.
+- Check in a Creo Parametric CAD structure to build a Windchill part structure.
+- View and compare CAD and part structures on their Information pages.
+- Work in the Part Structure Browser to explore and filter a product structure.
+- Revise and copy CAD documents and part structures with the Revise and Save As actions.
+- Manage CAD documents by locking them, marking gathering parts, and controlling auto-association.
+Thank you for your dedication and hard work throughout this course. Your achievement in mastering these essential skills will undoubtedly contribute to your success in managing CAD-driven product structures effectively!
+[Image]
